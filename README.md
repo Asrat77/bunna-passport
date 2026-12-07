@@ -109,27 +109,17 @@ operations doc for the bot, share cards, invites and the map.
 
 ## Café catalog
 
-Google Maps is the catalog's source of truth. Cafés are scraped with
-[gosom/google-maps-scraper](https://github.com/gosom/google-maps-scraper), then
-merged into the local catalog:
-
-```sh
-script/merge_gosom_catalog storage/local_seed_data/gosom/results.json
-```
-
-The merge drops closed and non-coffee places and ones already in the catalog,
-places each café in the nearest neighbourhood within 2.5 km, downloads a photo,
-and fills in missing hours, price bands and amenities. Cafés too far from every
-neighbourhood wait in `gmaps_unplaced.csv` until their neighbourhood exists.
-Scraping Google Maps is against Google's terms of service and its listings
-carry no licence for reuse; the project accepts that risk.
+Bunna's café catalog is curated by hand: places are researched, checked and
+merged into a local catalog before import. Closed and non-coffee places are
+dropped, each café is placed in the nearest neighbourhood within 2.5 km, and
+missing photos, hours, price bands and amenities are filled in where known.
 
 OpenStreetMap is a secondary research queue: `script/fetch_addis_coffee_osm`
 writes candidates for manual review, and data derived from it keeps the OSM
 attribution and ODbL notice.
 
 All working data lives under `storage/local_seed_data/`, which Git and Docker
-both ignore, so scrapes and photos never get committed or baked into an
+both ignore, so working data and photos never get committed or baked into an
 image. The importer reads `storage/local_seed_data/shops.csv`:
 
 ```csv
