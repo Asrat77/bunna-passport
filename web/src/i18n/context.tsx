@@ -39,6 +39,16 @@ function englishOrdinal(n: number): string {
   return `${n}${suffix}`;
 }
 
+/**
+ * "1 cups so far" reads wrong in both languages, so a count of one picks the
+ * key's ".one" entry when the catalog has one. Every other count keeps the key.
+ */
+function singular(key: Key, values?: Record<string, string | number>): Key {
+  if (values?.count !== 1 && values?.count !== "1") return key;
+  const one = `${key}.one`;
+  return one in tables.en ? (one as Key) : key;
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(telegramLanguage);
 
@@ -58,7 +68,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const t = useCallback(
-    (key: Key, values?: Record<string, string | number>) => interpolate(tables[language][key], values),
+    (key: Key, values?: Record<string, string | number>) => interpolate(tables[language][singular(key, values)], values),
     [language],
   );
 
