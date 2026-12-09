@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api/client";
 import { useAuth } from "@/auth/AuthProvider";
 import { useMyDoodle } from "@/data/me";
-import { Doodle, type DoodleCrop } from "@/design/doodle/Doodle";
+import { Doodle } from "@/design/doodle/Doodle";
 import { generateDoodle, shuffleSeeds, type Mood } from "@/design/doodle/generate";
 import { EYE_COLORS, HAIR_COLORS, SKIN_COLORS, TRAIT_OPTIONS, type AvatarTraits, type TraitKey } from "@/design/doodle/traits";
 import { useI18n } from "@/i18n/context";
@@ -20,8 +20,8 @@ const TABS: Tab[] = ["face", "skin", "hair", "eyes", "extras"];
 
 type Draft = { seed: string; traits: AvatarTraits };
 
-/** One row of choices: drawn faces (with a close-up) or colour swatches. */
-type Section = { trait: TraitKey; title: string; crop?: DoodleCrop; colors?: Record<string, string> };
+/** One row of choices: drawn faces or colour swatches. */
+type Section = { trait: TraitKey; title: string; colors?: Record<string, string> };
 
 const pencil = (value: string) => value === "paper" || value === "graphite";
 
@@ -103,18 +103,18 @@ export function Studio() {
   const sections: Record<Exclude<Tab, "face">, Section[]> = {
     skin: [{ trait: "skin", title: t("studio.skinTone"), colors: SKIN_COLORS }],
     hair: [
-      { trait: "hair", title: t("studio.hairStyle"), crop: "top" },
+      { trait: "hair", title: t("studio.hairStyle") },
       { trait: "hair_color", title: t("studio.colour"), colors: HAIR_COLORS },
     ],
     eyes: [
-      { trait: "eyes", title: t("studio.eyeShape"), crop: "eyes" },
+      { trait: "eyes", title: t("studio.eyeShape") },
       { trait: "eye_color", title: t("studio.colour"), colors: EYE_COLORS },
     ],
     extras: [
-      { trait: "glasses", title: t("studio.glasses"), crop: "eyes" },
-      { trait: "hat", title: t("studio.hat"), crop: "top" },
+      { trait: "glasses", title: t("studio.glasses") },
+      { trait: "hat", title: t("studio.hat") },
       { trait: "headphones", title: t("studio.headphones") },
-      { trait: "earrings", title: t("studio.earrings"), crop: "lower" },
+      { trait: "earrings", title: t("studio.earrings") },
     ],
   };
 
@@ -177,14 +177,14 @@ export function Studio() {
                     className="studio__tile"
                     onClick={() => pickSeed(seed)}
                   >
-                    <Doodle seed={seed} traits={draft.traits} mood="awake" size={64} background="none" rough={false} decorative />
+                    <OptionFace seed={seed} traits={draft.traits} />
                   </button>
                 ))}
               </div>
             </div>
-            <Choices section={{ trait: "nose", title: t("studio.nose"), crop: "eyes" }} draft={draft} onPick={pick} />
-            <Choices section={{ trait: "facial_hair", title: t("studio.facialHair"), crop: "lower" }} draft={draft} onPick={pick} />
-            <Choices section={{ trait: "freckles", title: t("studio.freckles"), crop: "eyes" }} draft={draft} onPick={pick} />
+            <Choices section={{ trait: "nose", title: t("studio.nose") }} draft={draft} onPick={pick} />
+            <Choices section={{ trait: "facial_hair", title: t("studio.facialHair") }} draft={draft} onPick={pick} />
+            <Choices section={{ trait: "freckles", title: t("studio.freckles") }} draft={draft} onPick={pick} />
           </>
         ) : (
           sections[tab].map((section) => <Choices key={section.trait} section={section} draft={draft} onPick={pick} />)
@@ -280,6 +280,16 @@ function Tabs({ tab, onChange }: { tab: Tab; onChange: (tab: Tab) => void }) {
   );
 }
 
+/**
+ * One option drawn on your own face. Every tile frames the whole face the
+ * same way and at the same size, so moving between tabs never jumps in and
+ * out of a close-up. The size only sets the line weight: tiles are drawn
+ * about 80 to 100px wide, where the thicker small-face lines read best.
+ */
+function OptionFace({ seed, traits }: { seed: string; traits: Partial<AvatarTraits> }) {
+  return <Doodle seed={seed} traits={traits} mood="awake" size={60} background="none" rough={false} crop="tile" decorative />;
+}
+
 function Choices({
   section,
   draft,
@@ -290,7 +300,7 @@ function Choices({
   onPick: <K extends TraitKey>(trait: K, value: AvatarTraits[K]) => void;
 }) {
   const { t } = useI18n();
-  const { trait, title, crop, colors } = section;
+  const { trait, title, colors } = section;
   const options = TRAIT_OPTIONS[trait];
   const name = (value: string) => t(`avatar.${trait}.${value}` as "avatar.skin.paper");
   // Hair styles are shown without a hat over them, or every tile would look the same.
@@ -301,7 +311,7 @@ function Choices({
     <div className="studio__section">
       <h2 className="studio__section-title">{title}</h2>
       <div
-        className={colors ? "studio__swatches" : `studio__grid${options.length % 3 === 0 && options.length % 4 !== 0 ? " studio__grid--three" : ""}`}
+        className={colors ? "studio__swatches" : "studio__grid"}
         role="radiogroup"
         aria-label={title}
       >
@@ -326,7 +336,7 @@ function Choices({
                   <span className="studio__swatch-fill" style={{ background: fill }} />
                 )
               ) : (
-                <Doodle seed={draft.seed} traits={preview(trait, value)} mood="awake" size={64} background="none" rough={false} crop={crop} decorative />
+                <OptionFace seed={draft.seed} traits={preview(trait, value)} />
               )}
             </button>
           );

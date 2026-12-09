@@ -15,12 +15,16 @@ import {
 const GRAPHITE = "#3A3733";
 const BLUSH = "#C8664A";
 
-/** Close-ups the editor uses for its option tiles, in the 100 viewBox. */
+/**
+ * Framings in the 100 viewBox. "tile" holds every part the editor can draw
+ * (an afro or a wrap up top, headphones and earrings at the sides, long hair
+ * and beards below), so every option tile shows the whole face the same way.
+ * "top" is the head and shoulders for small faces beside a review.
+ */
 const CROPS = {
   full: "0 0 100 100",
   top: "8 -2 84 84",
-  eyes: "20 26 60 60",
-  lower: "14 40 72 72",
+  tile: "6 2 88 88",
 } as const;
 
 export type DoodleCrop = keyof typeof CROPS;
