@@ -1,6 +1,6 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { api } from "@/api/client";
-import type { CatalogPage, LeaderboardMetric, LeaderboardScope, OpaqueId, ReviewFilter, ReviewSummary, Shop } from "@/api/types";
+import type { CatalogPage, LeaderboardMetric, LeaderboardPeriod, LeaderboardScope, OpaqueId, ReviewFilter, ReviewSummary, Shop } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 
 const CATALOG_KEY = "bunna.catalog";
@@ -106,16 +106,18 @@ export function useRecentCheckIns() {
 export function useLeaderboard(params: {
   scope: LeaderboardScope;
   neighborhoodId?: OpaqueId;
+  period?: LeaderboardPeriod;
   metric: LeaderboardMetric;
 }) {
+  const period = params.period ?? "week";
   return useQuery({
-    queryKey: ["leaderboard", params.scope, params.neighborhoodId ?? null, params.metric],
+    queryKey: ["leaderboard", params.scope, params.neighborhoodId ?? null, period, params.metric],
     queryFn: async () =>
       (
         await api.listLeaderboard({
           scope: params.scope,
           neighborhoodId: params.neighborhoodId,
-          period: "week",
+          period,
           metric: params.metric,
         })
       ).data,

@@ -10,6 +10,14 @@
   border: 1px solid var(--border);
 }
 
+.boards__period {
+  align-self: stretch;
+}
+
+.boards__period button {
+  flex: 1;
+}
+
 .segment--raised button {
   min-height: 44px;
   font-weight: 600;
