@@ -85,6 +85,7 @@ Rails.application.routes.draw do
     resources :shop_bulk_edits, only: :create
     resources :stickers, only: :index
     resources :cafe_reports, only: %i[ index show ]
+    resource :activity, only: :show
     resources :shop_accounts, only: :index do
       resource :approval, only: :create, module: :shop_accounts
       resource :rejection, only: :create, module: :shop_accounts
