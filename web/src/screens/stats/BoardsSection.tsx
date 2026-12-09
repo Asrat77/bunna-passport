@@ -1,6 +1,6 @@
 import { phCaretDown } from "@/ui/icons";
 import { useMemo, useState } from "react";
-import type { LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod } from "@/api/types";
+import type { LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod, OpaqueId, PersonalStats } from "@/api/types";
 import { doodleSeedFor, doodleTraitsFor, useMyDoodle } from "@/data/me";
 import { useCatalog, useFriends, useLeaderboard, usePassport, usePersonalStats, useProfile } from "@/data/queries";
 import { Doodle } from "@/design/doodle/Doodle";
@@ -61,7 +61,8 @@ export function BoardsSection() {
   // A full board you're not on means you're below its cut, not off it. Your
   // all-time cups rank across Addis is known exactly from your own stats.
   const { data: stats } = usePersonalStats();
-  const belowCut = !me && effectiveScope !== "friends" && entries.length >= BOARD_SIZE;
+  const belowCut =
+    !me && effectiveScope !== "friends" && entries.length >= BOARD_SIZE && hasValueOn(stats, { weekly, metric, neighborhoodId: effectiveScope === "neighborhood" ? neighborhood?.id : undefined });
   const exact =
     belowCut && !weekly && effectiveScope === "city" && metric === "cups" && stats?.city_rank
       ? { rank: stats.city_rank.rank, value: stats.totals.cups }
@@ -185,4 +186,25 @@ function EntryDoodle({ entry, size }: { entry: LeaderboardEntry; size: number })
       ? t("doodle.other", { handle })
       : t(awake ? "doodle.otherAwake" : "doodle.otherSleepy", { handle });
   return <Doodle seed={doodleSeedFor(entry.user)} traits={doodleTraitsFor(entry.user)} mood={awake ? "awake" : "sleepy"} size={size} label={label} />;
+}
+
+/**
+ * Whether your own stats show you have anything on this board, so a full
+ * board you're missing from means you're below its cut, not that you have
+ * nothing yet. Weekly boards start Monday 00:00 UTC, like the server's.
+ */
+export function hasValueOn(
+  stats: PersonalStats | undefined,
+  board: { weekly: boolean; metric: LeaderboardMetric; neighborhoodId?: OpaqueId },
+  now = new Date(),
+): boolean {
+  if (!stats) return false;
+  if (board.weekly) {
+    if (!stats.last_cup_at) return false;
+    const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7)));
+    if (new Date(stats.last_cup_at) < monday) return false;
+  } else if ((board.metric === "cups" ? stats.totals.cups : stats.totals.cafes) === 0) {
+    return false;
+  }
+  return board.neighborhoodId ? stats.top_areas.some((area) => area.id === board.neighborhoodId) : true;
 }
