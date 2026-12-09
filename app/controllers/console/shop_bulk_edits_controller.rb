@@ -3,7 +3,11 @@ class Console::ShopBulkEditsController < Console::BaseController
   def create
     edit = Shop::BulkEdit.new(bulk_params.merge(editor: Current.user))
     if (count = edit.apply!)
-      redirect_to console_shops_path(filters), notice: "#{count} #{"café".pluralize(count)} updated."
+      notice = "#{count} #{"café".pluralize(count)} updated."
+      if edit.price_kept.any?
+        notice += " #{edit.price_kept.map(&:name).to_sentence} kept the price people reported."
+      end
+      redirect_to console_shops_path(filters), notice: notice
     else
       redirect_to console_shops_path(filters), alert: edit.errors.full_messages.to_sentence
     end

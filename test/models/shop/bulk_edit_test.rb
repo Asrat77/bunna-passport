@@ -23,7 +23,7 @@ class Shop::BulkEditTest < ActiveSupport::TestCase
     assert_nil shops(:bole).reload.price_band
   end
 
-  test "replaces the week's hours on the ticked days, confirmed by the editor" do
+  test "replaces the week's hours on the ticked days, left for someone to confirm" do
     edit = Shop::BulkEdit.new(shop_ids: [ shops(:piassa).id ], opens: "07:00", closes: "20:00", days: %w[ monday saturday ], editor: users(:two))
 
     assert edit.apply!
@@ -31,6 +31,17 @@ class Shop::BulkEditTest < ActiveSupport::TestCase
     assert_equal %w[ monday saturday ], hours.schedule.keys
     assert_equal [ { "opens" => "07:00", "closes" => "20:00" } ], hours.schedule["monday"]
     assert_equal users(:two), hours.confirmed_by
+    assert_equal "stale", hours.freshness
+  end
+
+  test "leaves the price of a café whose price comes from people's reports" do
+    shops(:piassa).update_columns(price_band: "standard", price_band_reports_count: 3)
+    edit = Shop::BulkEdit.new(shop_ids: [ shops(:piassa).id, shops(:bole).id ], price_band: "premium", editor: users(:two))
+
+    assert_equal 1, edit.apply!
+    assert_equal [ shops(:piassa) ], edit.price_kept
+    assert_equal "standard", shops(:piassa).reload.price_band
+    assert_equal "premium", shops(:bole).reload.price_band
   end
 
   test "means every day when no day is ticked" do

@@ -52,7 +52,7 @@
 
 <section class="panel bulk-edit" aria-labelledby="bulk-edit-title">
   <h2 id="bulk-edit-title">Change the ticked cafés</h2>
-  <p class="muted">Anything left as “Keep” stays as each café has it. Hours replace each café's whole week and count as confirmed by you.</p>
+  <p class="muted">Anything left as “Keep” stays as each café has it. Hours replace each café's whole week and stay marked unconfirmed until someone checks the café. A price leaves cafés whose price comes from people's reports.</p>
   <%= form_with url: console_shop_bulk_edits_path, id: "bulk-edit", scope: :shop_bulk_edit, class: "stack", data: { turbo: false } do |form| %>
     <% @filters.each do |key, value| %><%= hidden_field_tag "filters[#{key}]", value %><% end %>
     <div class="form-grid">
