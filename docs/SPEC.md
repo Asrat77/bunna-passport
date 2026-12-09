@@ -247,7 +247,9 @@ Rules, applied in order:
 
 Scopes: **city**, **neighborhood**, **friends** (v2). Periods: **this week**, **this month**, **all time**. Metrics: **cups** (verified check-ins) and **shops stamped**.
 
-Not computed live. A `LeaderboardEntry` table is refreshed by a recurring Solid Queue job — every 15 minutes for weekly boards, hourly for all-time. Ranking queries then hit one indexed table. This is cheap, cacheable, and means a leaderboard read never scans the check-ins table.
+City and neighborhood boards are not computed live. A `LeaderboardEntry` table holds the top 100 for each board and is refreshed by a background job after each counted cup, for the city and that cup's neighborhood, across every period. A recurring Solid Queue job stays on as a backstop — every 15 minutes for weekly boards, hourly for all-time. Ranking queries then hit one indexed table. This is cheap, cacheable, and means a city or neighborhood board read never scans the check-ins table.
+
+The friends board is the exception: it is counted on request for the viewer and their friends, so a friend outside the city's top 100 still appears. That query only covers a handful of people.
 
 Only `verified` check-ins count. Ever.
 
