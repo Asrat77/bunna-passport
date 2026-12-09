@@ -74,6 +74,7 @@ function ShopBody({
   const status = openStatus(shop.hours.schedule);
   const area = language === "am" ? shop.neighborhood.name_am : shop.neighborhood.name;
   const other = secondName(shop);
+  const landmark = usefulLandmark(shop);
   const areaShops = (catalog.data ?? []).filter((s) => s.neighborhood.id === shop.neighborhood.id);
   const areaStamped = areaShops.filter((s) => stamps.has(s.id)).length;
   // The shop is fetched without signing in (it's cached for everyone), so the
@@ -165,7 +166,7 @@ function ShopBody({
             </h2>
             <ol>
               <Step done={distance !== null && distance < IN_THE_AREA_METERS}>{t("shop.stepArea", { area })}</Step>
-              <Step done={false}>{shop.landmark}</Step>
+              {landmark ? <Step done={false}>{landmark}</Step> : null}
             </ol>
             <button type="button" className="getting-there__maps" onClick={() => openInMaps(shop)}>
               <Icon path={phMapPin} size={18} />
@@ -208,6 +209,18 @@ function ShopBody({
       )}
     </>
   );
+}
+
+/**
+ * The landmark, unless it only repeats the area or the café's own name: a
+ * second step that says "Ayat" after "Head for Ayat" sends nobody anywhere.
+ */
+function usefulLandmark(shop: ShopDetail): string | null {
+  const landmark = shop.landmark?.trim();
+  if (!landmark) return null;
+  const same = (other?: string | null) => !!other && other.trim().toLowerCase() === landmark.toLowerCase();
+  if (same(shop.neighborhood.name) || same(shop.neighborhood.name_am) || same(shop.name) || same(shop.name_am)) return null;
+  return landmark;
 }
 
 function Step({ done, children }: { done: boolean; children: string }) {
