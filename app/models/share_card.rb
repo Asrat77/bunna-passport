@@ -100,7 +100,7 @@ class ShareCard
       rotation = ShareCard::InkStamp.rotation(shop.id)
       ink = ShareCard::InkStamp.new(
         name: shop.name,
-        amharic: "#{shop.name_am} · #{shop.neighborhood.name_am}",
+        amharic: [ shop.second_name, shop.neighborhood.name_am ].compact_blank.join(" · "),
         date: ShareCard::InkStamp.date(check_in.occurred_at.in_time_zone(User::COFFEE_DAY_ZONE))
       )
       <<~SVG
