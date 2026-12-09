@@ -28,7 +28,8 @@
   --on-action: var(--on-primary);
 
   --font-sans: "Geist", "Noto Sans Ethiopic", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  /* Geist Mono has no fidel, so Amharic labels fall to Noto, not the phone's font. */
+  --font-mono: "Geist Mono", "Noto Sans Ethiopic", ui-monospace, monospace;
   --font-ethiopic-display: "Noto Serif Ethiopic", serif;
   --font-ethiopic: "Noto Sans Ethiopic", sans-serif;
 

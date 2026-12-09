@@ -69,6 +69,23 @@ a {
   color: var(--muted);
 }
 
+/*
+ * Fidel has no capitals, and tracking spaces its syllables apart (or, when
+ * negative, runs them together), so Amharic drops the letter-spacing that
+ * Latin labels and names use.
+ */
+:lang(am) .eyebrow,
+:lang(am) .filter-sheet__section h3,
+:lang(am) .ceremony__badge-kicker,
+:lang(am) .feed-row__badge,
+:lang(am) .cafe-card__fact dt,
+:lang(am) .passport-page__header,
+:lang(am) .first-stamp__kicker,
+:lang(am) .tour__count,
+:lang(am) .explore .section-title {
+  letter-spacing: 0;
+}
+
 .ethiopic {
   font-family: var(--font-ethiopic);
 }
