@@ -32,9 +32,10 @@ class LeaderboardEntry < ApplicationRecord
   end
 
   # The boards one check-in can move: the city's and its neighbourhood's, for
-  # the periods still running. Cheap enough to run after every counted cup,
-  # so nobody waits for the next full refresh to see themselves ranked.
-  def self.refresh_around!(neighborhood, periods: %w[ week month ])
+  # every period, all-time included now the app shows it. Cheap enough to run
+  # after every counted cup, so nobody waits for the next full refresh to see
+  # themselves ranked.
+  def self.refresh_around!(neighborhood, periods: self.periods.keys)
     periods.each do |period|
       refresh_board!(scope_key: CITY_SCOPE, period: period)
       refresh_board!(scope_key: neighborhood.leaderboard_scope_key, period: period, neighborhood: neighborhood)
