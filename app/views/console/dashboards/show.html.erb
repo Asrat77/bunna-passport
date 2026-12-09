@@ -39,4 +39,11 @@
     path_for: ->(record) { console_check_in_path(record) },
     label_for: ->(record) { "@#{record.user.handle} at #{record.shop.name}" },
     all_path: console_check_ins_path(status: "flagged") %>
+
+  <%= render "console/shared/queue_panel",
+    title: "Café claims",
+    records: @pending_claims,
+    path_for: ->(record) { console_shop_accounts_path(anchor: dom_id(record)) },
+    label_for: ->(record) { "@#{record.user.handle} for #{record.shop.name}" },
+    all_path: console_shop_accounts_path %>
 </section>
