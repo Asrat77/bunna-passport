@@ -190,10 +190,6 @@
   gap: 10px;
 }
 
-.studio__grid--three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
 .studio__tile {
   position: relative;
   aspect-ratio: 1;

@@ -32,6 +32,7 @@ function cases(): Array<[string, Mood, Partial<AvatarTraits>]> {
   }
   list.push(["abebe", "awake", { hat: "cap", hair: "long", headphones: "headphones", facial_hair: "beard", glasses: "shades", earrings: "hoops" }]);
   list.push(["tigist", "sleepy", { hat: "wrap", hair: "locs", headphones: "headphones", freckles: "freckles", facial_hair: "stubble" }]);
+  list.push(["dawit", "awake", { hat: "beanie", hair: "rasta", headphones: "headphones", earrings: "hoops" }]);
   return list;
 }
 
