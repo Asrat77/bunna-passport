@@ -27,7 +27,7 @@ class ShareCard::Doodle
   FRECKLE_STREAM = 0x85EBCA6B
 
   # How far above the crown the headphone band clears whatever is up there.
-  BAND_LIFT = { "wrap" => 18, "beanie" => 16, "cap" => 9, "afro" => 15, "bun" => 15, "curls" => 10, "locs" => 8 }.freeze
+  BAND_LIFT = { "wrap" => 18, "beanie" => 16, "cap" => 9, "afro" => 15, "bun" => 15, "curls" => 10, "locs" => 8, "rasta" => 11 }.freeze
 
   def self.paths(seed, mood, traits = {})
     new(seed, mood, traits).paths
@@ -334,6 +334,31 @@ class ShareCard::Doodle
       when "long"
         hair_fill = "M#{f(left - 0.5)} #{f(cy - ry * 0.05)}Q#{f(left - 3)} #{f(top - 3)} #{f(cx)} #{f(top - 3.5)}Q#{f(right + 3)} #{f(top - 3)} #{f(right + 0.5)} #{f(cy - ry * 0.05)}Q#{f(right - 2)} #{f(hl - 2)} #{f(cx + 1)} #{f(hl - 6)}Q#{f(left + 2)} #{f(hl - 2)} #{f(left - 0.5)} #{f(cy - ry * 0.05)}Z"
         hair_back = "M#{f(cx)} #{f(top - 3)}C#{f(left - 10)} #{f(top - 3)} #{f(left - 9)} #{f(cy + 6)} #{f(left - 8)} #{f(cy + ry * 0.95)}Q#{f(left - 2)} #{f(cy + ry + 3)} #{f(cx)} #{f(cy + ry * 0.6)}Q#{f(right + 2)} #{f(cy + ry + 3)} #{f(right + 8)} #{f(cy + ry * 0.95)}C#{f(right + 9)} #{f(cy + 6)} #{f(right + 10)} #{f(top - 3)} #{f(cx)} #{f(top - 3)}Z"
+      when "rasta"
+        # Rasta: a high crown of locs and long ropes falling past the shoulders.
+        hair_fill = "M#{f(left - 2.5)} #{f(cy - ry * 0.02)}Q#{f(left - 5)} #{f(top - 6)} #{f(cx)} #{f(top - 7)}Q#{f(right + 5)} #{f(top - 6)} #{f(right + 2.5)} #{f(cy - ry * 0.02)}L#{f(right - 1)} #{f(hl + 1)}Q#{f(cx)} #{f(hl - 9)} #{f(left + 1)} #{f(hl + 1)}Z"
+        (-3..3).each do |k|
+          x = cx + k * 5
+          hair_line << "M#{f(x)} #{f(hl - 5.5 + k.abs * 1.2)}Q#{f(x + k * 1)} #{f(top)} #{f(x + k * 1.9)} #{f(top - 5 + k.abs * 1.8)}"
+        end
+        w = 4.4
+        y_top = cy - ry * 0.35
+        [ -1, 1 ].each do |side|
+          [ 0.95, 1.12, 1.02, 0.86 ].each_with_index do |len, k|
+            xt = cx + side * (rx - 4 + k * 3.6)
+            y_end = cy + ry * len
+            xb = xt + side * (1 + k)
+            hair_back << "M#{f(xt - w / 2)} #{f(y_top)}L#{f(xb - w / 2)} #{f(y_end)}a#{f(w / 2)} #{f(w / 2)} 0 0 0 #{f(w)} 0L#{f(xt + w / 2)} #{f(y_top)}Z"
+            # The bands sit in the same path, so the head covers them where it
+            # covers the rope and a hat leaves them be.
+            y = y_top + 6
+            while y < y_end - 1
+              x = xt + ((xb - xt) * (y - y_top)) / (y_end - y_top)
+              hair_back << "M#{f(x - w / 2 + 0.6)} #{f(y)}q#{f(w / 2 - 0.6)} 1.2 #{f(w - 1.2)} 0"
+              y += 4.5
+            end
+          end
+        end
       else
         # Locs: a full crown and rounded strands hanging behind.
         hair_fill = "M#{f(left - 2)} #{f(cy - ry * 0.05)}Q#{f(left - 4)} #{f(top - 4)} #{f(cx)} #{f(top - 5)}Q#{f(right + 4)} #{f(top - 4)} #{f(right + 2)} #{f(cy - ry * 0.05)}L#{f(right - 1)} #{f(hl)}Q#{f(cx)} #{f(hl - 8)} #{f(left + 1)} #{f(hl)}Z"

@@ -1,7 +1,7 @@
 {
   "options": {
     "skin": ["paper", "porcelain", "sand", "honey", "caramel", "mocha", "espresso"],
-    "hair": ["bald", "buzz", "side", "curls", "afro", "cornrows", "bun", "long", "locs"],
+    "hair": ["bald", "buzz", "side", "curls", "afro", "cornrows", "bun", "long", "locs", "rasta"],
     "hair_color": ["black", "espresso", "chestnut", "auburn", "honey", "silver"],
     "eyes": ["dot", "round", "almond"],
     "eye_color": ["graphite", "brown", "hazel", "green", "blue", "grey"],

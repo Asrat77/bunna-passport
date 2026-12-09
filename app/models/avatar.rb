@@ -6,7 +6,7 @@
 module Avatar
   OPTIONS = {
     "skin" => %w[paper porcelain sand honey caramel mocha espresso],
-    "hair" => %w[bald buzz side curls afro cornrows bun long locs],
+    "hair" => %w[bald buzz side curls afro cornrows bun long locs rasta],
     "hair_color" => %w[black espresso chestnut auburn honey silver],
     "eyes" => %w[dot round almond],
     "eye_color" => %w[graphite brown hazel green blue grey],
