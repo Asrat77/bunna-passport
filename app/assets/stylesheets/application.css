@@ -229,3 +229,8 @@ pre { background: #2b211d; border-radius: 8px; color: #f8eee7; overflow: auto; p
 .gaps-table input[type="file"] { max-width: 14rem; padding: .4rem; }
 .gaps-duplicate { margin: 0 0 .75rem; }
 .gaps-duplicate .button { font-size: .8rem; margin-top: .35rem; padding: .4rem .6rem; }
+
+.shop-filters { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem; }
+.shop-filters input[type="search"] { flex: 1 1 16rem; }
+.pager { align-items: center; display: flex; gap: 1rem; justify-content: center; margin: 1rem 0; }
+.bulk-edit { margin-top: 1.5rem; }

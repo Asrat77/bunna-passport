@@ -1,3 +1,4 @@
+<% content_for(:title) { "Coffee shops · Bunna Passport" } %>
 <div class="page-heading">
   <div><p class="eyebrow">Catalog</p><h1>Coffee shops</h1></div>
   <div class="actions">
@@ -5,19 +6,92 @@
     <%= link_to "New shop", new_console_shop_path, class: "button" %>
   </div>
 </div>
-<div class="table-wrap">
+
+<%= form_with url: console_shops_path, method: :get, class: "shop-filters", data: { turbo: false } do |form| %>
+  <%= form.search_field :q, value: @filters[:q], placeholder: "Name in either script", aria: { label: "Search" } %>
+  <%= form.select :neighborhood_id, options_from_collection_for_select(@neighborhoods, :id, :name, @filters[:neighborhood_id]), { include_blank: "All areas" }, aria: { label: "Area" } %>
+  <%= form.select :status, options_for_select(Shop.statuses.keys.map { |status| [ status.humanize, status ] }, @filters[:status]), { include_blank: "Any status" }, aria: { label: "Status" } %>
+  <%= form.select :missing, options_for_select(Console::ShopsController::MISSING.map { |gap| [ "No #{gap}", gap ] }, @filters[:missing]), { include_blank: "Anything" }, aria: { label: "Missing" } %>
+  <%= form.submit "Filter", name: nil, class: "button button--secondary" %>
+  <% if @filters.except(:page).any? %><%= link_to "Clear", console_shops_path %><% end %>
+<% end %>
+
+<p class="muted"><%= pluralize(@total, "café") %><% if @pages > 1 %> · page <%= @page %> of <%= @pages %><% end %></p>
+
+<div class="table-wrap" data-controller="select-all">
   <table>
-    <thead><tr><th>Shop</th><th>Neighborhood</th><th>Status</th><th>Hours</th><th>Activity</th></tr></thead>
+    <thead>
+      <tr>
+        <th><input type="checkbox" aria-label="Tick every café on this page" data-select-all-target="all" data-action="select-all#toggle"></th>
+        <th>Shop</th><th>Neighborhood</th><th>Status</th><th>Price</th><th>Hours</th><th>Activity</th>
+      </tr>
+    </thead>
     <tbody>
       <% @shops.each do |shop| %>
         <tr>
-          <td><%= link_to shop.name, console_shop_path(shop) %><br><small><%= shop.name_am %></small></td>
+          <td><%= check_box_tag "shop_bulk_edit[shop_ids][]", shop.id, false, id: dom_id(shop, :pick), form: "bulk-edit", aria: { label: "Tick #{shop.name}" }, data: { select_all_target: "row", action: "select-all#count" } %></td>
+          <td><%= link_to shop.name, console_shop_path(shop) %><% if shop.name_am != shop.name %><br><small><%= shop.name_am %></small><% end %></td>
           <td><%= shop.neighborhood.name %></td>
           <td><span class="status status--<%= shop.status %>"><%= shop.status.humanize %></span></td>
-          <td><%= shop.hours&.freshness || "unknown" %></td>
+          <td><%= shop.price_band&.humanize || content_tag(:span, "none", class: "muted") %></td>
+          <td><%= shop.hours&.freshness || content_tag(:span, "unknown", class: "muted") %></td>
           <td><%= shop.check_ins_count %> cups · <%= shop.stamps_count %> stamps</td>
         </tr>
       <% end %>
     </tbody>
   </table>
 </div>
+
+<% if @pages > 1 %>
+  <nav class="pager" aria-label="Pages">
+    <% if @page > 1 %><%= link_to "Previous", console_shops_path(@filters.merge(page: @page - 1)) %><% end %>
+    <span class="muted">Page <%= @page %> of <%= @pages %></span>
+    <% if @page < @pages %><%= link_to "Next", console_shops_path(@filters.merge(page: @page + 1)) %><% end %>
+  </nav>
+<% end %>
+
+<section class="panel bulk-edit" aria-labelledby="bulk-edit-title">
+  <h2 id="bulk-edit-title">Change the ticked cafés</h2>
+  <p class="muted">Anything left as “Keep” stays as each café has it. Hours replace each café's whole week and count as confirmed by you.</p>
+  <%= form_with url: console_shop_bulk_edits_path, id: "bulk-edit", scope: :shop_bulk_edit, class: "stack", data: { turbo: false } do |form| %>
+    <% @filters.each do |key, value| %><%= hidden_field_tag "filters[#{key}]", value %><% end %>
+    <div class="form-grid">
+      <div>
+        <%= form.label :price_band, "Price" %>
+        <%= form.select :price_band, [ [ "Keep", "" ], [ "Clear it", Shop::BulkEdit::CLEAR ] ] + Shop.price_bands.keys.map { |band| [ band.humanize, band ] } %>
+      </div>
+      <div>
+        <%= form.label :status, "Status" %>
+        <%= form.select :status, [ [ "Keep", "" ] ] + Shop::BulkEdit::STATUSES.map { |status| [ status.humanize, status ] } %>
+      </div>
+      <div>
+        <%= form.label :opens, "Opens" %>
+        <%= form.time_field :opens %>
+      </div>
+      <div>
+        <%= form.label :closes, "Closes" %>
+        <%= form.time_field :closes %>
+      </div>
+    </div>
+    <fieldset class="format-picker">
+      <legend>Open on (none ticked means every day)</legend>
+      <% Shop::Hours::DAYS.each do |day| %>
+        <label class="choice"><%= check_box_tag "shop_bulk_edit[days][]", day, false, id: "bulk_day_#{day}" %> <%= day.humanize %></label>
+      <% end %>
+    </fieldset>
+    <fieldset class="format-picker">
+      <legend>Amenities</legend>
+      <% Shop::AMENITIES.each do |amenity| %>
+        <label class="choice">
+          <%= amenity.humanize %>
+          <%= select_tag "shop_bulk_edit[amenities][#{amenity}]", options_for_select([ [ "Keep", "" ], [ "Yes", "on" ], [ "No", "off" ] ]), id: "bulk_amenity_#{amenity}" %>
+        </label>
+      <% end %>
+    </fieldset>
+    <div class="actions">
+      <%= form.submit "Apply to ticked cafés", class: "button" %>
+      <span class="muted" id="bulk-edit-count" aria-live="polite"></span>
+    </div>
+  <% end %>
+  <p class="muted small">To merge a duplicate, open the café and use Merge. Photos go up one café at a time from its page or from Data gaps.</p>
+</section>
