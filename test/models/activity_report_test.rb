@@ -44,6 +44,16 @@ class ActivityReportTest < ActiveSupport::TestCase
     assert_equal [ shops(:bole), 1, 1 ], [ cafe.shop, cafe.check_ins, cafe.people ]
   end
 
+  test "leaves out stamps whose check-in is not verified" do
+    check_in = visit(create_user, "flagged")
+    assert Stamp.exists?(first_check_in: check_in)
+    check_in.update_column(:status, "flagged")
+
+    report = ActivityReport.new
+    assert_equal [ 0, 1 ], [ report.days.first.stamps, report.days.first.flagged ]
+    assert_empty report.cafes
+  end
+
   test "falls back to a week for a window it does not offer" do
     assert_equal 7, ActivityReport.new(window: "365").window
   end

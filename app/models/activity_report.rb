@@ -24,7 +24,7 @@ class ActivityReport
       check_ins = CheckIn.where(occurred_at: range).pluck(:occurred_at, :user_id, :status)
       verified = check_ins.select { |*, status| status == "verified" }.group_by { |at, *| local_date(at) }
       flagged = check_ins.select { |*, status| status == "flagged" }.group_by { |at, *| local_date(at) }
-      stamps = tally(Stamp.where(earned_at: range).pluck(:earned_at))
+      stamps = tally(verified_stamps.where(earned_at: range).pluck(:earned_at))
       new_people = tally(User.where(created_at: range).pluck(:created_at))
       scans = tally(Shop::Scan.between(range).pluck(:opened_at))
 
@@ -54,7 +54,7 @@ class ActivityReport
       verified = CheckIn.verified.where(occurred_at: range)
       check_ins = verified.group(:shop_id).count
       people = verified.group(:shop_id).distinct.count(:user_id)
-      stamps = Stamp.where(earned_at: range).group(:shop_id).count
+      stamps = verified_stamps.where(earned_at: range).group("stamps.shop_id").count
       scans = Shop::Scan.between(range).group(:shop_id).count
       ids = (check_ins.keys | scans.keys).sort_by { |id| [ -check_ins.fetch(id, 0), -scans.fetch(id, 0), id ] }.first(CAFE_LIMIT)
       shops = Shop.where(id: ids).includes(:neighborhood).index_by(&:id)
@@ -69,6 +69,11 @@ class ActivityReport
   end
 
   private
+    # A stamp counts once the check-in that earned it is verified, as on the boards.
+    def verified_stamps
+      Stamp.joins(:first_check_in).merge(CheckIn.verified)
+    end
+
     def range_for(days)
       start = (@today - (days - 1)).in_time_zone(ZONE).beginning_of_day
       start...(@today + 1).in_time_zone(ZONE).beginning_of_day
