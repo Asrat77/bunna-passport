@@ -77,3 +77,27 @@
     </table>
   </div>
 <% end %>
+
+<section class="panel activity-section">
+  <h2>Hours and prices across Addis</h2>
+  <p class="muted">Live cafés with no opening hours or no price band, by area. Open a count to tick those cafés and set them with the bulk edit, or <%= link_to "download every café with a gap", console_shops_path(status: "live", missing: "hours_or_price", format: :csv) %>.</p>
+  <% if @hours_and_prices.empty? %>
+    <p class="muted">No live cafés yet.</p>
+  <% else %>
+    <div class="table-wrap">
+      <table class="activity-table hours-prices-table">
+        <thead><tr><th>Area</th><th>Live cafés</th><th>No hours</th><th>No price</th></tr></thead>
+        <tbody>
+          <% @hours_and_prices.each do |row| %>
+            <tr>
+              <td><%= row[:area].name %></td>
+              <td><%= row[:live] %></td>
+              <td><%= row[:no_hours].positive? ? link_to(row[:no_hours], console_shops_path(neighborhood_id: row[:area].id, status: "live", missing: "hours")) : "–" %></td>
+              <td><%= row[:no_price].positive? ? link_to(row[:no_price], console_shops_path(neighborhood_id: row[:area].id, status: "live", missing: "price")) : "–" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+</section>

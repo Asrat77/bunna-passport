@@ -70,4 +70,13 @@ class Console::DataGapsControllerTest < ActionDispatch::IntegrationTest
     patch console_shop_landmark_path(@shop), params: { landmark: "Anywhere" }
     assert_response :forbidden
   end
+
+  test "counts live cafés with no hours or no price in each area" do
+    shops(:bole).update!(price_band: nil)
+
+    get console_data_gaps_path
+
+    assert_select ".hours-prices-table td", text: shops(:bole).neighborhood.name
+    assert_select ".hours-prices-table td a[href*='missing=price']"
+  end
 end
