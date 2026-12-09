@@ -88,4 +88,18 @@ class ShopTest < ActiveSupport::TestCase
       shops(:bole).update_column(:status, "invented")
     end
   end
+
+  test "a second name counts only when it adds the other script" do
+    shop = Shop.new(name: "Buna House", name_am: "ቡና ቤት")
+    assert_equal "ቡና ቤት", shop.second_name
+
+    shop.name_am = "Buna House"
+    assert_nil shop.second_name
+
+    shop.name_am = "Buna Haus"
+    assert_nil shop.second_name
+
+    shop.assign_attributes(name: "ቡና ቤት", name_am: "Buna House")
+    assert_equal "Buna House", shop.second_name
+  end
 end

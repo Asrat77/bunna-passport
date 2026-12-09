@@ -77,6 +77,18 @@ class Shop < ApplicationRecord
   # each person's latest priced visit here within PRICE_WINDOW counts once,
   # as the band its drink's price falls in, and the median band wins.
   # Nil when fewer than PRICE_BAND_MIN_REPORTERS people have said.
+  ETHIOPIC = /[\u1200-\u139F\u2D80-\u2DDF\uAB00-\uAB2F]/
+
+  # The second name worth printing beside the first: only when it adds the
+  # other script. Many cafés were imported with the Latin name copied into
+  # name_am, and the same name twice tells nobody anything. Mirrors
+  # secondName in web/src/lib/shopNames.ts.
+  def second_name
+    other = name_am.to_s.strip
+    return if other.empty? || other == name.to_s.strip
+    other if other.match?(ETHIOPIC) != name.to_s.match?(ETHIOPIC)
+  end
+
   def reported_price_band(now: Time.current)
     latest = check_ins.verified
       .where(review_hidden_at: nil, drink: PRICE_BAND_CEILINGS.keys)

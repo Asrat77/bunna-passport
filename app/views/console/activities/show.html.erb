@@ -1,0 +1,79 @@
+<% content_for(:title) { "Activity · Bunna Passport" } %>
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">Addis activity</p>
+    <h1>Check-ins by day and café</h1>
+    <p class="muted">Days run midnight to midnight, Addis time. <b>Cups</b> are verified check-ins, <b>people</b> are the different people behind them, <b>stamps</b> are first visits to a café, and <b>scans</b> are Mini App opens from a café's QR stand.</p>
+  </div>
+</div>
+
+<section class="metric-grid" aria-label="Last <%= ActivityReport::DAYS %> days">
+  <% { "Cups" => :check_ins, "People" => :people, "Stamps" => :stamps, "New people" => :new_people, "QR scans" => :scans }.each do |label, key| %>
+    <article class="metric">
+      <strong><%= number_with_delimiter @report.totals[key] %></strong>
+      <span><%= label %>, last <%= ActivityReport::DAYS %> days</span>
+    </article>
+  <% end %>
+</section>
+
+<section class="panel activity-section">
+  <div class="activity-section__head">
+    <h2>Busiest cafés</h2>
+    <nav class="shop-filters" aria-label="Café window">
+      <% ActivityReport::WINDOWS.each do |days| %>
+        <% if days == @report.window %>
+          <b>Last <%= days %> days</b>
+        <% else %>
+          <%= link_to "Last #{days} days", console_activity_path(window: days) %>
+        <% end %>
+      <% end %>
+    </nav>
+  </div>
+  <% if @report.cafes.empty? %>
+    <p class="muted">No check-ins or scans in the last <%= @report.window %> days.</p>
+  <% else %>
+    <div class="table-wrap">
+      <table class="activity-table">
+        <thead><tr><th>Café</th><th>Cups</th><th>People</th><th>Stamps</th><th>QR scans</th></tr></thead>
+        <tbody>
+          <% @report.cafes.each do |cafe| %>
+            <tr>
+              <td><%= link_to cafe.shop.name, console_shop_path(cafe.shop) %><br><small class="muted"><%= cafe.shop.neighborhood&.name %></small></td>
+              <td><b><%= cafe.check_ins %></b></td>
+              <td><%= cafe.people %></td>
+              <td><%= cafe.stamps %></td>
+              <td><%= cafe.scans.positive? ? link_to(cafe.scans, console_cafe_report_path(cafe.shop)) : "–" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted"><small>Top <%= ActivityReport::CAFE_LIMIT %> by cups, then scans.</small></p>
+  <% end %>
+</section>
+
+<section class="panel activity-section">
+  <h2>By day</h2>
+  <div class="table-wrap">
+    <table class="activity-table">
+      <thead><tr><th>Day</th><th>Cups</th><th>People</th><th>Flagged</th><th>Stamps</th><th>New people</th><th>QR scans</th></tr></thead>
+      <tbody>
+        <% top = [ @report.days.map(&:check_ins).max, 1 ].max %>
+        <% @report.days.each do |day| %>
+          <tr>
+            <td><%= day.date.strftime("%a %b %-d") %></td>
+            <td>
+              <span class="activity-bar" style="--share: <%= (day.check_ins * 100.0 / top).round %>"></span>
+              <b><%= day.check_ins %></b>
+            </td>
+            <td><%= day.people %></td>
+            <td><%= day.flagged.positive? ? link_to(day.flagged, console_check_ins_path(status: "flagged")) : "–" %></td>
+            <td><%= day.stamps %></td>
+            <td><%= day.new_people %></td>
+            <td><%= day.scans %></td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+</section>

@@ -1,8 +1,8 @@
 import { phCaretDown } from "@/ui/icons";
 import { useMemo, useState } from "react";
-import type { LeaderboardEntry, LeaderboardMetric } from "@/api/types";
+import type { LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod, OpaqueId, PersonalStats } from "@/api/types";
 import { doodleSeedFor, doodleTraitsFor, useMyDoodle } from "@/data/me";
-import { useCatalog, useFriends, useLeaderboard, usePassport, useProfile } from "@/data/queries";
+import { useCatalog, useFriends, useLeaderboard, usePassport, usePersonalStats, useProfile } from "@/data/queries";
 import { Doodle } from "@/design/doodle/Doodle";
 import { useI18n } from "@/i18n/context";
 import { Headline } from "@/ui/Headline";
@@ -11,9 +11,15 @@ import "./boards.css";
 
 const SHOWN_BELOW_PODIUM = 7;
 
+/** The server keeps each city and neighbourhood board to its top 100. */
+const BOARD_SIZE = 100;
+
+/** The two periods the app shows: this week's race, and everyone's total. */
+type BoardPeriod = Extract<LeaderboardPeriod, "week" | "all_time">;
+
 /**
- * This week's boards (DESIGN.md §6.5), the first section of Stats: your
- * neighbourhood, all Addis, or just you and your friends. Handles
+ * The boards (DESIGN.md §6.5), the first section of Stats: this week or all
+ * time, for your neighbourhood, all Addis, or just you and your friends. Handles
  * only, never real names. A doodle is awake when that person has had a cup
  * today, unless they've chosen to keep it to themselves.
  */
@@ -27,6 +33,8 @@ export function BoardsSection() {
   const hasFriends = (friends?.length ?? 0) > 0;
   const [scope, setScope] = useState<"neighborhood" | "city" | "friends">("neighborhood");
   const [metric, setMetric] = useState<LeaderboardMetric>("cups");
+  const [period, setPeriod] = useState<BoardPeriod>("week");
+  const weekly = period === "week";
 
   // Your board is your home neighbourhood, else wherever you last got a stamp.
   const neighborhood = useMemo(() => {
@@ -39,7 +47,7 @@ export function BoardsSection() {
 
   const effectiveScope =
     scope === "friends" && hasFriends ? "friends" : scope === "neighborhood" && neighborhood ? "neighborhood" : "city";
-  const board = useLeaderboard({ scope: effectiveScope, neighborhoodId: neighborhood?.id, metric });
+  const board = useLeaderboard({ scope: effectiveScope, neighborhoodId: neighborhood?.id, period, metric });
   const entries = board.data ?? [];
   const place =
     effectiveScope === "friends"
@@ -50,6 +58,15 @@ export function BoardsSection() {
           : neighborhood.name
         : t("boards.city");
   const me = profile ? entries.find((entry) => entry.user.id === profile.id) : undefined;
+  // A full board you're not on means you're below its cut, not off it. Your
+  // all-time cups rank across Addis is known exactly from your own stats.
+  const { data: stats } = usePersonalStats();
+  const belowCut =
+    !me && effectiveScope !== "friends" && entries.length >= BOARD_SIZE && hasValueOn(stats, { weekly, metric, neighborhoodId: effectiveScope === "neighborhood" ? neighborhood?.id : undefined });
+  const exact =
+    belowCut && !weekly && effectiveScope === "city" && metric === "cups" && stats?.city_rank
+      ? { rank: stats.city_rank.rank, value: stats.totals.cups }
+      : null;
   const top = entries.slice(0, 3);
   const podium = [top[1], top[0], top[2]].filter(Boolean) as LeaderboardEntry[];
   const rest = entries.slice(3, 3 + SHOWN_BELOW_PODIUM);
@@ -58,7 +75,15 @@ export function BoardsSection() {
 
   return (
     <>
-      <Headline first={t("boards.thisWeekIn")} second={t("boards.place", { place })} size={32} />
+      <Headline first={t(weekly ? "boards.thisWeekIn" : "boards.allTimeIn")} second={t("boards.place", { place })} size={32} />
+
+      <div className="segment segment--raised boards__period" role="group" aria-label={t("boards.period")}>
+        {(["week", "all_time"] as const).map((key) => (
+          <button key={key} type="button" aria-pressed={period === key} onClick={() => setPeriod(key)}>
+            {t(key === "week" ? "boards.periodWeek" : "boards.periodAllTime")}
+          </button>
+        ))}
+      </div>
 
       <div className="boards__controls">
         <div className="segment segment--raised" role="group" aria-label={t("boards.scope")}>
@@ -89,7 +114,7 @@ export function BoardsSection() {
       {board.isPending ? (
         <div className="skeleton" style={{ height: 220 }} />
       ) : entries.length === 0 ? (
-        <p className="notice">{t("boards.empty")}</p>
+        <p className="notice">{t(weekly ? "boards.empty" : "boards.emptyAllTime")}</p>
       ) : (
         <>
           <ol className="podium" aria-label={t("boards.topThree")}>
@@ -128,13 +153,17 @@ export function BoardsSection() {
 
       {profile ? (
         <div className="board-me">
-          <span className="board-me__rank mono">{me ? `#${me.rank}` : "–"}</span>
+          <span className="board-me__rank mono">{me ? `#${me.rank}` : exact ? `#${exact.rank}` : belowCut ? `${BOARD_SIZE}+` : "–"}</span>
           <Doodle seed={mine.seed} traits={mine.traits} mood={mine.awake ? "awake" : "sleepy"} size={38} label={t(mine.awake ? "doodle.mineAwake" : "doodle.mineSleepy")} />
           <span className="board-row__who">
             <span className="board-row__handle">{t("boards.you")}</span>
-            <span className="board-row__note">{me ? t("boards.yourRank", { rank: me.rank }) : t("boards.unranked")}</span>
+            <span className="board-row__note">{me || exact
+                ? t(weekly ? "boards.yourRank" : "boards.yourRankAllTime", { rank: (me ?? exact)!.rank })
+                : belowCut
+                  ? t("boards.belowCut", { count: BOARD_SIZE })
+                  : t(weekly ? "boards.unranked" : "boards.unrankedAllTime")}</span>
           </span>
-          <span className="board-row__value mono">{me?.value ?? 0}</span>
+          <span className="board-row__value mono">{me?.value ?? exact?.value ?? (belowCut ? "" : 0)}</span>
         </div>
       ) : null}
 
@@ -157,4 +186,25 @@ function EntryDoodle({ entry, size }: { entry: LeaderboardEntry; size: number })
       ? t("doodle.other", { handle })
       : t(awake ? "doodle.otherAwake" : "doodle.otherSleepy", { handle });
   return <Doodle seed={doodleSeedFor(entry.user)} traits={doodleTraitsFor(entry.user)} mood={awake ? "awake" : "sleepy"} size={size} label={label} />;
+}
+
+/**
+ * Whether your own stats show you have anything on this board, so a full
+ * board you're missing from means you're below its cut, not that you have
+ * nothing yet. Weekly boards start Monday 00:00 UTC, like the server's.
+ */
+export function hasValueOn(
+  stats: PersonalStats | undefined,
+  board: { weekly: boolean; metric: LeaderboardMetric; neighborhoodId?: OpaqueId },
+  now = new Date(),
+): boolean {
+  if (!stats) return false;
+  if (board.weekly) {
+    if (!stats.last_cup_at) return false;
+    const monday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - ((now.getUTCDay() + 6) % 7)));
+    if (new Date(stats.last_cup_at) < monday) return false;
+  } else if ((board.metric === "cups" ? stats.totals.cups : stats.totals.cafes) === 0) {
+    return false;
+  }
+  return board.neighborhoodId ? stats.top_areas.some((area) => area.id === board.neighborhoodId) : true;
 }

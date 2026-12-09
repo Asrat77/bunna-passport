@@ -15,7 +15,7 @@ body {
   background: var(--surface);
   color: var(--ink);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: var(--text-body-lg);
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -63,10 +63,27 @@ a {
 
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--text-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/*
+ * Fidel has no capitals, and tracking spaces its syllables apart (or, when
+ * negative, runs them together), so Amharic drops the letter-spacing that
+ * Latin labels and names use.
+ */
+:lang(am) .eyebrow,
+:lang(am) .filter-sheet__section h3,
+:lang(am) .ceremony__badge-kicker,
+:lang(am) .feed-row__badge,
+:lang(am) .cafe-card__fact dt,
+:lang(am) .passport-page__header,
+:lang(am) .first-stamp__kicker,
+:lang(am) .tour__count,
+:lang(am) .explore .section-title {
+  letter-spacing: 0;
 }
 
 .ethiopic {

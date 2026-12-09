@@ -10,6 +10,14 @@
   border: 1px solid var(--border);
 }
 
+.boards__period {
+  align-self: stretch;
+}
+
+.boards__period button {
+  flex: 1;
+}
+
 .segment--raised button {
   min-height: 44px;
   font-weight: 600;
@@ -34,7 +42,7 @@
 }
 
 .podium__handle {
-  font-size: 13.5px;
+  font-size: var(--text-ui);
   font-weight: 600;
   max-width: 100%;
   overflow: hidden;
@@ -43,7 +51,7 @@
 }
 
 .podium__value {
-  font-size: 12px;
+  font-size: var(--text-meta);
   color: var(--muted);
 }
 
@@ -55,7 +63,7 @@
   display: flex;
   justify-content: center;
   padding-top: 10px;
-  font-size: 22px;
+  font-size: var(--text-heading);
   font-weight: 500;
   color: var(--muted);
 }
@@ -95,7 +103,7 @@
 
 .board-row__rank {
   width: 22px;
-  font-size: 14px;
+  font-size: var(--text-ui);
   color: var(--muted);
 }
 
@@ -107,7 +115,7 @@
 }
 
 .board-row__handle {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -115,12 +123,12 @@
 }
 
 .board-row__note {
-  font-size: 12px;
+  font-size: var(--text-meta);
   color: var(--muted);
 }
 
 .board-row__value {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 500;
 }
 
@@ -133,7 +141,7 @@
 }
 
 .board-me__rank {
-  font-size: 14px;
+  font-size: var(--text-ui);
   font-weight: 500;
   color: var(--primary);
   min-width: 30px;
@@ -141,7 +149,7 @@
 
 .boards__footnote {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--text-small);
   color: var(--muted);
   text-align: center;
 }

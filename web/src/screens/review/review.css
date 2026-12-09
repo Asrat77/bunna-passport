@@ -51,12 +51,12 @@
 .composer__title {
   margin: 0;
   font-weight: 600;
-  font-size: 16px;
+  font-size: var(--text-body-lg);
 }
 
 .composer__sub {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 
 .composer__more {
@@ -78,7 +78,7 @@
 
 .composer__label {
   padding: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   color: var(--muted);
 }
@@ -104,7 +104,7 @@
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--ink);
-  font-size: 16px;
+  font-size: var(--text-body-lg);
   outline: none;
 }
 
@@ -125,7 +125,7 @@
 
 .composer__unit {
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .composer__save {
@@ -134,7 +134,7 @@
   background: var(--primary);
   color: var(--on-primary);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .composer__save:disabled {
@@ -165,7 +165,7 @@
   align-items: center;
   gap: 6px;
   min-height: 32px;
-  font-size: 14px;
+  font-size: var(--text-ui);
   color: var(--accent);
 }
 
@@ -193,7 +193,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .highlights__prices li {
@@ -203,7 +203,7 @@
 
 .highlights__foot {
   margin: 8px 0 0;
-  font-size: 12.5px;
+  font-size: var(--text-small);
 }
 
 /* Reviews tab */
@@ -234,7 +234,7 @@
   border: 1px solid var(--border);
   background: var(--raised);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .score-card {
@@ -259,7 +259,7 @@
 }
 
 .score-card__count {
-  font-size: 12.5px;
+  font-size: var(--text-small);
 }
 
 .score-card__bars {
@@ -273,7 +273,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--text-meta);
 }
 
 .score-card__row dt {
@@ -304,7 +304,7 @@
 .score-card__foot {
   grid-column: 1 / -1;
   margin: 4px 0 0;
-  font-size: 12px;
+  font-size: var(--text-meta);
 }
 
 /* One review */
@@ -332,14 +332,14 @@
 
 .review__name {
   font-weight: 600;
-  font-size: 14.5px;
+  font-size: var(--text-body);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .review__meta {
-  font-size: 12.5px;
+  font-size: var(--text-small);
 }
 
 .review__tags {
@@ -353,7 +353,7 @@
   padding: 3px 10px;
   border-radius: 99px;
   background: var(--sunken);
-  font-size: 12.5px;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
@@ -399,7 +399,7 @@
 
 .review__menu-title {
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: var(--text-meta);
   color: var(--muted);
 }
 
@@ -408,7 +408,7 @@
   padding: 0 10px;
   text-align: left;
   border-radius: 10px;
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .review__menu-list button:active {
@@ -417,10 +417,10 @@
 
 .review__menu-error {
   padding: 6px 10px;
-  font-size: 12px;
+  font-size: var(--text-meta);
   color: var(--caution);
 }
 
 .review__reported {
-  font-size: 12px;
+  font-size: var(--text-meta);
 }

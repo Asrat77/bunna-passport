@@ -76,6 +76,6 @@ class BadgeAndLeaderboardTest < ActiveSupport::TestCase
     assert_equal [ 1 ], week_cups.where(scope_key: shops(:bole).neighborhood.leaderboard_scope_key).pluck(:value)
     assert_equal [ 9 ], week_cups.where(scope_key: piassa.leaderboard_scope_key).pluck(:value)
     assert LeaderboardEntry.where(period: :month, scope_key: LeaderboardEntry::CITY_SCOPE).exists?
-    assert_not LeaderboardEntry.where(period: :all_time).exists?
+    assert_equal [ user.id ], LeaderboardEntry.where(period: :all_time, metric: :cups, scope_key: LeaderboardEntry::CITY_SCOPE).pluck(:user_id)
   end
 end

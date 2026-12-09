@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
+import { stampSubline } from "@/lib/shopNames";
 import type { Neighborhood, PassportStamp, Shop } from "@/api/types";
 import { InkStamp } from "@/design/stamp/InkStamp";
 import { stampDate } from "@/design/stamp/geometry";
@@ -83,7 +84,7 @@ export function PassportPage({
 
         {entries.map((entry, index) => {
           const place = placeOnPage(index, entry.shop.id);
-          const amharic = `${entry.shop.name_am} · ${entry.shop.neighborhood.name_am}`;
+          const amharic = stampSubline(entry.shop, entry.shop.neighborhood.name_am);
           if (entry.kind === "stamped") {
             return (
               <button

@@ -1,4 +1,5 @@
 import type { PassportStamp, Shop } from "@/api/types";
+import { secondName } from "@/lib/shopNames";
 import { CHECK_IN_RANGE_METERS } from "@/data/checkin";
 import { useReviewSummary } from "@/data/queries";
 import { isEthiopic } from "@/design/script";
@@ -37,8 +38,7 @@ export function CafeCard({ shop, stamp, distance, onOpen, onClose }: Props) {
   const statusText =
     status === "open" ? t("shop.openNow") : status === "closingSoon" ? t("shop.closingSoon") : status === "closed" ? t("shop.closedNow") : null;
   const area = language === "am" ? shop.neighborhood.name_am : shop.neighborhood.name;
-  const secondName =
-    shop.name_am && shop.name_am !== shop.name && isEthiopic(shop.name_am) !== isEthiopic(shop.name) ? shop.name_am : null;
+  const other = secondName(shop);
 
   const away =
     distance === null
@@ -78,7 +78,7 @@ export function CafeCard({ shop, stamp, distance, onOpen, onClose }: Props) {
         <div className="cafe-card__title">
           <h2 className="cafe-card__name">
             <span className={isEthiopic(shop.name) ? "ethiopic" : undefined}>{shop.name}</span>
-            {secondName ? <span className="cafe-card__am ethiopic">{secondName}</span> : null}
+            {other ? <span className="cafe-card__am ethiopic">{other}</span> : null}
           </h2>
           <span className="cafe-card__where">
             {[area, shop.landmark].filter(Boolean).join(" · ")}

@@ -1,9 +1,20 @@
 class Console::ShopsController < Console::BaseController
+  PER_PAGE = 100
+  FILTER_KEYS = %i[ q neighborhood_id status missing page ].freeze
+  MISSING = %w[ price hours photo ].freeze
+
   before_action :set_shop, only: %i[ show edit update ]
 
+  # The catalog is over a thousand cafés, so the list searches, filters and
+  # pages, and its rows can be ticked for a bulk edit.
   def index
-    @shops = Shop.includes(:neighborhood, :hours).alphabetically
-    @shops = @shops.where(status: params[:status]) if params[:status].present?
+    @neighborhoods = Neighborhood.order(:name)
+    @filters = params.permit(*FILTER_KEYS).to_h.symbolize_keys.compact_blank
+    shops = filtered_shops
+    @total = shops.count
+    @pages = [ (@total / PER_PAGE.to_f).ceil, 1 ].max
+    @page = @filters[:page].to_i.clamp(1, @pages)
+    @shops = shops.includes(:neighborhood, :hours).alphabetically.offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
   end
 
   def show
@@ -44,6 +55,19 @@ class Console::ShopsController < Console::BaseController
   end
 
   private
+    def filtered_shops
+      shops = Shop.all
+      shops = shops.matching(@filters[:q]) if @filters[:q].present?
+      shops = shops.where(neighborhood_id: @filters[:neighborhood_id]) if @filters[:neighborhood_id].present?
+      shops = shops.where(status: @filters[:status]) if @filters[:status].in?(Shop.statuses.keys)
+      case @filters[:missing]
+      when "price" then shops = shops.where(price_band: nil)
+      when "hours" then shops = shops.where.missing(:hours)
+      when "photo" then shops = shops.where.missing(:photos)
+      end
+      shops
+    end
+
     def set_shop
       @shop = Shop.find(params[:id])
     end

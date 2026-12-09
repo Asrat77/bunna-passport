@@ -11,3 +11,12 @@ describe("Mini App strings", () => {
     }
   });
 });
+
+describe("singular entries", () => {
+  it("only sit beside a counted entry", () => {
+    for (const key of Object.keys(miniappEn).filter((k) => k.endsWith(".one"))) {
+      const many = key.slice(0, -".one".length) as keyof typeof miniappEn;
+      expect(miniappEn[many], key).toContain("{count}");
+    }
+  });
+});

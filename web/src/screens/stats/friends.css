@@ -12,13 +12,13 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 17px;
+  font-size: var(--text-title);
   font-weight: 650;
 }
 
 .invite-card__body {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .invite-card__actions {
@@ -29,7 +29,7 @@
 
 .invite-card__action {
   height: 48px;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .invite-card__foot {
@@ -40,7 +40,7 @@
 }
 
 .invite-card__note {
-  font-size: 12.5px;
+  font-size: var(--text-small);
   color: var(--primary);
 }
 
@@ -48,7 +48,7 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 12.5px;
+  font-size: var(--text-small);
   white-space: nowrap;
 }
 
@@ -98,16 +98,16 @@
 }
 
 .feed-row__line {
-  font-size: 14.5px;
+  font-size: var(--text-body);
   line-height: 1.35;
 }
 
 .feed-row__meta {
-  font-size: 12px;
+  font-size: var(--text-meta);
 }
 
 .feed-row__note {
-  font-size: 13px;
+  font-size: var(--text-small);
   font-style: italic;
   overflow-wrap: anywhere;
 }
@@ -118,7 +118,7 @@
   border-radius: 99px;
   background: var(--primary-soft);
   color: var(--primary);
-  font-size: 11px;
+  font-size: var(--text-label);
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -131,7 +131,7 @@
 .friend-list__remove {
   min-height: 36px;
   padding: 0 4px;
-  font-size: 12.5px;
+  font-size: var(--text-small);
 }
 
 .friend-list__confirm {
@@ -142,7 +142,7 @@
 .friend-list__confirm .pill-button {
   min-height: 36px;
   padding: 0 10px;
-  font-size: 12.5px;
+  font-size: var(--text-small);
 }
 
 .pill-button--danger {
@@ -176,7 +176,7 @@
   border: 1px solid var(--border);
   border-radius: 99px;
   background: transparent;
-  font-size: 15px;
+  font-size: var(--text-body);
   line-height: 1;
 }
 
@@ -190,7 +190,7 @@
 }
 
 .reaction-chip__count {
-  font-size: 12px;
+  font-size: var(--text-meta);
   color: var(--text);
 }
 

@@ -82,8 +82,10 @@ Rails.application.routes.draw do
     end
     resource :data_gaps, only: :show
     resources :shop_batches, only: %i[ new create ]
+    resources :shop_bulk_edits, only: :create
     resources :stickers, only: :index
     resources :cafe_reports, only: %i[ index show ]
+    resource :activity, only: :show
     resources :shop_accounts, only: :index do
       resource :approval, only: :create, module: :shop_accounts
       resource :rejection, only: :create, module: :shop_accounts

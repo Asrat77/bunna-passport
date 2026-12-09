@@ -6,7 +6,7 @@
 
 .signin__body {
   margin: 0;
-  font-size: 15.5px;
+  font-size: var(--text-body-lg);
   line-height: 1.55;
   color: var(--muted);
 }
@@ -25,7 +25,7 @@
 }
 
 .field__label {
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   color: var(--muted);
 }
@@ -73,6 +73,6 @@
 
 .signin__error {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-ui);
   color: var(--negative);
 }

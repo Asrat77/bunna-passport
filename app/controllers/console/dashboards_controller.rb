@@ -3,6 +3,7 @@ class Console::DashboardsController < Console::BaseController
     @pending_contributions = Contribution.pending.reverse_chronologically.limit(8)
     @pending_reports = Report.pending.reverse_chronologically.limit(8)
     @flagged_check_ins = CheckIn.flagged.reverse_chronologically.limit(8)
+    @pending_claims = ShopAccount.pending.includes(:shop, :user).order(:created_at).limit(8)
     @metrics = {
       live_shops: Shop.live.count,
       stale_hours: Shop.live.left_joins(:hours)
@@ -11,6 +12,7 @@ class Console::DashboardsController < Console::BaseController
       pending_contributions: Contribution.pending.count,
       pending_reports: Report.pending.count,
       flagged_check_ins: CheckIn.flagged.count,
+      pending_cafe_claims: ShopAccount.pending.count,
       verified_ratio: verified_ratio
     }
   end

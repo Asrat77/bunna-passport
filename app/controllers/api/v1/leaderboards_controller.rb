@@ -23,7 +23,8 @@ class Api::V1::LeaderboardsController < Api::V1::BaseController
       authenticate
       return if performed?
 
-      entries = rerank(entries.where(user_id: Current.user.friend_ids_with_self).to_a)
+      entries = LeaderboardEntry.live_board(user_ids: Current.user.friend_ids_with_self, period: period, metric: metric)
+      ActiveRecord::Associations::Preloader.new(records: entries, associations: :user).call
     else
       entries = entries.limit(100).to_a
     end
@@ -47,11 +48,4 @@ class Api::V1::LeaderboardsController < Api::V1::BaseController
       meta: { refreshed_at: entries.map(&:refreshed_at).max&.iso8601 }
     )
   end
-
-  private
-    # A friends board is the city board with everyone else left out, ranked
-    # again from 1. The city board keeps its top 100, so it is too.
-    def rerank(entries)
-      entries.each.with_index(1) { |entry, rank| entry.rank = rank }
-    end
 end

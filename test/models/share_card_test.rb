@@ -22,6 +22,14 @@ class ShareCardTest < ActiveSupport::TestCase
     assert_includes svg, ShareCard::InkStamp.date(@check_in.occurred_at.in_time_zone("Africa/Addis_Ababa"))
   end
 
+  test "leaves out a second name that only repeats the first" do
+    shops(:bole).update!(name_am: shops(:bole).name)
+    svg = ShareCard.new(@check_in.reload).to_svg
+
+    assert_includes svg, ">#{neighborhoods(:bole).name_am}<"
+    assert_not_includes svg, "#{shops(:bole).name} · "
+  end
+
   test "draws the user's own doodle, awake, unless they hide it" do
     face = ShareCard::Doodle.paths("meklit", "awake")
 

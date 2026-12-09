@@ -67,7 +67,7 @@
   border-radius: 99px;
   background: var(--mocha);
   color: var(--mocha-text);
-  font-size: 12px;
+  font-size: var(--text-meta);
   font-weight: 500;
   transform: rotate(6deg);
   animation: fade-up 300ms ease-out 520ms both;
@@ -116,7 +116,7 @@
 
 .ceremony__line {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-body);
   color: var(--muted);
 }
 
@@ -144,13 +144,13 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  font-size: 13px;
+  font-size: var(--text-small);
 }
 
 .ceremony__progress-title,
 .ceremony__doodle-title,
 .ceremony__badge-title {
-  font-size: 15px;
+  font-size: var(--text-body);
   font-weight: 600;
 }
 
@@ -221,7 +221,7 @@
 }
 
 .ceremony__badge-kicker {
-  font-size: 11px;
+  font-size: var(--text-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mocha-light);
@@ -251,7 +251,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--text-ui);
   font-weight: 500;
   color: var(--primary);
 }

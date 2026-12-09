@@ -18,7 +18,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: var(--text-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--primary);
@@ -34,7 +34,7 @@
 }
 
 .first-stamp__title {
-  font-size: 19px;
+  font-size: var(--text-stat);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -52,7 +52,7 @@
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 14px;
+  font-size: var(--text-ui);
   line-height: 1.4;
   color: var(--muted);
 }
@@ -75,7 +75,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: var(--text-meta);
   background: var(--sunken);
   color: var(--muted);
 }
@@ -90,7 +90,7 @@
 }
 
 .first-stamp__note {
-  font-size: 13px;
+  font-size: var(--text-small);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -115,7 +115,7 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--text-ui);
   font-weight: 500;
   max-width: 100%;
 }

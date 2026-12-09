@@ -155,17 +155,35 @@ class Api::V1::FriendsTest < ActionDispatch::IntegrationTest
     friend = create_user
     stranger = create_user
     Friendship.connect!(user, friend)
-    { stranger => 9, friend => 5, user => 2 }.each_with_index do |(person, value), index|
-      LeaderboardEntry.create!(user: person, scope_key: LeaderboardEntry::CITY_SCOPE, period: :week, metric: :cups,
-        period_started_at: Time.current.beginning_of_week, value: value, rank: index + 1, refreshed_at: Time.current)
-    end
+    travel(-5.hours) { visit(friend, key: "friend-one") }
+    visit(friend, key: "friend-two")
+    visit(user, key: "mine")
+    travel(-5.hours) { visit(stranger, key: "stranger-one") }
+    visit(stranger, key: "stranger-two")
 
     get api_v1_leaderboards_path, params: { scope: "friends" }, as: :json
     assert_response :unauthorized
 
     get api_v1_leaderboards_path, params: { scope: "friends" }, headers: bearer_headers(user), as: :json
     assert_response :success
-    assert_equal [ [ 1, friend.handle ], [ 2, user.handle ] ], response_json["data"].map { |entry| [ entry["rank"], entry.dig("user", "handle") ] }
+    assert_equal [ [ 1, friend.handle, 2 ], [ 2, user.handle, 1 ] ],
+      response_json["data"].map { |entry| [ entry["rank"], entry.dig("user", "handle"), entry["value"] ] }
+  end
+
+  test "the friends board counts friends who are not on the city board" do
+    user = create_user
+    friend = create_user
+    Friendship.connect!(user, friend)
+    visit(friend, key: "friend-one")
+    LeaderboardEntry.delete_all
+
+    get api_v1_leaderboards_path, params: { scope: "friends", period: "all_time" }, headers: bearer_headers(user), as: :json
+    assert_response :success
+    assert_equal [ friend.handle ], response_json["data"].map { |entry| entry.dig("user", "handle") }
+
+    get api_v1_leaderboards_path, params: { scope: "friends", period: "all_time", metric: "shops" }, headers: bearer_headers(user), as: :json
+    assert_response :success
+    assert_equal [ [ friend.handle, 1 ] ], response_json["data"].map { |entry| [ entry.dig("user", "handle"), entry["value"] ] }
   end
 
   private

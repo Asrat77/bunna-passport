@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-/** Three cells in one raised card, a mono value over a small label. */
+/** Up to three cells in one raised card, a mono value over a small label. */
 export function StatStrip({ stats }: { stats: { value: ReactNode; label: string }[] }) {
   return (
     <dl className="stat-strip">
