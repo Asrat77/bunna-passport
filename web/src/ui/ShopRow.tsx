@@ -1,4 +1,5 @@
 import { phDotsThreeVertical } from "./icons";
+import { secondName } from "@/lib/shopNames";
 import type { PassportStamp, Shop } from "@/api/types";
 import { isEthiopic } from "@/design/script";
 import { Seal } from "@/design/seal/Seal";
@@ -34,9 +35,7 @@ export function ShopRow({ shop, stamp, distance, onOpen, variant = "card" }: Pro
           ? t("explore.closed")
           : null;
   const area = language === "am" ? shop.neighborhood.name_am : shop.neighborhood.name;
-  // The second name earns its place only when it adds the other script.
-  const secondName =
-    shop.name_am && shop.name_am !== shop.name && isEthiopic(shop.name_am) !== isEthiopic(shop.name) ? shop.name_am : null;
+  const other = secondName(shop);
   const level = stamp ? t(`level.${stamp.level}`) : "";
 
   return (
@@ -46,7 +45,7 @@ export function ShopRow({ shop, stamp, distance, onOpen, variant = "card" }: Pro
         <span className="shop-row__text">
           <span className="shop-row__name">
             <span className={isEthiopic(shop.name) ? "shop-row__latin ethiopic" : "shop-row__latin"}>{shop.name}</span>
-            {secondName ? <span className="shop-row__am ethiopic">{secondName}</span> : null}
+            {other ? <span className="shop-row__am ethiopic">{other}</span> : null}
           </span>
           <span className="shop-row__where">
             {[area, shop.landmark].filter(Boolean).join(" · ")}

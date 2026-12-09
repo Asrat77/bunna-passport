@@ -1,4 +1,5 @@
 import { phCheck, phMapPin, phPencilSimple, phShareNetwork } from "@/ui/icons";
+import { secondName, stampSubline } from "@/lib/shopNames";
 import { useState } from "react";
 import type { ShopAttributes, ShopDetail } from "@/api/types";
 import { useCatalog, useShop, useShopAccounts } from "@/data/queries";
@@ -72,6 +73,7 @@ function ShopBody({
   const distance = fix ? distanceMeters(fix, shop) : null;
   const status = openStatus(shop.hours.schedule);
   const area = language === "am" ? shop.neighborhood.name_am : shop.neighborhood.name;
+  const other = secondName(shop);
   const areaShops = (catalog.data ?? []).filter((s) => s.neighborhood.id === shop.neighborhood.id);
   const areaStamped = areaShops.filter((s) => stamps.has(s.id)).length;
   // The shop is fetched without signing in (it's cached for everyone), so the
@@ -90,7 +92,7 @@ function ShopBody({
         <div className="shop__stamp">
           <InkStamp
             name={shop.name}
-            amharic={`${shop.name_am} · ${shop.neighborhood.name_am}`}
+            amharic={stampSubline(shop, shop.neighborhood.name_am)}
             date={stamp ? stampDate(stamp.earned_at) : t("shop.yourStamp")}
             level={stamp?.level ?? "none"}
             size={124}
@@ -104,7 +106,7 @@ function ShopBody({
           {stamp ? null : <span className="shop__not-yet mono">{t("shop.notYet")}</span>}
         </div>
         <h1 className="shop__name">{shop.name}</h1>
-        {shop.name_am ? <span className="shop__name-am">{shop.name_am}</span> : null}
+        {other ? <span className="shop__name-am">{other}</span> : null}
         <span className="shop__where">
           {area}
           {distance !== null ? (

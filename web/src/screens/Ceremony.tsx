@@ -1,4 +1,5 @@
 import { phArrowRight, phCheck, phUserPlus } from "@/ui/icons";
+import { stampSubline } from "@/lib/shopNames";
 import { useEffect, useState } from "react";
 import type { Badge, CheckInResult } from "@/api/types";
 import { badgeText } from "@/data/badges";
@@ -133,7 +134,7 @@ export function Ceremony({
       <span className="ceremony__drink-stamp" aria-hidden="true">
         <InkStamp
           name={checkIn.shop.name}
-          amharic={checkIn.shop.name_am}
+          amharic={stampSubline(checkIn.shop)}
           date={stampDate(checkIn.occurred_at)}
           level="clay"
           size={84}
@@ -217,7 +218,7 @@ export function Ceremony({
         <div className="ceremony__stamp">
           <InkStamp
             name={checkIn.shop.name}
-            amharic={shop ? `${checkIn.shop.name_am} · ${shop.neighborhood.name_am}` : checkIn.shop.name_am}
+            amharic={stampSubline(checkIn.shop, shop?.neighborhood.name_am)}
             date={stampDate(earnedAt)}
             level="clay"
             size={236}
