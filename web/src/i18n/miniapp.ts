@@ -328,6 +328,7 @@ export const miniappEn = {
   "boards.yourRankAllTime": "#{rank} all time",
   "boards.unrankedAllTime": "Check in once to join this board",
   "boards.emptyAllTime": "Nobody is on this board yet. One check-in puts you on top.",
+  "boards.belowCut": "Outside the top {count} for now",
 
   "studio.title": "Make your",
   "studio.titleB": "profile picture.",
@@ -1164,6 +1165,7 @@ export const miniappAm: Record<MiniappKey, string> = {
   "boards.yourRankAllTime": "በምንጊዜም #{rank}",
   "boards.unrankedAllTime": "ይህን ሰሌዳ ለመቀላቀል አንድ ጊዜ ቼክ-ኢን ያድርጉ",
   "boards.emptyAllTime": "ገና ማንም በዚህ ሰሌዳ ላይ የለም። አንድ ቼክ-ኢን አንደኛ ያደርግዎታል።",
+  "boards.belowCut": "ለጊዜው ከምርጥ {count} ውጭ",
 
   "studio.title": "የመገለጫ ምስልዎን",
   "studio.titleB": "ያዘጋጁ።",

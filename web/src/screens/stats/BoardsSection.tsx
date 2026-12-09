@@ -2,7 +2,7 @@ import { phCaretDown } from "@/ui/icons";
 import { useMemo, useState } from "react";
 import type { LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod } from "@/api/types";
 import { doodleSeedFor, doodleTraitsFor, useMyDoodle } from "@/data/me";
-import { useCatalog, useFriends, useLeaderboard, usePassport, useProfile } from "@/data/queries";
+import { useCatalog, useFriends, useLeaderboard, usePassport, usePersonalStats, useProfile } from "@/data/queries";
 import { Doodle } from "@/design/doodle/Doodle";
 import { useI18n } from "@/i18n/context";
 import { Headline } from "@/ui/Headline";
@@ -10,6 +10,9 @@ import { Icon } from "@/ui/Icon";
 import "./boards.css";
 
 const SHOWN_BELOW_PODIUM = 7;
+
+/** The server keeps each city and neighbourhood board to its top 100. */
+const BOARD_SIZE = 100;
 
 /** The two periods the app shows: this week's race, and everyone's total. */
 type BoardPeriod = Extract<LeaderboardPeriod, "week" | "all_time">;
@@ -55,6 +58,14 @@ export function BoardsSection() {
           : neighborhood.name
         : t("boards.city");
   const me = profile ? entries.find((entry) => entry.user.id === profile.id) : undefined;
+  // A full board you're not on means you're below its cut, not off it. Your
+  // all-time cups rank across Addis is known exactly from your own stats.
+  const { data: stats } = usePersonalStats();
+  const belowCut = !me && effectiveScope !== "friends" && entries.length >= BOARD_SIZE;
+  const exact =
+    belowCut && !weekly && effectiveScope === "city" && metric === "cups" && stats?.city_rank
+      ? { rank: stats.city_rank.rank, value: stats.totals.cups }
+      : null;
   const top = entries.slice(0, 3);
   const podium = [top[1], top[0], top[2]].filter(Boolean) as LeaderboardEntry[];
   const rest = entries.slice(3, 3 + SHOWN_BELOW_PODIUM);
@@ -141,15 +152,17 @@ export function BoardsSection() {
 
       {profile ? (
         <div className="board-me">
-          <span className="board-me__rank mono">{me ? `#${me.rank}` : "–"}</span>
+          <span className="board-me__rank mono">{me ? `#${me.rank}` : exact ? `#${exact.rank}` : belowCut ? `${BOARD_SIZE}+` : "–"}</span>
           <Doodle seed={mine.seed} traits={mine.traits} mood={mine.awake ? "awake" : "sleepy"} size={38} label={t(mine.awake ? "doodle.mineAwake" : "doodle.mineSleepy")} />
           <span className="board-row__who">
             <span className="board-row__handle">{t("boards.you")}</span>
-            <span className="board-row__note">{me
-                ? t(weekly ? "boards.yourRank" : "boards.yourRankAllTime", { rank: me.rank })
-                : t(weekly ? "boards.unranked" : "boards.unrankedAllTime")}</span>
+            <span className="board-row__note">{me || exact
+                ? t(weekly ? "boards.yourRank" : "boards.yourRankAllTime", { rank: (me ?? exact)!.rank })
+                : belowCut
+                  ? t("boards.belowCut", { count: BOARD_SIZE })
+                  : t(weekly ? "boards.unranked" : "boards.unrankedAllTime")}</span>
           </span>
-          <span className="board-row__value mono">{me?.value ?? 0}</span>
+          <span className="board-row__value mono">{me?.value ?? exact?.value ?? (belowCut ? "" : 0)}</span>
         </div>
       ) : null}
 
