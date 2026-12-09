@@ -22,6 +22,32 @@ class Console::ShopsControllerTest < ActionDispatch::IntegrationTest
     assert_select "td a", text: shops(:bole).name, count: 0
   end
 
+  test "lists cafés with no hours or no price, and downloads them as a spreadsheet" do
+    Shop::Hours.where(shop: shops(:bole)).delete_all
+    shops(:piassa).update!(price_band: nil)
+
+    get console_shops_path(missing: "hours_or_price")
+    assert_select "td a", text: shops(:bole).name
+    assert_select "td a", text: shops(:piassa).name
+
+    get console_shops_path(missing: "hours_or_price", format: :csv)
+    assert_response :success
+    assert_equal "text/csv", response.media_type
+    rows = CSV.parse(response.body, headers: true)
+    assert_equal Shop::GapList::HEADERS, rows.headers
+    bole = rows.find { |row| row["Name"] == shops(:bole).name }
+    assert_includes bole["Missing"], "hours"
+    assert_match %r{\Ahttps://www.google.com/maps/search/}, bole["Map"]
+  end
+
+  test "lists cafés whose hours need confirming" do
+    shops(:bole).create_hours!(schedule: { "monday" => [ { "opens" => "07:00", "closes" => "20:00" } ] }, confirmed_by: users(:two), confirmed_at: 2.months.ago) unless shops(:bole).hours
+    shops(:bole).hours.update!(confirmed_at: 2.months.ago)
+
+    get console_shops_path(missing: "stale_hours", neighborhood_id: shops(:bole).neighborhood_id)
+    assert_select "td a", text: shops(:bole).name
+  end
+
   test "applies a bulk edit to the ticked cafés and returns to the same filter" do
     post console_shop_bulk_edits_path, params: {
       shop_bulk_edit: { shop_ids: [ shops(:bole).id, shops(:piassa).id ], price_band: "splurge" },

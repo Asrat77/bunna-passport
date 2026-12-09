@@ -11,12 +11,12 @@
   <%= form.search_field :q, value: @filters[:q], placeholder: "Name in either script", aria: { label: "Search" } %>
   <%= form.select :neighborhood_id, options_from_collection_for_select(@neighborhoods, :id, :name, @filters[:neighborhood_id]), { include_blank: "All areas" }, aria: { label: "Area" } %>
   <%= form.select :status, options_for_select(Shop.statuses.keys.map { |status| [ status.humanize, status ] }, @filters[:status]), { include_blank: "Any status" }, aria: { label: "Status" } %>
-  <%= form.select :missing, options_for_select(Console::ShopsController::MISSING.map { |gap| [ "No #{gap}", gap ] }, @filters[:missing]), { include_blank: "Anything" }, aria: { label: "Missing" } %>
+  <%= form.select :missing, options_for_select(Console::ShopsController::MISSING.invert, @filters[:missing]), { include_blank: "Anything" }, aria: { label: "Missing" } %>
   <%= form.submit "Filter", name: nil, class: "button button--secondary" %>
   <% if @filters.except(:page).any? %><%= link_to "Clear", console_shops_path %><% end %>
 <% end %>
 
-<p class="muted"><%= pluralize(@total, "café") %><% if @pages > 1 %> · page <%= @page %> of <%= @pages %><% end %></p>
+<p class="muted"><%= pluralize(@total, "café") %><% if @pages > 1 %> · page <%= @page %> of <%= @pages %><% end %> · <%= link_to "Download this list (CSV)", console_shops_path(@filters.except(:page).merge(format: :csv)) %></p>
 
 <div class="table-wrap" data-controller="select-all">
   <table>
