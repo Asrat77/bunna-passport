@@ -198,7 +198,9 @@ export function Ceremony({
 
   const level = checkIn.stamp_level ?? "bronze";
   const earnedAt = checkIn.occurred_at;
-  const nth = passport ? Math.max(passport.stamped_count, 1) : null;
+  // The passport refetches after the visit lands, so it may not hold this
+  // stamp yet: count it ourselves rather than show "3rd" and then "4th".
+  const nth = passport ? passport.stamped_count + (stampHere ? 0 : 1) : null;
   const ringFraction = areaShops.length ? areaStamped / areaShops.length : 0;
   const circumference = 2 * Math.PI * 22;
 
