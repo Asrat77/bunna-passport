@@ -11,6 +11,6 @@
 
 .launch__text {
   margin: 0;
-  font-size: 14px;
+  font-size: var(--text-ui);
   color: var(--muted);
 }

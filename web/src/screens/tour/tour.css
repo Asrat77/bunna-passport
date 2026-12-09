@@ -48,7 +48,7 @@
 }
 
 .tour__count {
-  font-size: 11px;
+  font-size: var(--text-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--primary);
@@ -58,17 +58,17 @@
   min-height: var(--touch);
   padding: 0 8px;
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .tour__title {
-  font-size: 19px;
+  font-size: var(--text-stat);
   font-weight: 600;
   line-height: 1.25;
 }
 
 .tour__body {
-  font-size: 15px;
+  font-size: var(--text-body);
   line-height: 1.45;
   color: var(--muted);
 }
@@ -87,7 +87,7 @@
   border: 1px solid var(--border-strong);
   color: var(--ink);
   font-weight: 600;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .tour__button--primary {

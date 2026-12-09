@@ -65,7 +65,7 @@
 
 .filter-sheet__head h2 {
   margin: 0;
-  font-size: 20px;
+  font-size: var(--text-stat);
   font-weight: 600;
 }
 
@@ -86,7 +86,7 @@
 
 .filter-sheet__section h3 {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   font-weight: 600;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -95,7 +95,7 @@
 
 .filter-sheet__hint {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--text-small);
   color: var(--faint);
 }
 
@@ -118,6 +118,6 @@
   border-radius: var(--radius-button);
   background: var(--action);
   color: var(--on-action);
-  font-size: 16px;
+  font-size: var(--text-body-lg);
   font-weight: 600;
 }

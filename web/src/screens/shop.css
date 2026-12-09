@@ -19,7 +19,7 @@
   border-radius: 99px;
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 11px;
+  font-size: var(--text-label);
   font-weight: 500;
   transform: rotate(-6deg);
 }
@@ -34,14 +34,14 @@
 
 .shop__name-am {
   font-family: var(--font-ethiopic-display);
-  font-size: 18px;
+  font-size: var(--text-title);
   font-weight: 600;
   color: var(--muted);
   line-height: 1.6;
 }
 
 .shop__where {
-  font-size: 14px;
+  font-size: var(--text-ui);
   color: var(--muted);
 }
 
@@ -78,7 +78,7 @@
   align-items: center;
   gap: 12px;
   min-height: 36px;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
 
 .step--done {
@@ -113,7 +113,7 @@
   border: 1px solid var(--border);
   background: var(--raised);
   color: var(--primary);
-  font-size: 14px;
+  font-size: var(--text-ui);
   font-weight: 600;
 }
 
@@ -124,7 +124,7 @@
   align-self: flex-start;
   min-height: var(--touch);
   color: var(--primary);
-  font-size: 14px;
+  font-size: var(--text-ui);
   font-weight: 600;
 }
 
@@ -176,7 +176,7 @@
   background: var(--sunken);
   border: 1px solid var(--border);
   color: var(--muted);
-  font-size: 14px;
+  font-size: var(--text-ui);
   text-align: center;
 }
 
@@ -204,13 +204,13 @@
 
 .review__who {
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--text-ui);
 }
 
 .review__rating {
   color: var(--accent);
   letter-spacing: 2px;
-  font-size: 12px;
+  font-size: var(--text-meta);
 }
 
 .review__rating-rest {
@@ -218,11 +218,11 @@
 }
 
 .review__drink {
-  font-size: 13px;
+  font-size: var(--text-small);
   color: var(--muted);
 }
 
 .review__note {
   margin: 0;
-  font-size: 15px;
+  font-size: var(--text-body);
 }
