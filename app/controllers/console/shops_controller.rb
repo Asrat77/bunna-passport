@@ -1,7 +1,13 @@
 class Console::ShopsController < Console::BaseController
   PER_PAGE = 100
   FILTER_KEYS = %i[ q neighborhood_id status missing page ].freeze
-  MISSING = %w[ price hours photo ].freeze
+  MISSING = {
+    "price" => "No price",
+    "hours" => "No hours",
+    "hours_or_price" => "No hours or no price",
+    "stale_hours" => "Hours to confirm",
+    "photo" => "No photo"
+  }.freeze
 
   before_action :set_shop, only: %i[ show edit update ]
 
@@ -15,6 +21,14 @@ class Console::ShopsController < Console::BaseController
     @pages = [ (@total / PER_PAGE.to_f).ceil, 1 ].max
     @page = @filters[:page].to_i.clamp(1, @pages)
     @shops = shops.includes(:neighborhood, :hours).alphabetically.offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
+
+    respond_to do |format|
+      format.html
+      format.csv do
+        rows = shops.includes(:neighborhood, :hours).alphabetically
+        send_data Shop::GapList.new(rows).to_csv, type: "text/csv", filename: "bunna-cafes-#{@filters[:missing].presence || "all"}-#{Date.current}.csv"
+      end
+    end
   end
 
   def show
@@ -63,6 +77,8 @@ class Console::ShopsController < Console::BaseController
       case @filters[:missing]
       when "price" then shops = shops.where(price_band: nil)
       when "hours" then shops = shops.where.missing(:hours)
+      when "hours_or_price" then shops = shops.left_joins(:hours).where("shop_hours.id IS NULL OR shops.price_band IS NULL")
+      when "stale_hours" then shops = shops.left_joins(:hours).where("shop_hours.id IS NULL OR shop_hours.confirmed_at < ?", Shop::Hours::FRESH_FOR.ago)
       when "photo" then shops = shops.where.missing(:photos)
       end
       shops
