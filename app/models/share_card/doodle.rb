@@ -7,6 +7,8 @@
 # Paths are in a 100 × 100 viewBox.
 class ShareCard::Doodle
   MOODS = %w[sleepy awake].freeze
+  # The faint offset second pass of the pencil lines.
+  GHOST = "translate(0.8 -0.6) rotate(-1.2 50 55)".freeze
 
   # The original six hair styles, by index. A cap or beanie hid the hair, so
   # those faces get a buzz cut under the hat if the hat comes off.
@@ -27,7 +29,7 @@ class ShareCard::Doodle
   FRECKLE_STREAM = 0x85EBCA6B
 
   # How far above the crown the headphone band clears whatever is up there.
-  BAND_LIFT = { "wrap" => 18, "beanie" => 16, "cap" => 9, "afro" => 15, "bun" => 15, "curls" => 10, "locs" => 8, "rasta" => 11 }.freeze
+  BAND_LIFT = { "wrap" => 18, "beanie" => 16, "cap" => 9, "afro" => 19, "bun" => 15, "curls" => 12, "locs" => 9, "rasta" => 14, "side" => 8 }.freeze
 
   def self.paths(seed, mood, traits = {})
     new(seed, mood, traits).paths
@@ -86,6 +88,14 @@ class ShareCard::Doodle
       </g>
     SVG
 
+    # Locks in front of the face, over the head's outline and under any hat.
+    hair_front = optional.(p[:hairFront].present?, <<~SVG)
+      <g filter="url(##{id}-w)"><path d="#{p[:hairFront]}" fill="#{hair_tint}"/></g>
+      <g filter="url(##{id}-p)" fill="none" stroke="#{ink}" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
+        <path d="#{p[:hairFront]}" fill="url(##{id}-h)" fill-opacity="#{hatch_opacity.(hair_tint)}"/>
+      </g>
+    SVG
+
     accessories = optional.((p[:lenses] + p[:headphonesCups] + p[:earringsFill] + p[:earringsLine]).present?, <<~SVG)
       <g filter="url(##{id}-w)">
         #{optional.(p[:lenses].present?, %(<path d="#{p[:lenses]}" fill="#{ink}"/>))}
@@ -128,19 +138,26 @@ class ShareCard::Doodle
         <path d="#{o[p[:earsFill]]}" fill="#{skin}"/>
         <path d="#{p[:head]}" fill="#{skin}"/>
         #{optional.(tinted.(hair_tint) && p[:hairShade].present?, %(<path d="#{p[:hairShade]}" fill="#{hair_tint}" opacity="0.7"/>))}
-        #{optional.(tinted.(top_tint) && p[:hairFill].present?, %(<path d="#{p[:hairFill]}" fill="#{top_tint}"/>))}
         #{optional.(tinted.(hair_tint) && p[:facialHair].present?, %(<path d="#{p[:facialHair]}" fill="#{hair_tint}"/>))}
         #{optional.(whites.present?, %(<path d="#{whites}" fill="#{colors['eye_white']}"/>))}
       </g>
       <g filter="url(##{id}-p)" fill="none" stroke="#{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-        <path d="#{o[p[:hairFill]]}" fill="url(##{id}-h)" fill-opacity="#{hatch_opacity.(top_tint)}" stroke-width="1.1"/>
-        <path d="#{o[p[:hairFill]]}" fill="url(##{id}-x)" stroke="none" opacity="#{cross_opacity.(top_tint)}"/>
         <path d="#{p[:neck]}"/>
         <path d="#{o[p[:earsStroke]]}"/>
         <path d="#{p[:headStroke]}"/>
+        #{optional.(p[:facialHair].present?, %(<path d="#{p[:facialHair]}" fill="url(##{id}-h)" fill-opacity="#{hatch_opacity.(hair_tint)}" stroke-width="1.1"/>))}
+      </g>
+      <g filter="url(##{id}-p)" fill="none" stroke="#{ink}" stroke-width="0.9" stroke-linecap="round" opacity="0.42" transform="#{GHOST}">
+        <path d="#{p[:headStroke]}"/>
+        <path d="#{p[:neck]}"/>
+      </g>
+      #{hair_front}
+      #{optional.(tinted.(top_tint) && p[:hairFill].present?, %(<g filter="url(##{id}-w)"><path d="#{p[:hairFill]}" fill="#{top_tint}"/></g>))}
+      <g filter="url(##{id}-p)" fill="none" stroke="#{ink}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="#{o[p[:hairFill]]}" fill="url(##{id}-h)" fill-opacity="#{hatch_opacity.(top_tint)}" stroke-width="1.1"/>
+        <path d="#{o[p[:hairFill]]}" fill="url(##{id}-x)" stroke="none" opacity="#{cross_opacity.(top_tint)}"/>
         <path d="#{o[p[:hairLine]]}"/>
         #{optional.(tinted.(hair_tint) && !p[:topIsHat] && p[:hairLine].present?, %(<path d="#{p[:hairLine]}" stroke="#{colors['eye_white']}" stroke-width="0.6" opacity="0.4" transform="translate(0.45 0.45)"/>))}
-        #{optional.(p[:facialHair].present?, %(<path d="#{p[:facialHair]}" fill="url(##{id}-h)" fill-opacity="#{hatch_opacity.(hair_tint)}" stroke-width="1.1"/>))}
         <path d="#{p[:brows]}"/>
         <path d="#{o[p[:eyes]]}"/>
         <path d="#{o[p[:pupils]]}" fill="#{colors['eye_color'][t['eye_color']]}" stroke="none"/>
@@ -151,9 +168,7 @@ class ShareCard::Doodle
         <path d="#{o[p[:dots]]}" fill="#{ink}" stroke="none"/>
         <path d="#{p[:extra]}" stroke-width="1.1"/>
       </g>
-      <g filter="url(##{id}-p)" fill="none" stroke="#{ink}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.42" transform="translate(0.8 -0.6) rotate(-1.2 50 55)">
-        <path d="#{p[:headStroke]}"/>
-        <path d="#{p[:neck]}"/>
+      <g filter="url(##{id}-p)" fill="none" stroke="#{ink}" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" opacity="0.42" transform="#{GHOST}">
         <path d="#{o[p[:hairLine]]}"/>
         <path d="#{p[:brows]}"/>
         <path d="#{o[p[:eyes]]}"/>
@@ -188,6 +203,36 @@ class ShareCard::Doodle
 
     def mid(p, q)
       [ (p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0 ]
+    end
+
+    # Small arcs from point to point, so a hairline reads as curls or loc
+    # ends. Arcs bulge to the left of the direction of travel.
+    def bumpy_line(pts, rad)
+      pts.drop(1).map { |x, y| "A#{f(rad)} #{f(rad)} 0 0 1 #{f(x)} #{f(y)}" }.join
+    end
+
+    # Points along a quadratic curve, both ends included.
+    def along_quad(a, c, b, n)
+      (0..n).map do |i|
+        u = i.to_f / n
+        v = 1 - u
+        [ v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1] ]
+      end
+    end
+
+    # A loc or rope from (xt, y_top) to (xb, y_end) with a rounded end, and
+    # bands across it in the same path.
+    def rope(xt, y_top, xb, y_end, w, banded)
+      d = +"M#{f(xt - w / 2)} #{f(y_top)}L#{f(xb - w / 2)} #{f(y_end)}a#{f(w / 2)} #{f(w / 2)} 0 0 0 #{f(w)} 0L#{f(xt + w / 2)} #{f(y_top)}Z"
+      if banded
+        y = y_top + 6
+        while y < y_end - 1
+          x = xt + ((xb - xt) * (y - y_top)) / (y_end - y_top)
+          d << "M#{f(x - w / 2 + 0.6)} #{f(y)}q#{f(w / 2 - 0.6)} 1.2 #{f(w - 1.2)} 0"
+          y += 4.5
+        end
+      end
+      d
     end
 
     def r(a, b)
@@ -279,20 +324,22 @@ class ShareCard::Doodle
       hair_fill = +""
       hair_line = +""
       hair_back = +""
+      hair_front = +""
       hair_shade = +""
       top_is_hat = t["hat"] != "none"
       case t["hair"]
       when "afro"
-        bumps = 9
-        d = +"M#{f(left - 2)} #{f(cy - ry * 0.1)}"
+        bumps = 10
+        d = +"M#{f(left - 2)} #{f(cy - ry * 0.05)}"
         (0..bumps).each do |b|
           a = Math::PI + (Math::PI * b) / bumps
-          x = cx + Math.cos(a) * (rx + 7)
-          y = cy - ry * 0.25 + Math.sin(a) * (ry + 2)
+          x = cx + Math.cos(a) * (rx + 8)
+          y = cy - ry * 0.28 + Math.sin(a) * (ry + 6)
           d << "A6 6 0 0 1 #{f(x)} #{f(y)}"
         end
-        d << "L#{f(right + 2)} #{f(cy - ry * 0.1)}Q#{f(right - 3)} #{f(hl - 6)} #{f(cx)} #{f(hl - 5)}Q#{f(left + 3)} #{f(hl - 6)} #{f(left - 2)} #{f(cy - ry * 0.1)}Z"
-        hair_fill = d
+        d << "L#{f(right + 2)} #{f(cy - ry * 0.05)}"
+        d << bumpy_line(along_quad([ right + 2, cy - ry * 0.05 ], [ cx, hl - 9 ], [ left - 2, cy - ry * 0.05 ], 7), 3.2)
+        hair_fill = "#{d}Z"
       when "buzz"
         15.times do |b|
           a = Math::PI * 1.1 + (Math::PI * 0.8 * b) / 14
@@ -302,18 +349,20 @@ class ShareCard::Doodle
       when "bald"
         hair_line = "M#{f(cx - 9)} #{f(top + 6)}q5 -3 10 -1"
       when "side"
-        hair_fill = "M#{f(left)} #{f(cy - ry * 0.12)}Q#{f(left - 3)} #{f(top - 3)} #{f(cx - 2)} #{f(top - 4)}Q#{f(right + 2)} #{f(top - 3)} #{f(right + 1)} #{f(cy - ry * 0.25)}Q#{f(cx + 8)} #{f(hl - 8)} #{f(cx - 5)} #{f(hl - 3)}Q#{f(left + 4)} #{f(hl)} #{f(left)} #{f(cy - ry * 0.12)}Z"
+        hair_fill = "M#{f(left)} #{f(cy - ry * 0.1)}Q#{f(left - 4)} #{f(top - 5)} #{f(cx - 4)} #{f(top - 6.5)}Q#{f(right + 4)} #{f(top - 5)} #{f(right + 1.5)} #{f(cy - ry * 0.25)}Q#{f(cx + 10)} #{f(hl - 7)} #{f(cx - 1)} #{f(hl - 1)}Q#{f(cx - 9)} #{f(hl + 4)} #{f(left + 2)} #{f(hl + 3)}Q#{f(left)} #{f(hl + 4)} #{f(left)} #{f(cy - ry * 0.1)}Z"
+        hair_line = "M#{f(cx + 7)} #{f(top - 4)}Q#{f(cx - 4)} #{f(top + 1)} #{f(left + 4)} #{f(hl + 1)}M#{f(cx + 11)} #{f(top - 1.5)}Q#{f(cx + 1)} #{f(top + 7)} #{f(cx - 8)} #{f(hl + 1.5)}"
       when "curls"
         bumps = 10
-        d = +"M#{f(left - 1)} #{f(cy - ry * 0.2)}"
+        d = +"M#{f(left - 1.5)} #{f(cy - ry * 0.05)}"
         (0..bumps).each do |b|
           a = Math::PI + (Math::PI * b) / bumps
-          x = cx + Math.cos(a) * (rx + 2.5)
-          y = cy - ry * 0.18 + Math.sin(a) * (ry * 0.92 + 3)
+          x = cx + Math.cos(a) * (rx + 4)
+          y = cy - ry * 0.18 + Math.sin(a) * (ry * 0.95 + 5)
           d << "A3.6 3.6 0 0 1 #{f(x)} #{f(y)}"
         end
-        d << "L#{f(right + 1)} #{f(cy - ry * 0.2)}Q#{f(right - 4)} #{f(hl - 4)} #{f(cx)} #{f(hl - 3)}Q#{f(left + 4)} #{f(hl - 4)} #{f(left - 1)} #{f(cy - ry * 0.2)}Z"
-        hair_fill = d
+        d << "L#{f(right + 1.5)} #{f(cy - ry * 0.05)}"
+        d << bumpy_line(along_quad([ right + 1.5, cy - ry * 0.05 ], [ cx, hl - 7 ], [ left - 1.5, cy - ry * 0.05 ], 8), 2.4)
+        hair_fill = "#{d}Z"
       when "cornrows"
         hair_fill = "M#{f(left + 0.5)} #{f(hl + 2)}Q#{f(left - 1.5)} #{f(top - 2)} #{f(cx)} #{f(top - 2.5)}Q#{f(right + 1.5)} #{f(top - 2)} #{f(right - 0.5)} #{f(hl + 2)}Q#{f(cx)} #{f(hl - 5)} #{f(left + 0.5)} #{f(hl + 2)}Z"
         (-2..2).each do |k|
@@ -332,36 +381,60 @@ class ShareCard::Doodle
         hair_fill = "M#{f(left)} #{f(cy - ry * 0.15)}Q#{f(left - 3)} #{f(top - 3)} #{f(cx)} #{f(top - 4)}Q#{f(right + 3)} #{f(top - 3)} #{f(right)} #{f(cy - ry * 0.15)}Q#{f(right - 3)} #{f(hl - 6)} #{f(cx)} #{f(hl - 5)}Q#{f(left + 3)} #{f(hl - 6)} #{f(left)} #{f(cy - ry * 0.15)}Z#{circ(cx, top - 9, 7)}"
         hair_line = "M#{f(cx - 6)} #{f(top - 3.5)}q6 2.5 12 0"
       when "long"
-        hair_fill = "M#{f(left - 0.5)} #{f(cy - ry * 0.05)}Q#{f(left - 3)} #{f(top - 3)} #{f(cx)} #{f(top - 3.5)}Q#{f(right + 3)} #{f(top - 3)} #{f(right + 0.5)} #{f(cy - ry * 0.05)}Q#{f(right - 2)} #{f(hl - 2)} #{f(cx + 1)} #{f(hl - 6)}Q#{f(left + 2)} #{f(hl - 2)} #{f(left - 0.5)} #{f(cy - ry * 0.05)}Z"
+        hair_fill = "M#{f(left - 0.5)} #{f(cy - ry * 0.05)}Q#{f(left - 3.5)} #{f(top - 4.5)} #{f(cx)} #{f(top - 5)}Q#{f(right + 3.5)} #{f(top - 4.5)} #{f(right + 0.5)} #{f(cy - ry * 0.05)}Q#{f(right - 2)} #{f(hl - 2)} #{f(cx + 1)} #{f(hl - 6)}Q#{f(left + 2)} #{f(hl - 2)} #{f(left - 0.5)} #{f(cy - ry * 0.05)}Z"
+        # Curtains down in front of the shoulders beside the face.
+        [ -1, 1 ].each do |s|
+          edge = s.negative? ? left : right
+          hair_front << "M#{f(edge - s * 3)} #{f(hl - 3)}Q#{f(edge - s * 1)} #{f(cy + ry * 0.3)} #{f(edge - s * 2)} #{f(cy + ry * 0.72)}Q#{f(edge - s * 1.5)} #{f(cy + ry * 0.9)} #{f(edge + s * 1)} #{f(cy + ry * 0.98)}Q#{f(edge + s * 7)} #{f(cy + ry * 0.55)} #{f(edge + s * 4)} #{f(hl - 4)}Z"
+          hair_front << "M#{f(edge + s * 0.5)} #{f(ey)}q#{f(-s * 0.6)} 8 #{f(s * 0.4)} 16"
+        end
         hair_back = "M#{f(cx)} #{f(top - 3)}C#{f(left - 10)} #{f(top - 3)} #{f(left - 9)} #{f(cy + 6)} #{f(left - 8)} #{f(cy + ry * 0.95)}Q#{f(left - 2)} #{f(cy + ry + 3)} #{f(cx)} #{f(cy + ry * 0.6)}Q#{f(right + 2)} #{f(cy + ry + 3)} #{f(right + 8)} #{f(cy + ry * 0.95)}C#{f(right + 9)} #{f(cy + 6)} #{f(right + 10)} #{f(top - 3)} #{f(cx)} #{f(top - 3)}Z"
       when "rasta"
-        # Rasta: a high crown of locs and long ropes falling past the shoulders.
-        hair_fill = "M#{f(left - 2.5)} #{f(cy - ry * 0.02)}Q#{f(left - 5)} #{f(top - 6)} #{f(cx)} #{f(top - 7)}Q#{f(right + 5)} #{f(top - 6)} #{f(right + 2.5)} #{f(cy - ry * 0.02)}L#{f(right - 1)} #{f(hl + 1)}Q#{f(cx)} #{f(hl - 9)} #{f(left + 1)} #{f(hl + 1)}Z"
+        # Rasta: a tall, lumpy crown of loc ends, ropes hanging in front of the
+        # shoulders beside the face, and more falling behind, all banded.
+        bumps = 11
+        d = +"M#{f(left - 3)} #{f(cy - ry * 0.02)}"
+        (0..bumps).each do |b|
+          a = Math::PI + (Math::PI * b) / bumps
+          x = cx + Math.cos(a) * (rx + 4)
+          y = cy - ry * 0.2 + Math.sin(a) * (ry * 0.95 + 5)
+          d << "A3.8 3.8 0 0 1 #{f(x)} #{f(y)}"
+        end
+        hair_fill = "#{d}L#{f(right + 3)} #{f(cy - ry * 0.02)}L#{f(right - 1)} #{f(hl + 1)}Q#{f(cx)} #{f(hl - 9)} #{f(left + 1)} #{f(hl + 1)}Z"
         (-3..3).each do |k|
           x = cx + k * 5
           hair_line << "M#{f(x)} #{f(hl - 5.5 + k.abs * 1.2)}Q#{f(x + k * 1)} #{f(top)} #{f(x + k * 1.9)} #{f(top - 5 + k.abs * 1.8)}"
         end
         w = 4.4
-        y_top = cy - ry * 0.35
+        # Shorter towards the outside, so the ends stay inside the round frame.
         [ -1, 1 ].each do |side|
-          [ 0.95, 1.12, 1.02, 0.86 ].each_with_index do |len, k|
-            xt = cx + side * (rx - 4 + k * 3.6)
-            y_end = cy + ry * len
-            xb = xt + side * (1 + k)
-            hair_back << "M#{f(xt - w / 2)} #{f(y_top)}L#{f(xb - w / 2)} #{f(y_end)}a#{f(w / 2)} #{f(w / 2)} 0 0 0 #{f(w)} 0L#{f(xt + w / 2)} #{f(y_top)}Z"
-            # The bands sit in the same path, so the head covers them where it
-            # covers the rope and a hat leaves them be.
-            y = y_top + 6
-            while y < y_end - 1
-              x = xt + ((xb - xt) * (y - y_top)) / (y_end - y_top)
-              hair_back << "M#{f(x - w / 2 + 0.6)} #{f(y)}q#{f(w / 2 - 0.6)} 1.2 #{f(w - 1.2)} 0"
-              y += 4.5
-            end
+          [ 1, 0.92, 0.76, 0.58 ].each_with_index do |len, k|
+            xt = cx + side * (rx - 2 + k * 3.4)
+            hair_back << rope(xt, cy - ry * 0.35, xt + side * k * 0.3, cy + ry * len, w, true)
+          end
+          [ 0.85, 0.75 ].each_with_index do |len, k|
+            xt = cx + side * (rx - 1.5 + k * 4.1)
+            hair_front << rope(xt, hl - 2, xt + side * 0.6, cy + ry * len, w, true)
           end
         end
       else
-        # Locs: a full crown and rounded strands hanging behind.
-        hair_fill = "M#{f(left - 2)} #{f(cy - ry * 0.05)}Q#{f(left - 4)} #{f(top - 4)} #{f(cx)} #{f(top - 5)}Q#{f(right + 4)} #{f(top - 4)} #{f(right + 2)} #{f(cy - ry * 0.05)}L#{f(right - 1)} #{f(hl)}Q#{f(cx)} #{f(hl - 8)} #{f(left + 1)} #{f(hl)}Z"
+        # Locs: a full, lumpy crown, short locs falling over the ears, and
+        # rounded strands hanging behind.
+        bumps = 10
+        d = +"M#{f(left - 2)} #{f(cy - ry * 0.05)}"
+        (0..bumps).each do |b|
+          a = Math::PI + (Math::PI * b) / bumps
+          x = cx + Math.cos(a) * (rx + 3)
+          y = cy - ry * 0.2 + Math.sin(a) * (ry * 0.95 + 3)
+          d << "A3.4 3.4 0 0 1 #{f(x)} #{f(y)}"
+        end
+        hair_fill = "#{d}L#{f(right + 2)} #{f(cy - ry * 0.05)}L#{f(right - 1)} #{f(hl)}Q#{f(cx)} #{f(hl - 8)} #{f(left + 1)} #{f(hl)}Z"
+        [ -1, 1 ].each do |side|
+          [ 0.45, 0.3 ].each_with_index do |len, k|
+            xt = cx + side * (rx - 1 + k * 4.2)
+            hair_front << rope(xt, hl - 2, xt + side * 0.4, cy + ry * len, 5.2, false)
+          end
+        end
         (-2..2).each do |k|
           x = cx + k * 6
           hair_line << "M#{f(x)} #{f(hl - 5 + k.abs)}Q#{f(x + k * 0.8)} #{f(top + 2)} #{f(x + k * 1.6)} #{f(top - 3 + k.abs * 1.5)}"
@@ -559,6 +632,7 @@ class ShareCard::Doodle
         hash: hash,
         traits: t,
         hairBack: hair_back,
+        hairFront: hair_front,
         earsFill: ears_fill,
         earsStroke: ears_stroke,
         head: head,

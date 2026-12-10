@@ -1,4 +1,4 @@
-import { phShuffle } from "@/ui/icons";
+import { phShuffle, phX } from "@/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api/client";
@@ -24,6 +24,10 @@ type Draft = { seed: string; traits: AvatarTraits };
 type Section = { trait: TraitKey; title: string; colors?: Record<string, string> };
 
 const pencil = (value: string) => value === "paper" || value === "graphite";
+
+/** What can be worn and taken off again, in the order the chips show. */
+const WEARABLES = ["glasses", "hat", "headphones", "earrings"] as const;
+type Wearable = (typeof WEARABLES)[number];
 
 const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
@@ -127,6 +131,7 @@ export function Studio() {
       </div>
 
       <Stage draft={draft} mood={mood} />
+      <Wearing traits={draft.traits} onTakeOff={(item) => pick(item, "none")} />
 
       <div className="studio__moods" role="radiogroup" aria-label={t("studio.preview")}>
         {(["sleepy", "awake"] as const).map((m) => (
@@ -240,6 +245,38 @@ function Stage({ draft, mood }: { draft: Draft; mood: Mood }) {
 }
 
 /**
+ * Whatever the face is wearing, one tap each to take it off, right under the
+ * big face. The same "None" tiles sit in Extras, but people look for the
+ * glasses on the face, not in a tab.
+ */
+function Wearing({ traits, onTakeOff }: { traits: AvatarTraits; onTakeOff: (item: Wearable) => void }) {
+  const { t } = useI18n();
+  const worn = WEARABLES.filter((item) => traits[item] !== "none");
+  if (worn.length === 0) return null;
+
+  return (
+    <div className="studio__wearing">
+      <span className="studio__wearing-label">{t("studio.takeOffLabel")}</span>
+      {worn.map((item) => {
+        const name = t(`studio.item.${item}` as "studio.item.glasses");
+        return (
+          <button
+            key={item}
+            type="button"
+            className="studio__wearing-chip"
+            aria-label={t("studio.takeOff", { item: name })}
+            onClick={() => onTakeOff(item)}
+          >
+            {name}
+            <Icon path={phX} size={14} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/**
  * Five equal tabs. The selected look is a second copy of the row clipped to
  * the active tab, and the clip slides between tabs, so the label colour and
  * the pill change together (Emil Kowalski's clip-path tabs).
@@ -336,7 +373,11 @@ function Choices({
                   <span className="studio__swatch-fill" style={{ background: fill }} />
                 )
               ) : (
-                <OptionFace seed={draft.seed} traits={preview(trait, value)} />
+                <>
+                  <OptionFace seed={draft.seed} traits={preview(trait, value)} />
+                  {/* A face without the thing reads as "nothing changed", so say it. */}
+                  {value === "none" ? <span className="studio__tile-none">{name(value)}</span> : null}
+                </>
               )}
             </button>
           );
