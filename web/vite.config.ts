@@ -7,6 +7,12 @@ export default defineConfig(({ command }) => ({
   // so built asset URLs carry that prefix. The dev server stays at the root.
   base: command === "build" ? "/app/" : "/",
   plugins: [react()],
+  build: {
+    // Small font files would otherwise be inlined into the stylesheet, which
+    // blocks the first paint while it downloads. As files, a phone fetches
+    // only the ones its text needs.
+    assetsInlineLimit: (file) => (/\.woff2?$/.test(file) ? false : undefined),
+  },
   resolve: {
     alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) },
   },
