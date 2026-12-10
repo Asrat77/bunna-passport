@@ -294,6 +294,9 @@ class ShareCard::Doodle
       top = cy - ry
       ey = cy - ry * 0.02 + r(-1.5, 1.5)
       hl = cy - ry * 0.32
+      # Where hair meets the forehead: well above the brows, so there is a
+      # forehead to see. Hats still sit on the lower line.
+      fh = cy - ry * 0.47
 
       has_ears = @rnd.call < 0.75
       ear_l = "M#{f(left + 1)} #{f(ey - 4)}c-7 -3 -8 11 0 10"
@@ -338,7 +341,7 @@ class ShareCard::Doodle
           d << "A6 6 0 0 1 #{f(x)} #{f(y)}"
         end
         d << "L#{f(right + 2)} #{f(cy - ry * 0.05)}"
-        d << bumpy_line(along_quad([ right + 2, cy - ry * 0.05 ], [ cx, hl - 9 ], [ left - 2, cy - ry * 0.05 ], 7), 3.2)
+        d << bumpy_line(along_quad([ right + 2, cy - ry * 0.15 ], [ cx, fh - 13 ], [ left - 2, cy - ry * 0.15 ], 7), 3.2)
         hair_fill = "#{d}Z"
       when "buzz"
         15.times do |b|
@@ -349,8 +352,8 @@ class ShareCard::Doodle
       when "bald"
         hair_line = "M#{f(cx - 9)} #{f(top + 6)}q5 -3 10 -1"
       when "side"
-        hair_fill = "M#{f(left)} #{f(cy - ry * 0.1)}Q#{f(left - 4)} #{f(top - 5)} #{f(cx - 4)} #{f(top - 6.5)}Q#{f(right + 4)} #{f(top - 5)} #{f(right + 1.5)} #{f(cy - ry * 0.25)}Q#{f(cx + 10)} #{f(hl - 7)} #{f(cx - 1)} #{f(hl - 1)}Q#{f(cx - 9)} #{f(hl + 4)} #{f(left + 2)} #{f(hl + 3)}Q#{f(left)} #{f(hl + 4)} #{f(left)} #{f(cy - ry * 0.1)}Z"
-        hair_line = "M#{f(cx + 7)} #{f(top - 4)}Q#{f(cx - 4)} #{f(top + 1)} #{f(left + 4)} #{f(hl + 1)}M#{f(cx + 11)} #{f(top - 1.5)}Q#{f(cx + 1)} #{f(top + 7)} #{f(cx - 8)} #{f(hl + 1.5)}"
+        hair_fill = "M#{f(left)} #{f(cy - ry * 0.1)}Q#{f(left - 4)} #{f(top - 5)} #{f(cx - 4)} #{f(top - 6.5)}Q#{f(right + 4)} #{f(top - 5)} #{f(right + 1.5)} #{f(cy - ry * 0.25)}Q#{f(cx + 10)} #{f(fh - 7)} #{f(cx - 1)} #{f(fh - 1)}Q#{f(cx - 9)} #{f(fh + 4)} #{f(left + 2)} #{f(fh + 3)}Q#{f(left)} #{f(fh + 4)} #{f(left)} #{f(cy - ry * 0.1)}Z"
+        hair_line = "M#{f(cx + 7)} #{f(top - 4)}Q#{f(cx - 4)} #{f(top + 1)} #{f(left + 4)} #{f(fh + 1)}M#{f(cx + 11)} #{f(top - 1.5)}Q#{f(cx + 1)} #{f(top + 7)} #{f(cx - 8)} #{f(fh + 1.5)}"
       when "curls"
         bumps = 10
         d = +"M#{f(left - 1.5)} #{f(cy - ry * 0.05)}"
@@ -361,13 +364,13 @@ class ShareCard::Doodle
           d << "A3.6 3.6 0 0 1 #{f(x)} #{f(y)}"
         end
         d << "L#{f(right + 1.5)} #{f(cy - ry * 0.05)}"
-        d << bumpy_line(along_quad([ right + 1.5, cy - ry * 0.05 ], [ cx, hl - 7 ], [ left - 1.5, cy - ry * 0.05 ], 8), 2.4)
+        d << bumpy_line(along_quad([ right + 1.5, cy - ry * 0.15 ], [ cx, fh - 11 ], [ left - 1.5, cy - ry * 0.15 ], 8), 2.4)
         hair_fill = "#{d}Z"
       when "cornrows"
-        hair_fill = "M#{f(left + 0.5)} #{f(hl + 2)}Q#{f(left - 1.5)} #{f(top - 2)} #{f(cx)} #{f(top - 2.5)}Q#{f(right + 1.5)} #{f(top - 2)} #{f(right - 0.5)} #{f(hl + 2)}Q#{f(cx)} #{f(hl - 5)} #{f(left + 0.5)} #{f(hl + 2)}Z"
+        hair_fill = "M#{f(left + 0.5)} #{f(fh + 2)}Q#{f(left - 1.5)} #{f(top - 2)} #{f(cx)} #{f(top - 2.5)}Q#{f(right + 1.5)} #{f(top - 2)} #{f(right - 0.5)} #{f(fh + 2)}Q#{f(cx)} #{f(fh - 5)} #{f(left + 0.5)} #{f(fh + 2)}Z"
         (-2..2).each do |k|
           x0 = cx + k * 6.5
-          y0 = hl - 3.5 + k.abs * 1.6
+          y0 = fh - 3.5 + k.abs * 1.6
           x1 = cx + k * 8.5
           y1 = top - 1 + k.abs * 2.5
           hair_line << "M#{f(x0)} #{f(y0)}L#{f(x1)} #{f(y1)}"
@@ -378,14 +381,14 @@ class ShareCard::Doodle
           end
         end
       when "bun"
-        hair_fill = "M#{f(left)} #{f(cy - ry * 0.15)}Q#{f(left - 3)} #{f(top - 3)} #{f(cx)} #{f(top - 4)}Q#{f(right + 3)} #{f(top - 3)} #{f(right)} #{f(cy - ry * 0.15)}Q#{f(right - 3)} #{f(hl - 6)} #{f(cx)} #{f(hl - 5)}Q#{f(left + 3)} #{f(hl - 6)} #{f(left)} #{f(cy - ry * 0.15)}Z#{circ(cx, top - 9, 7)}"
+        hair_fill = "M#{f(left)} #{f(cy - ry * 0.15)}Q#{f(left - 3)} #{f(top - 3)} #{f(cx)} #{f(top - 4)}Q#{f(right + 3)} #{f(top - 3)} #{f(right)} #{f(cy - ry * 0.15)}Q#{f(right - 3)} #{f(fh - 6)} #{f(cx)} #{f(fh - 5)}Q#{f(left + 3)} #{f(fh - 6)} #{f(left)} #{f(cy - ry * 0.15)}Z#{circ(cx, top - 9, 7)}"
         hair_line = "M#{f(cx - 6)} #{f(top - 3.5)}q6 2.5 12 0"
       when "long"
-        hair_fill = "M#{f(left - 0.5)} #{f(cy - ry * 0.05)}Q#{f(left - 3.5)} #{f(top - 4.5)} #{f(cx)} #{f(top - 5)}Q#{f(right + 3.5)} #{f(top - 4.5)} #{f(right + 0.5)} #{f(cy - ry * 0.05)}Q#{f(right - 2)} #{f(hl - 2)} #{f(cx + 1)} #{f(hl - 6)}Q#{f(left + 2)} #{f(hl - 2)} #{f(left - 0.5)} #{f(cy - ry * 0.05)}Z"
+        hair_fill = "M#{f(left - 0.5)} #{f(cy - ry * 0.05)}Q#{f(left - 3.5)} #{f(top - 4.5)} #{f(cx)} #{f(top - 5)}Q#{f(right + 3.5)} #{f(top - 4.5)} #{f(right + 0.5)} #{f(cy - ry * 0.05)}Q#{f(right - 2)} #{f(fh - 2)} #{f(cx + 1)} #{f(fh - 6)}Q#{f(left + 2)} #{f(fh - 2)} #{f(left - 0.5)} #{f(cy - ry * 0.05)}Z"
         # Curtains down in front of the shoulders beside the face.
         [ -1, 1 ].each do |s|
           edge = s.negative? ? left : right
-          hair_front << "M#{f(edge - s * 3)} #{f(hl - 3)}Q#{f(edge - s * 1)} #{f(cy + ry * 0.3)} #{f(edge - s * 2)} #{f(cy + ry * 0.72)}Q#{f(edge - s * 1.5)} #{f(cy + ry * 0.9)} #{f(edge + s * 1)} #{f(cy + ry * 0.98)}Q#{f(edge + s * 7)} #{f(cy + ry * 0.55)} #{f(edge + s * 4)} #{f(hl - 4)}Z"
+          hair_front << "M#{f(edge - s * 3)} #{f(fh - 3)}Q#{f(edge - s * 1)} #{f(cy + ry * 0.3)} #{f(edge - s * 2)} #{f(cy + ry * 0.72)}Q#{f(edge - s * 1.5)} #{f(cy + ry * 0.9)} #{f(edge + s * 1)} #{f(cy + ry * 0.98)}Q#{f(edge + s * 7)} #{f(cy + ry * 0.55)} #{f(edge + s * 4)} #{f(fh - 4)}Z"
           hair_front << "M#{f(edge + s * 0.5)} #{f(ey)}q#{f(-s * 0.6)} 8 #{f(s * 0.4)} 16"
         end
         hair_back = "M#{f(cx)} #{f(top - 3)}C#{f(left - 10)} #{f(top - 3)} #{f(left - 9)} #{f(cy + 6)} #{f(left - 8)} #{f(cy + ry * 0.95)}Q#{f(left - 2)} #{f(cy + ry + 3)} #{f(cx)} #{f(cy + ry * 0.6)}Q#{f(right + 2)} #{f(cy + ry + 3)} #{f(right + 8)} #{f(cy + ry * 0.95)}C#{f(right + 9)} #{f(cy + 6)} #{f(right + 10)} #{f(top - 3)} #{f(cx)} #{f(top - 3)}Z"
@@ -400,10 +403,10 @@ class ShareCard::Doodle
           y = cy - ry * 0.2 + Math.sin(a) * (ry * 0.95 + 5)
           d << "A3.8 3.8 0 0 1 #{f(x)} #{f(y)}"
         end
-        hair_fill = "#{d}L#{f(right + 3)} #{f(cy - ry * 0.02)}L#{f(right - 1)} #{f(hl + 1)}Q#{f(cx)} #{f(hl - 9)} #{f(left + 1)} #{f(hl + 1)}Z"
+        hair_fill = "#{d}L#{f(right + 3)} #{f(cy - ry * 0.02)}L#{f(right - 1)} #{f(fh + 1)}Q#{f(cx)} #{f(fh - 9)} #{f(left + 1)} #{f(fh + 1)}Z"
         (-3..3).each do |k|
           x = cx + k * 5
-          hair_line << "M#{f(x)} #{f(hl - 5.5 + k.abs * 1.2)}Q#{f(x + k * 1)} #{f(top)} #{f(x + k * 1.9)} #{f(top - 5 + k.abs * 1.8)}"
+          hair_line << "M#{f(x)} #{f(fh - 5.5 + k.abs * 1.2)}Q#{f(x + k * 1)} #{f(top)} #{f(x + k * 1.9)} #{f(top - 5 + k.abs * 1.8)}"
         end
         w = 4.4
         # Shorter towards the outside, so the ends stay inside the round frame.
@@ -414,7 +417,7 @@ class ShareCard::Doodle
           end
           [ 0.85, 0.75 ].each_with_index do |len, k|
             xt = cx + side * (rx - 1.5 + k * 4.1)
-            hair_front << rope(xt, hl - 2, xt + side * 0.6, cy + ry * len, w, true)
+            hair_front << rope(xt, fh - 2, xt + side * 0.6, cy + ry * len, w, true)
           end
         end
       else
@@ -428,16 +431,16 @@ class ShareCard::Doodle
           y = cy - ry * 0.2 + Math.sin(a) * (ry * 0.95 + 3)
           d << "A3.4 3.4 0 0 1 #{f(x)} #{f(y)}"
         end
-        hair_fill = "#{d}L#{f(right + 2)} #{f(cy - ry * 0.05)}L#{f(right - 1)} #{f(hl)}Q#{f(cx)} #{f(hl - 8)} #{f(left + 1)} #{f(hl)}Z"
+        hair_fill = "#{d}L#{f(right + 2)} #{f(cy - ry * 0.05)}L#{f(right - 1)} #{f(fh)}Q#{f(cx)} #{f(fh - 8)} #{f(left + 1)} #{f(fh)}Z"
         [ -1, 1 ].each do |side|
           [ 0.45, 0.3 ].each_with_index do |len, k|
             xt = cx + side * (rx - 1 + k * 4.2)
-            hair_front << rope(xt, hl - 2, xt + side * 0.4, cy + ry * len, 5.2, false)
+            hair_front << rope(xt, fh - 2, xt + side * 0.4, cy + ry * len, 5.2, false)
           end
         end
         (-2..2).each do |k|
           x = cx + k * 6
-          hair_line << "M#{f(x)} #{f(hl - 5 + k.abs)}Q#{f(x + k * 0.8)} #{f(top + 2)} #{f(x + k * 1.6)} #{f(top - 3 + k.abs * 1.5)}"
+          hair_line << "M#{f(x)} #{f(fh - 5 + k.abs)}Q#{f(x + k * 0.8)} #{f(top + 2)} #{f(x + k * 1.6)} #{f(top - 3 + k.abs * 1.5)}"
         end
         strand = ->(x, y_top, y_end) { "M#{f(x - 2.6)} #{f(y_top)}L#{f(x - 2.6)} #{f(y_end)}a2.6 2.6 0 0 0 5.2 0L#{f(x + 2.6)} #{f(y_top)}Z" }
         y_top = cy - ry * 0.3
