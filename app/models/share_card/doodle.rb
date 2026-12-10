@@ -344,10 +344,11 @@ class ShareCard::Doodle
         w = 4.4
         y_top = cy - ry * 0.35
         [ -1, 1 ].each do |side|
-          [ 0.95, 1.12, 1.02, 0.86 ].each_with_index do |len, k|
-            xt = cx + side * (rx - 4 + k * 3.6)
+          # Shorter towards the outside, so the ends stay inside the round frame.
+          [ 1, 0.93, 0.81, 0.67 ].each_with_index do |len, k|
+            xt = cx + side * (rx - 4 + k * 3.4)
             y_end = cy + ry * len
-            xb = xt + side * (1 + k)
+            xb = xt + side * k * 0.3
             hair_back << "M#{f(xt - w / 2)} #{f(y_top)}L#{f(xb - w / 2)} #{f(y_end)}a#{f(w / 2)} #{f(w / 2)} 0 0 0 #{f(w)} 0L#{f(xt + w / 2)} #{f(y_top)}Z"
             # The bands sit in the same path, so the head covers them where it
             # covers the rope and a hat leaves them be.

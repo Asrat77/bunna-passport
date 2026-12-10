@@ -239,12 +239,13 @@ export function generateDoodle(seed: string, mood: Mood, overrides: Partial<Avat
     }
     const w = 4.4;
     const y0 = cy - ry * 0.35;
-    const lengths = [0.95, 1.12, 1.02, 0.86];
+    // Shorter towards the outside, so the ends stay inside the round frame.
+    const lengths = [1, 0.93, 0.81, 0.67];
     for (const side of [-1, 1]) {
       lengths.forEach((len, k) => {
-        const xt = cx + side * (rx - 4 + k * 3.6);
+        const xt = cx + side * (rx - 4 + k * 3.4);
         const y1 = cy + ry * len;
-        const xb = xt + side * (1 + k);
+        const xb = xt + side * k * 0.3;
         hairBack += `M${f(xt - w / 2)} ${f(y0)}L${f(xb - w / 2)} ${f(y1)}a${f(w / 2)} ${f(w / 2)} 0 0 0 ${f(w)} 0L${f(xt + w / 2)} ${f(y0)}Z`;
         // The bands sit in the same path, so the head covers them where it
         // covers the rope and a hat leaves them be.
