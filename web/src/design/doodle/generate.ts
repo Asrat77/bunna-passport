@@ -22,6 +22,8 @@ export type DoodlePaths = {
   traits: AvatarTraits;
   /** Long hair and locs, drawn behind the head. */
   hairBack: string;
+  /** Locks that fall in front of the face and shoulders, under any hat. */
+  hairFront: string;
   earsFill: string;
   earsStroke: string;
   head: string;
@@ -83,11 +85,48 @@ const BAND_LIFT: Record<string, number> = {
   wrap: 18,
   beanie: 16,
   cap: 9,
-  afro: 15,
+  afro: 19,
   bun: 15,
-  curls: 10,
-  locs: 8,
-  rasta: 11,
+  curls: 12,
+  locs: 9,
+  rasta: 14,
+  side: 8,
+};
+
+/**
+ * Small arcs from point to point along a line, so a hairline reads as curls
+ * or loc ends rather than a smooth edge. Arcs bulge to the left of the
+ * direction of travel: up along a crown drawn left to right, down into the
+ * forehead along a hairline drawn right to left.
+ */
+const bumpyLine = (pts: Point[], rad: number) =>
+  pts
+    .slice(1)
+    .map(([x, y]) => `A${f(rad)} ${f(rad)} 0 0 1 ${f(x)} ${f(y)}`)
+    .join("");
+
+/** Points along a quadratic curve, both ends included. */
+const alongQuad = (a: Point, c: Point, b: Point, n: number): Point[] =>
+  Array.from({ length: n + 1 }, (_, i) => {
+    const u = i / n;
+    const v = 1 - u;
+    return [v * v * a[0] + 2 * v * u * c[0] + u * u * b[0], v * v * a[1] + 2 * v * u * c[1] + u * u * b[1]];
+  });
+
+/**
+ * A loc or rope hanging from (xt, y0) to (xb, y1) with a rounded end, and
+ * bands across it every few units. The bands sit in the same path, so
+ * whatever covers the rope covers them too.
+ */
+const rope = (xt: number, y0: number, xb: number, y1: number, w: number, banded: boolean) => {
+  let d = `M${f(xt - w / 2)} ${f(y0)}L${f(xb - w / 2)} ${f(y1)}a${f(w / 2)} ${f(w / 2)} 0 0 0 ${f(w)} 0L${f(xt + w / 2)} ${f(y0)}Z`;
+  if (banded) {
+    for (let y = y0 + 6; y < y1 - 1; y += 4.5) {
+      const x = xt + ((xb - xt) * (y - y0)) / (y1 - y0);
+      d += `M${f(x - w / 2 + 0.6)} ${f(y)}q${f(w / 2 - 0.6)} 1.2 ${f(w - 1.2)} 0`;
+    }
+  }
+  return d;
 };
 
 export function generateDoodle(seed: string, mood: Mood, overrides: Partial<AvatarTraits> = {}): DoodlePaths {
@@ -164,21 +203,24 @@ export function generateDoodle(seed: string, mood: Mood, overrides: Partial<Avat
   let hairFill = "";
   let hairLine = "";
   let hairBack = "";
+  let hairFront = "";
   // Colour under a buzz cut, which has no outline of its own.
   let hairShade = "";
   const topIsHat = t.hat !== "none";
   if (t.hair === "afro") {
-    // Afro: bumps along an arc above the head.
-    const bumps = 9;
-    let d = `M${f(L - 2)} ${f(cy - ry * 0.1)}`;
+    // Afro: a tall, round cloud of bumps standing up off the head, with a
+    // soft curly hairline over the forehead.
+    const bumps = 10;
+    let d = `M${f(L - 2)} ${f(cy - ry * 0.05)}`;
     for (let b = 0; b <= bumps; b++) {
       const a = Math.PI + (Math.PI * b) / bumps;
-      const x = cx + Math.cos(a) * (rx + 7);
-      const y = cy - ry * 0.25 + Math.sin(a) * (ry + 2);
+      const x = cx + Math.cos(a) * (rx + 8);
+      const y = cy - ry * 0.28 + Math.sin(a) * (ry + 6);
       d += `A6 6 0 0 1 ${f(x)} ${f(y)}`;
     }
-    d += `L${f(R + 2)} ${f(cy - ry * 0.1)}Q${f(R - 3)} ${f(hl - 6)} ${f(cx)} ${f(hl - 5)}Q${f(L + 3)} ${f(hl - 6)} ${f(L - 2)} ${f(cy - ry * 0.1)}Z`;
-    hairFill = d;
+    d += `L${f(R + 2)} ${f(cy - ry * 0.05)}`;
+    d += bumpyLine(alongQuad([R + 2, cy - ry * 0.05], [cx, hl - 9], [L - 2, cy - ry * 0.05], 7), 3.2);
+    hairFill = `${d}Z`;
   } else if (t.hair === "buzz") {
     // Buzz cut: short hatching.
     let d = "";
@@ -192,20 +234,23 @@ export function generateDoodle(seed: string, mood: Mood, overrides: Partial<Avat
     // Bald, with a shine.
     hairLine = `M${f(cx - 9)} ${f(top + 6)}q5 -3 10 -1`;
   } else if (t.hair === "side") {
-    // Side part.
-    hairFill = `M${f(L)} ${f(cy - ry * 0.12)}Q${f(L - 3)} ${f(top - 3)} ${f(cx - 2)} ${f(top - 4)}Q${f(R + 2)} ${f(top - 3)} ${f(R + 1)} ${f(cy - ry * 0.25)}Q${f(cx + 8)} ${f(hl - 8)} ${f(cx - 5)} ${f(hl - 3)}Q${f(L + 4)} ${f(hl)} ${f(L)} ${f(cy - ry * 0.12)}Z`;
+    // Side part: lifted at the part, with a fringe swept across the forehead.
+    hairFill = `M${f(L)} ${f(cy - ry * 0.1)}Q${f(L - 4)} ${f(top - 5)} ${f(cx - 4)} ${f(top - 6.5)}Q${f(R + 4)} ${f(top - 5)} ${f(R + 1.5)} ${f(cy - ry * 0.25)}Q${f(cx + 10)} ${f(hl - 7)} ${f(cx - 1)} ${f(hl - 1)}Q${f(cx - 9)} ${f(hl + 4)} ${f(L + 2)} ${f(hl + 3)}Q${f(L)} ${f(hl + 4)} ${f(L)} ${f(cy - ry * 0.1)}Z`;
+    hairLine = `M${f(cx + 7)} ${f(top - 4)}Q${f(cx - 4)} ${f(top + 1)} ${f(L + 4)} ${f(hl + 1)}M${f(cx + 11)} ${f(top - 1.5)}Q${f(cx + 1)} ${f(top + 7)} ${f(cx - 8)} ${f(hl + 1.5)}`;
   } else if (t.hair === "curls") {
-    // A short crop of curls, lower than the afro.
+    // A crop of curls with some height, lower than the afro, curling down
+    // onto the forehead and in front of the ears.
     const bumps = 10;
-    let d = `M${f(L - 1)} ${f(cy - ry * 0.2)}`;
+    let d = `M${f(L - 1.5)} ${f(cy - ry * 0.05)}`;
     for (let b = 0; b <= bumps; b++) {
       const a = Math.PI + (Math.PI * b) / bumps;
-      const x = cx + Math.cos(a) * (rx + 2.5);
-      const y = cy - ry * 0.18 + Math.sin(a) * (ry * 0.92 + 3);
+      const x = cx + Math.cos(a) * (rx + 4);
+      const y = cy - ry * 0.18 + Math.sin(a) * (ry * 0.95 + 5);
       d += `A3.6 3.6 0 0 1 ${f(x)} ${f(y)}`;
     }
-    d += `L${f(R + 1)} ${f(cy - ry * 0.2)}Q${f(R - 4)} ${f(hl - 4)} ${f(cx)} ${f(hl - 3)}Q${f(L + 4)} ${f(hl - 4)} ${f(L - 1)} ${f(cy - ry * 0.2)}Z`;
-    hairFill = d;
+    d += `L${f(R + 1.5)} ${f(cy - ry * 0.05)}`;
+    d += bumpyLine(alongQuad([R + 1.5, cy - ry * 0.05], [cx, hl - 7], [L - 1.5, cy - ry * 0.05], 8), 2.4);
+    hairFill = `${d}Z`;
   } else if (t.hair === "cornrows") {
     // Close to the scalp, with braided rows running back.
     hairFill = `M${f(L + 0.5)} ${f(hl + 2)}Q${f(L - 1.5)} ${f(top - 2)} ${f(cx)} ${f(top - 2.5)}Q${f(R + 1.5)} ${f(top - 2)} ${f(R - 0.5)} ${f(hl + 2)}Q${f(cx)} ${f(hl - 5)} ${f(L + 0.5)} ${f(hl + 2)}Z`;
@@ -226,38 +271,62 @@ export function generateDoodle(seed: string, mood: Mood, overrides: Partial<Avat
     hairFill = `M${f(L)} ${f(cy - ry * 0.15)}Q${f(L - 3)} ${f(top - 3)} ${f(cx)} ${f(top - 4)}Q${f(R + 3)} ${f(top - 3)} ${f(R)} ${f(cy - ry * 0.15)}Q${f(R - 3)} ${f(hl - 6)} ${f(cx)} ${f(hl - 5)}Q${f(L + 3)} ${f(hl - 6)} ${f(L)} ${f(cy - ry * 0.15)}Z${circ(cx, top - 9, 7)}`;
     hairLine = `M${f(cx - 6)} ${f(top - 3.5)}q6 2.5 12 0`;
   } else if (t.hair === "long") {
-    // Curtains parted in the middle, falling past the shoulders behind.
-    hairFill = `M${f(L - 0.5)} ${f(cy - ry * 0.05)}Q${f(L - 3)} ${f(top - 3)} ${f(cx)} ${f(top - 3.5)}Q${f(R + 3)} ${f(top - 3)} ${f(R + 0.5)} ${f(cy - ry * 0.05)}Q${f(R - 2)} ${f(hl - 2)} ${f(cx + 1)} ${f(hl - 6)}Q${f(L + 2)} ${f(hl - 2)} ${f(L - 0.5)} ${f(cy - ry * 0.05)}Z`;
+    // Curtains parted in the middle, falling past the shoulders behind and
+    // down in front of them beside the face.
+    hairFill = `M${f(L - 0.5)} ${f(cy - ry * 0.05)}Q${f(L - 3.5)} ${f(top - 4.5)} ${f(cx)} ${f(top - 5)}Q${f(R + 3.5)} ${f(top - 4.5)} ${f(R + 0.5)} ${f(cy - ry * 0.05)}Q${f(R - 2)} ${f(hl - 2)} ${f(cx + 1)} ${f(hl - 6)}Q${f(L + 2)} ${f(hl - 2)} ${f(L - 0.5)} ${f(cy - ry * 0.05)}Z`;
+    for (const side of [-1, 1]) {
+      const edge = side < 0 ? L : R;
+      const s = side;
+      hairFront += `M${f(edge - s * 3)} ${f(hl - 3)}Q${f(edge - s * 1)} ${f(cy + ry * 0.3)} ${f(edge - s * 2)} ${f(cy + ry * 0.72)}Q${f(edge - s * 1.5)} ${f(cy + ry * 0.9)} ${f(edge + s * 1)} ${f(cy + ry * 0.98)}Q${f(edge + s * 7)} ${f(cy + ry * 0.55)} ${f(edge + s * 4)} ${f(hl - 4)}Z`;
+      hairFront += `M${f(edge + s * 0.5)} ${f(ey)}q${f(-s * 0.6)} 8 ${f(s * 0.4)} 16`;
+    }
     hairBack = `M${f(cx)} ${f(top - 3)}C${f(L - 10)} ${f(top - 3)} ${f(L - 9)} ${f(cy + 6)} ${f(L - 8)} ${f(cy + ry * 0.95)}Q${f(L - 2)} ${f(cy + ry + 3)} ${f(cx)} ${f(cy + ry * 0.6)}Q${f(R + 2)} ${f(cy + ry + 3)} ${f(R + 8)} ${f(cy + ry * 0.95)}C${f(R + 9)} ${f(cy + 6)} ${f(R + 10)} ${f(top - 3)} ${f(cx)} ${f(top - 3)}Z`;
   } else if (t.hair === "rasta") {
-    // Rasta: a high crown of locs and long ropes falling past the shoulders,
-    // banded where they show beside the face.
-    hairFill = `M${f(L - 2.5)} ${f(cy - ry * 0.02)}Q${f(L - 5)} ${f(top - 6)} ${f(cx)} ${f(top - 7)}Q${f(R + 5)} ${f(top - 6)} ${f(R + 2.5)} ${f(cy - ry * 0.02)}L${f(R - 1)} ${f(hl + 1)}Q${f(cx)} ${f(hl - 9)} ${f(L + 1)} ${f(hl + 1)}Z`;
+    // Rasta: a tall, lumpy crown of loc ends, ropes hanging in front of the
+    // shoulders beside the face, and more falling behind, all banded.
+    const bumps = 11;
+    let d = `M${f(L - 3)} ${f(cy - ry * 0.02)}`;
+    for (let b = 0; b <= bumps; b++) {
+      const a = Math.PI + (Math.PI * b) / bumps;
+      const x = cx + Math.cos(a) * (rx + 4);
+      const y = cy - ry * 0.2 + Math.sin(a) * (ry * 0.95 + 5);
+      d += `A3.8 3.8 0 0 1 ${f(x)} ${f(y)}`;
+    }
+    hairFill = `${d}L${f(R + 3)} ${f(cy - ry * 0.02)}L${f(R - 1)} ${f(hl + 1)}Q${f(cx)} ${f(hl - 9)} ${f(L + 1)} ${f(hl + 1)}Z`;
     for (let k = -3; k <= 3; k++) {
       const x = cx + k * 5;
       hairLine += `M${f(x)} ${f(hl - 5.5 + Math.abs(k) * 1.2)}Q${f(x + k * 1)} ${f(top)} ${f(x + k * 1.9)} ${f(top - 5 + Math.abs(k) * 1.8)}`;
     }
     const w = 4.4;
-    const y0 = cy - ry * 0.35;
     // Shorter towards the outside, so the ends stay inside the round frame.
-    const lengths = [1, 0.93, 0.81, 0.67];
     for (const side of [-1, 1]) {
-      lengths.forEach((len, k) => {
-        const xt = cx + side * (rx - 4 + k * 3.4);
-        const y1 = cy + ry * len;
-        const xb = xt + side * k * 0.3;
-        hairBack += `M${f(xt - w / 2)} ${f(y0)}L${f(xb - w / 2)} ${f(y1)}a${f(w / 2)} ${f(w / 2)} 0 0 0 ${f(w)} 0L${f(xt + w / 2)} ${f(y0)}Z`;
-        // The bands sit in the same path, so the head covers them where it
-        // covers the rope and a hat leaves them be.
-        for (let y = y0 + 6; y < y1 - 1; y += 4.5) {
-          const x = xt + ((xb - xt) * (y - y0)) / (y1 - y0);
-          hairBack += `M${f(x - w / 2 + 0.6)} ${f(y)}q${f(w / 2 - 0.6)} 1.2 ${f(w - 1.2)} 0`;
-        }
+      [1, 0.92, 0.76, 0.58].forEach((len, k) => {
+        const xt = cx + side * (rx - 2 + k * 3.4);
+        hairBack += rope(xt, cy - ry * 0.35, xt + side * k * 0.3, cy + ry * len, w, true);
+      });
+      [0.85, 0.75].forEach((len, k) => {
+        const xt = cx + side * (rx - 1.5 + k * 4.1);
+        hairFront += rope(xt, hl - 2, xt + side * 0.6, cy + ry * len, w, true);
       });
     }
   } else {
-    // Locs: a full crown and rounded strands hanging behind.
-    hairFill = `M${f(L - 2)} ${f(cy - ry * 0.05)}Q${f(L - 4)} ${f(top - 4)} ${f(cx)} ${f(top - 5)}Q${f(R + 4)} ${f(top - 4)} ${f(R + 2)} ${f(cy - ry * 0.05)}L${f(R - 1)} ${f(hl)}Q${f(cx)} ${f(hl - 8)} ${f(L + 1)} ${f(hl)}Z`;
+    // Locs: a full, lumpy crown, short locs falling over the ears, and
+    // rounded strands hanging behind.
+    const bumps = 10;
+    let d = `M${f(L - 2)} ${f(cy - ry * 0.05)}`;
+    for (let b = 0; b <= bumps; b++) {
+      const a = Math.PI + (Math.PI * b) / bumps;
+      const x = cx + Math.cos(a) * (rx + 3);
+      const y = cy - ry * 0.2 + Math.sin(a) * (ry * 0.95 + 3);
+      d += `A3.4 3.4 0 0 1 ${f(x)} ${f(y)}`;
+    }
+    hairFill = `${d}L${f(R + 2)} ${f(cy - ry * 0.05)}L${f(R - 1)} ${f(hl)}Q${f(cx)} ${f(hl - 8)} ${f(L + 1)} ${f(hl)}Z`;
+    for (const side of [-1, 1]) {
+      [0.45, 0.3].forEach((len, k) => {
+        const xt = cx + side * (rx - 1 + k * 4.2);
+        hairFront += rope(xt, hl - 2, xt + side * 0.4, cy + ry * len, 5.2, false);
+      });
+    }
     for (let k = -2; k <= 2; k++) {
       const x = cx + k * 6;
       hairLine += `M${f(x)} ${f(hl - 5 + Math.abs(k))}Q${f(x + k * 0.8)} ${f(top + 2)} ${f(x + k * 1.6)} ${f(top - 3 + Math.abs(k) * 1.5)}`;
@@ -464,6 +533,7 @@ export function generateDoodle(seed: string, mood: Mood, overrides: Partial<Avat
     hash,
     traits: t,
     hairBack,
+    hairFront,
     earsFill,
     earsStroke,
     head,

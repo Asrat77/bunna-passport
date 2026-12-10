@@ -14,6 +14,8 @@ import {
 
 const GRAPHITE = "#3A3733";
 const BLUSH = "#C8664A";
+/** The faint offset second pass of the pencil lines. */
+const GHOST = "translate(0.8 -0.6) rotate(-1.2 50 55)";
 
 /**
  * Framings in the 100 viewBox. "tile" holds every part the editor can draw
@@ -150,27 +152,54 @@ export function Doodle({ seed, mood, size, traits, background = "mood", crop = "
         </>
       ) : null}
 
+      {/*
+        The head and its outline come first and the hair goes over them, so
+        hair is solid and the head's shape never shows through it.
+      */}
       <g filter={wobble}>
         <path d={or(paths.earsFill)} fill={skin} />
         <path d={paths.head} fill={skin} />
         {tinted(hairTint) && paths.hairShade ? <path d={paths.hairShade} fill={hairTint} opacity={0.7} /> : null}
-        {tinted(topTint) && paths.hairFill ? <path d={paths.hairFill} fill={topTint} /> : null}
         {tinted(hairTint) && paths.facialHair ? <path d={paths.facialHair} fill={hairTint} /> : null}
         {whites ? <path d={whites} fill={EYE_WHITE} /> : null}
       </g>
 
       <g filter={pencil} fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
-        <path d={or(paths.hairFill)} fill={`url(#${id}h)`} fillOpacity={hatchOpacity(topTint)} strokeWidth={swThin} />
-        <path d={or(paths.hairFill)} fill={`url(#${id}x)`} stroke="none" opacity={crossOpacity(topTint)} />
         <path d={paths.neck} />
         <path d={or(paths.earsStroke)} />
         <path d={paths.headStroke} />
+        {paths.facialHair ? (
+          <path d={paths.facialHair} fill={`url(#${id}h)`} fillOpacity={hatchOpacity(hairTint)} strokeWidth={swThin} />
+        ) : null}
+      </g>
+      <g filter={pencil} fill="none" stroke={ink} strokeWidth={sw2} strokeLinecap="round" opacity={0.42} transform={GHOST}>
+        <path d={paths.headStroke} />
+        <path d={paths.neck} />
+      </g>
+
+      {paths.hairFront ? (
+        <>
+          <g filter={wobble}>
+            <path d={paths.hairFront} fill={hairTint} />
+          </g>
+          <g filter={pencil} fill="none" stroke={ink} strokeWidth={swThin} strokeLinecap="round" strokeLinejoin="round">
+            <path d={paths.hairFront} fill={`url(#${id}h)`} fillOpacity={hatchOpacity(hairTint)} />
+          </g>
+        </>
+      ) : null}
+
+      {tinted(topTint) && paths.hairFill ? (
+        <g filter={wobble}>
+          <path d={paths.hairFill} fill={topTint} />
+        </g>
+      ) : null}
+
+      <g filter={pencil} fill="none" stroke={ink} strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+        <path d={or(paths.hairFill)} fill={`url(#${id}h)`} fillOpacity={hatchOpacity(topTint)} strokeWidth={swThin} />
+        <path d={or(paths.hairFill)} fill={`url(#${id}x)`} stroke="none" opacity={crossOpacity(topTint)} />
         <path d={or(paths.hairLine)} />
         {tinted(hairTint) && !paths.topIsHat && paths.hairLine ? (
           <path d={paths.hairLine} stroke={EYE_WHITE} strokeWidth={swThin * 0.55} opacity={0.4} transform="translate(0.45 0.45)" />
-        ) : null}
-        {paths.facialHair ? (
-          <path d={paths.facialHair} fill={`url(#${id}h)`} fillOpacity={hatchOpacity(hairTint)} strokeWidth={swThin} />
         ) : null}
         <path d={paths.brows} />
         <path d={or(paths.eyes)} />
@@ -183,18 +212,7 @@ export function Doodle({ seed, mood, size, traits, background = "mood", crop = "
         <path d={paths.extra} strokeWidth={swThin} />
       </g>
 
-      <g
-        filter={pencil}
-        fill="none"
-        stroke={ink}
-        strokeWidth={sw2}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity={0.42}
-        transform="translate(0.8 -0.6) rotate(-1.2 50 55)"
-      >
-        <path d={paths.headStroke} />
-        <path d={paths.neck} />
+      <g filter={pencil} fill="none" stroke={ink} strokeWidth={sw2} strokeLinecap="round" strokeLinejoin="round" opacity={0.42} transform={GHOST}>
         <path d={or(paths.hairLine)} />
         <path d={paths.brows} />
         <path d={or(paths.eyes)} />
