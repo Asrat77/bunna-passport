@@ -15,12 +15,15 @@ import { fileURLToPath } from "node:url";
 const ICONS = [
   "arrow-clockwise",
   "arrow-right",
+  "bag",
   "camera",
+  "car",
   "caret-down",
   "caret-left",
   "caret-right",
   "chart-bar",
   "check",
+  "clock",
   "coffee",
   "coffee-bean",
   "coffee-bean-fill",
@@ -45,8 +48,12 @@ const ICONS = [
   "shuffle",
   "sliders-horizontal",
   "stamp",
+  "storefront",
+  "tree",
   "user-plus",
+  "users-three",
   "warning",
+  "wifi-high",
   "x",
 ];
 
