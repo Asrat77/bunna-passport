@@ -5,8 +5,9 @@ import { generateDoodle, shuffleSeeds, type Mood } from "./generate";
 /**
  * The fixture was produced by running the design canvas's own generator
  * (Doodle.dc.html) over these seeds, so a mismatch means the port drifted.
- * The afro and side-part hair were redrawn with more volume in December 2026,
- * so those faces' hairFill and hairLine are this generator's, not the canvas's.
+ * The hair was redrawn with more volume and a higher hairline in December
+ * 2026, so those faces' hairFill and hairLine are this generator's, not the
+ * canvas's.
  */
 describe("generateDoodle", () => {
   for (const [key, expected] of Object.entries(canvas)) {
