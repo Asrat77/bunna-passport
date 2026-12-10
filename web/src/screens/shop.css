@@ -1,120 +1,567 @@
-.shop__hero {
+/*
+ * A café's page. The top is the café's visa page in your passport: cream
+ * paper in both themes (.paper), fine banknote linework, the area's name as a
+ * watermark and your stamp pressed on the corner. Below it, one scroll.
+ */
+
+.shop {
+  gap: 18px;
+}
+
+.visa-hero {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  text-align: center;
 }
 
-.shop__stamp {
+/* A café's own photo runs edge to edge, and the visa page is laid over its foot. */
+.visa-hero__photo {
+  height: 210px;
+  margin: -12px calc(-1 * var(--gutter)) -56px;
+  overflow: hidden;
+  background: var(--sunken);
+}
+
+.visa-hero__photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.visa {
   position: relative;
-  margin-bottom: 6px;
+  z-index: 0;
+  min-height: 236px;
+  padding: 16px 18px 20px;
+  border-radius: 20px;
+  background:
+    radial-gradient(120% 90% at 100% 100%, rgba(217, 154, 36, 0.16), rgba(217, 154, 36, 0) 60%),
+    linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 14px 32px var(--shadow);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
-.shop__not-yet {
+.visa-hero--photo .visa {
+  margin: 0 6px;
+}
+
+/* The stitched fold of a passport, down the left edge. */
+.visa::before {
+  content: "";
   position: absolute;
-  right: -22px;
-  bottom: 8px;
-  padding: 4px 10px;
-  border-radius: 99px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: var(--text-label);
-  font-weight: 500;
-  transform: rotate(-6deg);
+  left: 8px;
+  top: 14px;
+  bottom: 14px;
+  border-left: 1.5px dashed rgba(135, 47, 29, 0.22);
+  z-index: -1;
 }
 
-.shop__name {
-  margin: 0;
-  font-size: 32px;
-  line-height: 1.1;
+.visa__pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  fill: none;
+  stroke: #872f1d;
+  stroke-width: 0.55;
+  opacity: 0.2;
+}
+
+.visa__rosette {
+  stroke: #9a7414;
+  opacity: 0.85;
+}
+
+.visa__watermark {
+  position: absolute;
+  z-index: -1;
+  right: -12px;
+  top: 40px;
+  font-family: var(--font-ethiopic-display);
+  font-size: 88px;
   font-weight: 700;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  color: #872f1d;
+  opacity: 0.07;
+  transform: rotate(-8deg);
+  pointer-events: none;
 }
 
-.shop__name-am {
+.visa__top {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #872f1d;
+}
+
+:lang(am) .visa__top {
+  letter-spacing: 0.04em;
+}
+
+.visa__body {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-right: 112px;
+  margin-top: 6px;
+}
+
+.visa__name {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  color: #22140f;
+  overflow-wrap: anywhere;
+}
+
+.visa__name.ethiopic {
+  font-family: var(--font-ethiopic-display);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.visa__name-other {
   font-family: var(--font-ethiopic-display);
   font-size: var(--text-title);
   font-weight: 600;
-  color: var(--muted);
-  line-height: 1.6;
+  color: #665047;
+  line-height: 1.5;
 }
 
-.shop__where {
+.visa__name-other:lang(en) {
+  font-family: var(--font-sans);
+}
+
+.visa__area {
+  margin-top: 4px;
   font-size: var(--text-ui);
-  color: var(--muted);
+  font-weight: 600;
+  color: #872f1d;
 }
 
-.shop__status--open {
-  color: var(--positive);
-  font-weight: 500;
+.visa__foot {
+  margin-top: auto;
+  font-size: var(--text-meta);
+  letter-spacing: 0.06em;
+  color: #806c61;
 }
 
-.shop__status--closingSoon {
-  color: var(--caution);
-  font-weight: 500;
-}
-
-.getting-there {
-  padding: 14px 16px;
+.visa__stamp {
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  mix-blend-mode: multiply;
 }
 
-.getting-there h2 {
-  margin: 0 0 4px;
-  font-weight: 500;
+.visa__waits {
+  margin-top: 2px;
+  font-size: var(--text-label);
+  font-weight: 600;
+  color: #806c61;
+  transform: rotate(-4deg);
 }
 
-.getting-there ol {
+/* Small facts in pills under the page. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.step {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 36px;
-  font-size: var(--text-body);
-}
-
-.step--done {
-  color: var(--muted);
-}
-
-.step__mark {
-  width: 22px;
-  height: 22px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  border: 2px solid var(--border-strong);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.step--done .step__mark {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--on-primary);
-}
-
-.shop__share {
+.fact {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: var(--touch);
-  padding: 0 16px;
-  margin-top: 4px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+
+.fact svg {
+  color: var(--muted);
+}
+
+.fact__soft {
+  color: var(--muted);
+}
+
+.fact__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.fact--open .fact__dot {
+  background: var(--positive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 22%, transparent);
+}
+
+.fact--open {
+  color: var(--positive);
+  font-weight: 600;
+}
+
+.fact--closingSoon .fact__dot {
+  background: var(--caution);
+}
+
+.fact--closingSoon {
+  color: var(--caution);
+  font-weight: 600;
+}
+
+.fact--button {
+  padding: 0 4px 0 10px;
+}
+
+.fact--button .score-line {
+  min-height: 32px;
+}
+
+.fact__coin {
+  font-family: var(--font-ethiopic);
+  font-size: var(--text-label);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Where you stand here. */
+.stamp-band {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--metal, var(--accent)) 22%, transparent), transparent 70%),
+    var(--raised);
+  border: 1px solid color-mix(in srgb, var(--metal, var(--accent)) 45%, var(--border));
+}
+
+.stamp-band--empty {
+  background: var(--raised);
+  border: 1.5px dashed var(--border-strong);
+}
+
+.stamp-band__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stamp-band__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.stamp-band__medal {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8, transparent 45%), var(--metal);
+  box-shadow: 0 0 0 2px var(--metal-deep);
+}
+
+.stamp-band__note {
+  margin: 0;
+  font-size: var(--text-ui);
+  color: var(--muted);
+}
+
+.stamp-band__share {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
   border-radius: 999px;
   border: 1px solid var(--border);
-  background: var(--raised);
+  background: var(--surface);
   color: var(--primary);
   font-size: var(--text-ui);
   font-weight: 600;
+}
+
+.cups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cups__cup {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px dashed var(--border-strong);
+  color: var(--faint);
+}
+
+.cups__cup--full {
+  border: 0;
+  background: var(--metal, var(--accent));
+  color: var(--metal-deep, var(--ink));
+}
+
+.cups-bar {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--sunken);
+  overflow: hidden;
+}
+
+.cups-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--metal, var(--accent));
+}
+
+/* Friends who've been here. */
+.friends-here {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.friends-here p {
+  margin: 0;
+  font-size: var(--text-ui);
+}
+
+.friends-here__faces {
+  display: flex;
+}
+
+.friends-here__face {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--accent-soft);
+  border: 2px solid var(--surface);
+}
+
+.friends-here__face + .friends-here__face {
+  margin-left: -10px;
+}
+
+/* Getting there: the landmark, the map, and the hand-off to maps. */
+.directions {
+  padding: 14px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.directions h2 {
+  margin: 0 2px;
+  font-weight: 500;
+}
+
+.directions__landmark {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 2px;
+  font-size: var(--text-body);
+  font-weight: 500;
+}
+
+.directions__landmark svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--primary);
+}
+
+.cafe-map {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 168px;
+  padding: 0;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--sunken);
+  text-align: left;
+}
+
+.cafe-map__map,
+.cafe-map__sketch {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cafe-map__road {
+  fill: none;
+  stroke: var(--raised);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.cafe-map__road--main {
+  stroke-width: 11;
+}
+
+.cafe-map__halo {
+  fill: var(--mocha);
+  opacity: 0.14;
+}
+
+.cafe-map__pin {
+  fill: var(--mocha);
+}
+
+.cafe-map__pin-dot {
+  fill: var(--mocha-text);
+}
+
+.cafe-map__open {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--raised) 92%, transparent);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 14px var(--shadow);
+  color: var(--primary);
+  font-size: var(--text-ui);
+  font-weight: 600;
+}
+
+.cafe-map__open svg:last-child {
+  margin-left: auto;
+}
+
+/* Hours and what's here. */
+.hours,
+.amenities {
+  padding: 14px 16px;
+}
+
+.hours h2,
+.amenities h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-weight: 500;
+}
+
+.hours__week {
+  margin: 0;
+}
+
+.hours__day {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 8px;
+  margin: 0 -8px;
+  border-radius: 8px;
+  font-size: var(--text-ui);
+  color: var(--muted);
+}
+
+.hours__day dd {
+  margin: 0;
+  color: var(--ink);
+}
+
+.hours__day--today {
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.amenities ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.amenities li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--sunken);
+  font-size: var(--text-small);
+  font-weight: 500;
+}
+
+.amenities li svg {
+  color: var(--primary);
+}
+
+/* Photos and reviews: titled sections, not tabs. */
+.shop-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  scroll-margin-top: 12px;
+}
+
+.shop-section__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.shop-section__title {
+  margin: 0;
+  font-size: var(--text-heading);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.shop-fix__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
 }
 
 .getting-there__maps {
