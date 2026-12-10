@@ -64,6 +64,35 @@
   transform: scale(0.98);
 }
 
+/* Take-off chips: one per thing worn, under the big face. */
+
+.studio__wearing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.studio__wearing-label {
+  font-size: var(--text-ui);
+  color: var(--muted);
+}
+
+.studio__wearing-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px 0 14px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: var(--text-ui);
+  font-weight: 500;
+  transition: transform 140ms var(--ease-out);
+}
+
 .studio__moods {
   align-self: center;
   width: auto;
@@ -211,6 +240,22 @@
   height: 100%;
 }
 
+/* Top left, where the paper is bare, so it covers none of the face. */
+.studio__tile-none {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(58, 55, 51, 0.82);
+  color: #f8f4ec;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
 .studio__tile[aria-checked="true"] {
   outline-color: var(--primary);
 }
@@ -271,7 +316,8 @@
 .studio__tile:active,
 .studio__swatch:active,
 .studio__mood:active,
-.studio__shuffle:active {
+.studio__shuffle:active,
+.studio__wearing-chip:active {
   transform: scale(0.96);
 }
 
