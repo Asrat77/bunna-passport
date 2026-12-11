@@ -88,19 +88,22 @@ function ShopBody({ shop }: { shop: ShopDetail }) {
       <Hours shop={shop} />
       <Amenities shop={shop} />
 
-      <section className="shop-section" aria-labelledby="shop-photos">
-        <div className="shop-section__head">
-          <h2 id="shop-photos" className="shop-section__title">
-            {t("shop.photos")}
-          </h2>
-          {shop.photos.length > 1 ? (
-            <button type="button" className="link-button" onClick={() => setAllPhotos((open) => !open)}>
-              {allPhotos ? t("shop.showFewer") : t("shop.seeAll", { count: shop.photos.length })}
-            </button>
-          ) : null}
-        </div>
-        {allPhotos ? <PhotoGrid shop={shop} /> : <PhotoStrip shop={shop} onAll={() => setAllPhotos(true)} />}
-      </section>
+      {/* A café's only photo is already the page's header, so it isn't shown twice. */}
+      {shop.photos.length === 1 ? null : (
+        <section className="shop-section" aria-labelledby="shop-photos">
+          <div className="shop-section__head">
+            <h2 id="shop-photos" className="shop-section__title">
+              {t("shop.photos")}
+            </h2>
+            {shop.photos.length > 1 ? (
+              <button type="button" className="link-button" onClick={() => setAllPhotos((open) => !open)}>
+                {allPhotos ? t("shop.showFewer") : t("shop.seeAll", { count: shop.photos.length })}
+              </button>
+            ) : null}
+          </div>
+          {allPhotos ? <PhotoGrid shop={shop} /> : <PhotoStrip shop={shop} onAll={() => setAllPhotos(true)} />}
+        </section>
+      )}
 
       <section className="shop-section" id="shop-reviews" aria-labelledby="shop-reviews-title">
         <h2 id="shop-reviews-title" className="shop-section__title">
