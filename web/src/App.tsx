@@ -34,6 +34,7 @@ import { readFlag, writeFlag } from "./telegram/storage";
 import { SchemeContext, useColorScheme } from "./telegram/theme";
 import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { Headline } from "./ui/Headline";
+import { Endpaper } from "./design/paper/Endpaper";
 import "./app.css";
 
 const queryClient = new QueryClient({
@@ -92,6 +93,7 @@ function Gate() {
   if (status === "signedOut") return <SignIn />;
   return (
     <NavigationProvider initial={{ name: "explore" }}>
+      <Endpaper />
       <Screens />
     </NavigationProvider>
   );

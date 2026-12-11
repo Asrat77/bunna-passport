@@ -110,17 +110,19 @@ roles, the same way `.paper` pins the passport to light. Natively they are
 `mochaTokens` in `mobile/src/design/tokens.ts`, and `mocha` does the mapping.
 On Explore, Telegram's header is set to white so it runs into the dither art.
 
-**Pixel-art backdrop (Mini App, Dec 2026).** The header's art carries on
-down the dock screens (Explore always, Passport and Stats in the dark theme):
-`DitherBackdrop` draws, in 4px blocks, a ridge of the header's clay inks rising
-from the bottom of the screen, in bands with ragged edges, and the header's
-loose specks in the dark between. It is fixed, so the paper cards scroll over
-it. Only the deep clay band reaches where text sits (muted text keeps 4.5:1);
-the brighter bands stay low, mostly under the dock. The dither's white is
-paper cream `#F7F0E4` (so is Telegram's header over it) and its black is
-transparent, so the backdrop shows through. Stat strips and the dock's Check
-in button are printed on paper like the cards. Colours are otherwise the
-table below; the native app (`mobile/`) has no backdrop.
+**Endpaper and paper panels (Mini App, Dec 2026).** Like the inside cover
+of a passport, the dock screens (Explore always, Passport and Stats in the
+dark theme) sit on a near-black endpaper: fixed, faint guilloche wave bands
+in `mocha-light` and one large amber rosette off the bottom right
+(`design/paper/endpaper.ts`, seeded, so it never changes). It is linework,
+not texture, so it reads as security printing and stays quiet behind text.
+Every panel on it is passport paper: cards, notices, badge tiles and the
+search field pin the light tokens and get a cream gradient and a soft drop
+shadow, so the whole app speaks one language with the café slips. Small
+controls (filter and tag chips, pills, facts, segments) stay off the paper:
+a thin cream hairline on the dark, and the selected one turns into paper
+with clay text. Colours are otherwise the table below; the native app
+(`mobile/`) has no endpaper.
 
 | Token | Hex | Use |
 |---|---|---|
@@ -158,12 +160,15 @@ Layout rules:
   and a `mocha-light` check, sitting where the dither meets `bg`; a new stamp
   presses onto a passport-paper disc instead. The area ring and doodle cards
   are flat `surface` blocks (radius 16), and Done is `text` with dark type.
-- Dock: full width, blurred (iOS natively; everywhere in the Mini App) with `rgba(11,10,9,0.82)` over it and a 1px
-  top border. In the Mini App every tab is an icon over its name (11px), the
-  active one on a filled 52pt-high rectangle (radius 16), and check-in is a
-  52pt-high `text`-coloured pill with a pin and the words "Check in". Icons
-  alone left people guessing, and a bare plus read as "add". (The native app
-  still has the older look: a 76×50 active rectangle, 50pt circles and a plus.)
+- Dock: floats above the screen with a 12px gap at each side and the
+  bottom, over a short fade to `bg`. In the Mini App the tabs sit in one
+  62px-high rounded bar (radius 31, `rgba(24,21,19,0.88)`, blurred, a 1px
+  cream hairline at 14%); each tab is an icon over its name (11px), and the
+  current one is its own outlined pill inside the bar. Check in is a separate
+  62px-high paper pill beside the bar, with a pin and the words "Check in".
+  Icons alone left people guessing, and a bare plus read as "add". (The
+  native app still has the older look: a 76×50 active rectangle, 50pt
+  circles and a plus.)
   The dock floats, so scrolling screens pad by `useDockClearance()`.
 
 ### 2.3 Typography
@@ -209,8 +214,9 @@ Rules:
 
 Three tabs + one hero action (the Telegram Mini App canvas, confirmed
 2026-10-21; see `docs/telegram-mini-app-design-handoff.md`). A single raised
-paper dock holds the tabs, and Check in sits beside it as its own clay pill.
-Active tabs use a clay-soft capsule. Labels always remain visible —
+floating dark bar holds the tabs, and Check in sits beside it as its own
+paper pill. The current tab is an outlined pill inside the bar. Labels
+always remain visible —
 discoverability still beats minimalism.
 
 ```
@@ -232,8 +238,7 @@ discoverability still beats minimalism.
   areas, streaks, your regular, when and where you drink) and Addis (what the
   whole city adds up to: busiest hours, most-visited and best-rated cafés,
   cafés by area, drinks). Served by `GET /stats/me` and `GET /stats/city`.
-- **Check In** — the clay pill to the right of the dock. It shrinks to an icon
-  on Stats so the tabs keep their labels.
+- **Check In** — the paper pill to the right of the tab bar.
 
 Contribution actions (add shop, suggest edit, add photo, report) live in
 context — on shop detail and map — not as a tab. Contributors are 2–5% of

@@ -1,0 +1,103 @@
+/*
+ * The ground in Mocha and the dark theme (docs/DESIGN.md §2.2.1): near-black
+ * with an endpaper's linework engraved into it, and everything you handle on
+ * it printed on the same cream paper as the café slips.
+ */
+.endpaper {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--mocha-light);
+  stroke-width: 0.6;
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+.endpaper__rosette {
+  stroke: #e6ac62;
+}
+
+/* The light theme's paper screens have no endpaper; Explore keeps it in both. */
+:root:not([data-theme="dark"]):not(.mocha-page) .endpaper {
+  display: none;
+}
+
+/*
+ * Panels are paper. The light palette is pinned inside each one, as .paper
+ * does for the sheets, so what's printed on them (rows, bars, tags) follows.
+ */
+:is(:root[data-theme="dark"], .mocha) :is(.card, .notice:not(.notice--caution), .badge-tile, .search):not(:is(.paper, .card) *) {
+  --surface: #f6f0e6;
+  --raised: #fffbf5;
+  --sunken: #ede2d3;
+  --ink: #22140f;
+  --muted: #665047;
+  --faint: #806c61;
+  --primary: #872f1d;
+  --on-primary: #fff8ed;
+  --primary-soft: #f3dccf;
+  --accent: #d99a24;
+  --accent-soft: #f7e8bf;
+  --positive: #2f684f;
+  --caution: #8d520b;
+  --negative: #a22c2c;
+  --border: #ded0bf;
+  --border-strong: #bca995;
+  --action: #872f1d;
+  --on-action: #fff8ed;
+  --mocha-surface-active: #ede2d3;
+  --mocha-text: #22140f;
+  --mocha-text-2: #665047;
+  --mocha-light: #872f1d;
+  --seal-empty-fill: #ede2d3;
+  --seal-empty-ring: #bca995;
+  --seal-empty-bean: #806c61;
+  color: var(--ink);
+  color-scheme: light;
+  background: radial-gradient(120% 90% at 100% 100%, rgba(217, 154, 36, 0.14), rgba(217, 154, 36, 0) 60%), linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  border-color: transparent;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 12px 28px rgba(0, 0, 0, 0.5);
+}
+
+:is(:root[data-theme="dark"], .mocha) .search:not(:is(.paper, .card) *) {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+:is(:root[data-theme="dark"], .mocha) .search input::placeholder {
+  color: #806c61;
+}
+
+/*
+ * Small controls on the dark ground are drawn in a cream hairline, like the
+ * linework, and the one you pick turns to paper. Inside a panel they keep
+ * their paper look.
+ */
+:is(:root[data-theme="dark"], .mocha) :is(.chip--filter, .chip--tag, .pill, .fact, .select-pill, .pill-button):not(:is(.paper, .card, .notice, .badge-tile) *) {
+  background: transparent;
+  border: 1px solid rgba(247, 240, 228, 0.26);
+  color: #efe4d4;
+}
+
+:is(:root[data-theme="dark"], .mocha) :is(.chip--filter, .pill)[aria-pressed="true"]:not(:is(.paper, .card, .notice, .badge-tile) *) {
+  background: linear-gradient(160deg, #fbf5ea, #f3e8d6);
+  border-color: transparent;
+  color: #872f1d;
+  font-weight: 600;
+}
+
+:is(:root[data-theme="dark"], .mocha) :is(.segment, .stats-switch):not(:is(.paper, .card) *) {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px rgba(247, 240, 228, 0.22);
+}
+
+:is(:root[data-theme="dark"], .mocha) :is(.segment button[aria-pressed="true"], .stats-switch button[aria-selected="true"]):not(:is(.paper, .card) *) {
+  background: linear-gradient(160deg, #fbf5ea, #f3e8d6);
+  color: #872f1d;
+}
