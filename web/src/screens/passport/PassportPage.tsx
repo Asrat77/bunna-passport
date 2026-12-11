@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { stampSubline } from "@/lib/shopNames";
 import type { Neighborhood, PassportStamp, Shop } from "@/api/types";
+import { Guilloche } from "@/design/paper/Guilloche";
 import { InkStamp } from "@/design/stamp/InkStamp";
 import { stampDate } from "@/design/stamp/geometry";
 import { useI18n } from "@/i18n/context";
@@ -30,7 +31,8 @@ function usePageScale() {
 }
 
 /**
- * A cream passport page, in both themes (handoff, Passport page). Earned
+ * A cream passport page, in both themes (handoff, Passport page), on the
+ * same paper and seeded linework as a café's visa page. Earned
  * stamps press into a deterministic slot layout, unstamped cafés sit as
  * dashed outlines with their distance, which is the "visible absence" that
  * pulls someone toward the next café.
@@ -61,20 +63,12 @@ export function PassportPage({
       aria-label={t("passport.pageLabel", { area, stamped: stamped.join(", ") || "—", missing: missing.join(", ") || "—" })}
     >
       <div className="passport-page__inner" style={{ transform: `scale(${scale})` }}>
-        <svg aria-hidden="true" width={PAGE_WIDTH} height={PAGE_HEIGHT} viewBox={`0 0 ${PAGE_WIDTH} ${PAGE_HEIGHT}`} className="passport-page__guilloche">
-          <path
-            d="M-10 70c40-14 80 14 120 0s80-14 120 0 80 14 140 0M-10 150c40-14 80 14 120 0s80-14 120 0 80 14 140 0M-10 230c40-14 80 14 120 0s80-14 120 0 80 14 140 0M-10 310c40-14 80 14 120 0s80-14 120 0 80 14 140 0"
-            fill="none"
-            stroke="#E6DACA"
-            strokeWidth="1"
-          />
-          <path
-            d="M-10 84c40-14 80 14 120 0s80-14 120 0 80 14 140 0M-10 164c40-14 80 14 120 0s80-14 120 0 80 14 140 0M-10 244c40-14 80 14 120 0s80-14 120 0 80 14 140 0"
-            fill="none"
-            stroke="#EDE3D5"
-            strokeWidth="1"
-          />
-        </svg>
+        <Guilloche seed={`page:${neighborhood.id}:${pageNumber}`} width={PAGE_WIDTH} height={PAGE_HEIGHT} bands={[0.3, 0.78]} />
+        {neighborhood.name_am ? (
+          <span className="passport-page__watermark" aria-hidden="true" lang="am">
+            {neighborhood.name_am}
+          </span>
+        ) : null}
         <div className="passport-page__header mono" aria-hidden="true">
           <span>
             {neighborhood.name.toUpperCase()} · <span className="ethiopic">{neighborhood.name_am}</span>

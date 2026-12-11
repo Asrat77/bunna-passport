@@ -1,4 +1,5 @@
 import { fnv1a, mulberry32 } from "@/design/hash";
+import "./sheet.css";
 
 type Props = {
   /** Makes each sheet its own pattern, the same every time it's drawn. */
