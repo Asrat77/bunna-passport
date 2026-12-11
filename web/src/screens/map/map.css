@@ -21,9 +21,7 @@
 }
 
 .cafe-slip {
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    var(--shadow-float);
+  box-shadow: var(--paper-rim), var(--shadow-float);
 }
 
 .cafe-slip .sheet__top {
@@ -39,9 +37,9 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.6);
-  border: 1px solid rgba(135, 47, 29, 0.16);
-  color: #665047;
+  background: color-mix(in srgb, var(--paper-blank) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--paper-clay) 16%, transparent);
+  color: var(--paper-muted);
 }
 
 .cafe-slip__head {
@@ -66,7 +64,7 @@
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #22140f;
+  color: var(--paper-ink);
   overflow-wrap: anywhere;
 }
 
@@ -80,7 +78,7 @@
   font-family: var(--font-ethiopic-display);
   font-size: var(--text-ui);
   font-weight: 600;
-  color: #665047;
+  color: var(--paper-muted);
 }
 
 .cafe-slip__other:lang(en) {
@@ -91,7 +89,7 @@
   margin-top: 3px;
   font-size: var(--text-small);
   font-weight: 600;
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 .cafe-slip__status--open {
@@ -103,7 +101,7 @@
 }
 
 .cafe-slip__status--closed {
-  color: #806c61;
+  color: var(--paper-faint);
   font-weight: 500;
 }
 

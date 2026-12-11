@@ -204,9 +204,11 @@
   grid-auto-columns: minmax(0, 1fr);
   padding: 6px;
   border-radius: var(--radius-card);
-  background: radial-gradient(120% 90% at 100% 100%, rgba(217, 154, 36, 0.14), rgba(217, 154, 36, 0) 60%), linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  background: var(--paper-face);
+  -webkit-backdrop-filter: var(--paper-blur);
+  backdrop-filter: var(--paper-blur);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    var(--paper-rim),
     0 10px 24px var(--shadow);
 }
 
@@ -219,19 +221,19 @@
 }
 
 .stat-strip__cell + .stat-strip__cell {
-  border-left: 1.5px dashed rgba(135, 47, 29, 0.22);
+  border-left: 1.5px dashed color-mix(in srgb, var(--paper-clay) 22%, transparent);
 }
 
 .stat-strip__value {
   margin: 0;
   font-size: var(--text-stat);
   font-weight: 600;
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 .stat-strip__label {
   font-size: var(--text-meta);
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 /* Shop row */
@@ -422,7 +424,7 @@
   color: var(--mocha-text);
 }
 
-/* Check in stands apart, a slip of the passport's paper, as tall as the bar. */
+/* Check in stands apart as the one glossy clay pill, as tall as the bar. */
 .dock__checkin {
   height: 62px;
   flex: none;
@@ -435,10 +437,10 @@
   font-size: var(--text-body);
   font-weight: 600;
   white-space: nowrap;
-  background: linear-gradient(160deg, #fbf5ea 0%, #efe1cb 100%);
-  color: #22140f;
+  background: radial-gradient(120% 70% at 30% 0%, rgba(255, 226, 200, 0.32), rgba(255, 226, 200, 0) 55%), linear-gradient(160deg, #a9503a 0%, #6e2617 100%);
+  color: #fff3e8;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 1px 0 rgba(255, 232, 208, 0.3) inset,
     0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
