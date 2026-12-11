@@ -1,18 +1,9 @@
-/* The café card a pin opens: paper on the map's bottom edge, rising into place. */
+/* The café card a pin opens: a visa slip on the map's bottom edge, rising into place. */
 .cafe-card {
   position: absolute;
   left: 8px;
   right: 8px;
   bottom: 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 14px 14px 12px;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--border-strong);
-  background: var(--raised);
-  color: var(--ink);
-  box-shadow: var(--shadow-float);
   animation: cafe-card-rise 260ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
 }
 
@@ -29,127 +20,108 @@
   }
 }
 
-.cafe-card__head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
+.cafe-slip {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    var(--shadow-float);
 }
 
-.cafe-card__title {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
+.cafe-slip .sheet__top {
+  padding-right: 40px;
 }
 
-.cafe-card__name {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  font-size: var(--text-title);
-  font-weight: 600;
-  line-height: 1.25;
-  min-width: 0;
-}
-
-.cafe-card__name > span:first-child {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cafe-card__am {
-  font-size: var(--text-small);
-  font-weight: 400;
-  color: var(--muted);
-  white-space: nowrap;
-}
-
-.cafe-card__where {
-  font-size: var(--text-small);
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.cafe-card__status--open {
-  color: var(--positive);
-  font-weight: 500;
-}
-
-.cafe-card__status--closingSoon {
-  color: var(--caution);
-  font-weight: 500;
-}
-
-.cafe-card__close {
-  align-self: flex-start;
+.cafe-slip__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
-  margin: -4px -4px 0 0;
-  border: none;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: var(--sunken);
-  color: var(--muted);
-  cursor: pointer;
+  background: rgba(255, 255, 255, 0.6);
+  border: 1px solid rgba(135, 47, 29, 0.16);
+  color: #665047;
 }
 
-/* Three facts side by side, split by hairlines like the stat strip. */
-.cafe-card__facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 0;
-  padding: 10px 0;
-  border-block: 1px solid var(--border);
+.cafe-slip__head {
+  position: relative;
+  min-height: 80px;
+  padding-right: 86px;
 }
 
-.cafe-card__fact {
+.cafe-slip__title {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  padding: 0 10px;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  color: inherit;
 }
 
-.cafe-card__fact:first-child {
-  padding-left: 0;
+.cafe-slip__name {
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #22140f;
+  overflow-wrap: anywhere;
 }
 
-.cafe-card__fact + .cafe-card__fact {
-  border-left: 1px solid var(--border);
+.cafe-slip__name.ethiopic {
+  font-family: var(--font-ethiopic-display);
+  letter-spacing: 0;
+  line-height: 1.35;
 }
 
-.cafe-card__fact dt {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-size: var(--text-label);
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--mocha);
-}
-
-.cafe-card__fact dd {
-  margin: 0;
-  font-size: var(--text-body);
+.cafe-slip__other {
+  font-family: var(--font-ethiopic-display);
+  font-size: var(--text-ui);
   font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  color: #665047;
 }
 
-.cafe-card__fact .cafe-card__note {
-  white-space: normal;
-  font-size: var(--text-meta);
-  font-weight: 400;
-  color: var(--muted);
+.cafe-slip__other:lang(en) {
+  font-family: var(--font-sans);
+}
+
+.cafe-slip__where {
+  margin-top: 3px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: #872f1d;
+}
+
+.cafe-slip__status--open {
+  color: var(--positive);
+}
+
+.cafe-slip__status--closingSoon {
+  color: var(--caution);
+}
+
+.cafe-slip__status--closed {
+  color: #806c61;
+  font-weight: 500;
+}
+
+.cafe-slip__stamp {
+  position: absolute;
+  right: -4px;
+  top: 0;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.cafe-slip__facts {
+  gap: 6px;
+}
+
+.cafe-slip__facts .fact {
+  min-height: 30px;
+  padding: 0 10px;
 }
 
 .cafe-card__actions {

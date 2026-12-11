@@ -1,9 +1,11 @@
 import type { PassportStamp, Shop } from "@/api/types";
-import { secondName } from "@/lib/shopNames";
+import { secondName, stampSubline } from "@/lib/shopNames";
 import { CHECK_IN_RANGE_METERS } from "@/data/checkin";
 import { useReviewSummary } from "@/data/queries";
 import { isEthiopic } from "@/design/script";
-import { Seal } from "@/design/seal/Seal";
+import { Sheet } from "@/design/paper/Sheet";
+import { InkStamp } from "@/design/stamp/InkStamp";
+import { stampDate, stampRotation } from "@/design/stamp/geometry";
 import { nextLevel } from "@/design/seal/levels";
 import { useI18n } from "@/i18n/context";
 import { formatMeters } from "@/lib/distance";
@@ -27,9 +29,10 @@ const WALK_METERS_PER_MINUTE = 80;
 const WALKABLE_METERS = 3000;
 
 /**
- * The card a café pin opens on the map: who it is, how far, what people rate
- * it and where it stands in your passport, so you can decide without leaving
- * the map. "View café" goes on to the full page.
+ * The card a café pin opens on the map, printed as a small visa slip on the
+ * same paper as the café's page: who it is, your stamp's corner, and how far,
+ * how rated and where it stands in your passport as pills, so you can decide
+ * without leaving the map. "View café" goes on to the full page.
  */
 export function CafeCard({ shop, stamp, distance, onOpen, onClose }: Props) {
   const { t, language } = useI18n();
@@ -40,98 +43,110 @@ export function CafeCard({ shop, stamp, distance, onOpen, onClose }: Props) {
   const area = language === "am" ? shop.neighborhood.name_am : shop.neighborhood.name;
   const other = secondName(shop);
 
-  const away =
+  const walk =
     distance === null
-      ? { value: "—", note: t("map.noFix") }
-      : {
-          value: formatMeters(distance),
-          note:
-            distance <= CHECK_IN_RANGE_METERS
-              ? t("map.inRange")
-              : distance <= WALKABLE_METERS
-                ? t("map.walk", { minutes: Math.max(1, Math.round(distance / WALK_METERS_PER_MINUTE)) })
-                : t("map.away"),
-        };
+      ? null
+      : distance <= CHECK_IN_RANGE_METERS
+        ? { kind: "inRange" as const, text: `${formatMeters(distance)} · ${t("map.inRange")}` }
+        : distance <= WALKABLE_METERS
+          ? {
+              kind: "walk" as const,
+              text: `${formatMeters(distance)} · ${t("map.walk", { minutes: Math.max(1, Math.round(distance / WALK_METERS_PER_MINUTE)) })}`,
+            }
+          : { kind: "far" as const, text: `${formatMeters(distance)} ${t("map.away")}` };
 
   const rating = summary.data;
   const rated = rating && rating.rating_average !== null && rating.rating_count > 0;
-  const ratingNote = rated
-    ? rating.rating_count === 1
-      ? t("map.ratingsOne")
-      : t("map.ratings", { count: rating.rating_count })
-    : summary.isPending
-      ? "…"
-      : t("map.noRatings");
+  const ratingCount = rated ? (rating.rating_count === 1 ? t("map.ratingsOne") : t("map.ratings", { count: rating.rating_count })) : null;
 
   const next = stamp ? nextLevel(stamp.check_ins_count) : null;
   const cups = stamp ? (stamp.check_ins_count === 1 ? t("map.cupsOne") : t("map.cups", { count: stamp.check_ins_count })) : "";
   const passportNote = stamp
     ? next && stamp.visits_to_next_level
-      ? `${cups} · ${t("map.toNext", { count: stamp.visits_to_next_level, level: t(`level.${next}`) })}`
-      : cups
+      ? `${t(`level.${stamp.level}`)} · ${t("map.toNext", { count: stamp.visits_to_next_level, level: t(`level.${next}`) })}`
+      : `${t(`level.${stamp.level}`)} · ${cups}`
     : t("map.firstVisit");
+  const number = String(shop.id % 10000).padStart(4, "0");
 
   return (
     <section className="cafe-card" aria-label={shop.name}>
-      <header className="cafe-card__head">
-        <Seal name={shop.name} level={stamp?.level ?? null} size={48} decorative />
-        <div className="cafe-card__title">
-          <h2 className="cafe-card__name">
-            <span className={isEthiopic(shop.name) ? "ethiopic" : undefined}>{shop.name}</span>
-            {other ? <span className="cafe-card__am ethiopic">{other}</span> : null}
-          </h2>
-          <span className="cafe-card__where">
-            {[area, shop.landmark].filter(Boolean).join(" · ")}
-            {statusText ? (
-              <>
-                {" · "}
-                <span className={`cafe-card__status cafe-card__status--${status}`}>{statusText}</span>
-              </>
-            ) : null}
-          </span>
-        </div>
-        <button type="button" className="cafe-card__close" aria-label={t("map.close")} onClick={onClose}>
+      <Sheet
+        as="div"
+        className="sheet--slip cafe-slip"
+        seed={`${shop.id}`}
+        height={220}
+        watermark={shop.neighborhood.name_am || undefined}
+        rosette={{ x: 300, y: 92, radius: 38 }}
+        top={[`${t("shop.visaTitle")} · Nº ${number}`]}
+      >
+        <button type="button" className="cafe-slip__close" aria-label={t("map.close")} onClick={onClose}>
           <Icon path={phX} size={18} />
         </button>
-      </header>
 
-      <dl className="cafe-card__facts">
-        <div className="cafe-card__fact">
-          <dt>
-            <Icon path={phPersonSimpleWalk} size={14} />
-            {t("map.distance")}
-          </dt>
-          <dd className="mono">{away.value}</dd>
-          <dd className="cafe-card__note">{away.note}</dd>
+        <div className="cafe-slip__head">
+          <button type="button" className="cafe-slip__title" onClick={onOpen}>
+            <span className={isEthiopic(shop.name) ? "cafe-slip__name ethiopic" : "cafe-slip__name"}>{shop.name}</span>
+            {other ? (
+              <span className="cafe-slip__other" lang={isEthiopic(other) ? "am" : "en"}>
+                {other}
+              </span>
+            ) : null}
+            <span className="cafe-slip__where">
+              {area}
+              {statusText ? (
+                <>
+                  {" · "}
+                  <span className={`cafe-slip__status cafe-slip__status--${status}`}>{statusText}</span>
+                </>
+              ) : null}
+            </span>
+          </button>
+          <div className="cafe-slip__stamp">
+            <InkStamp
+              name={shop.name}
+              amharic={stampSubline(shop, shop.neighborhood.name_am)}
+              date={stamp ? stampDate(stamp.earned_at) : t("shop.yourStamp")}
+              level={stamp?.level ?? "none"}
+              size={80}
+              rotation={stamp ? stampRotation(`${shop.id}`) - 8 : -6}
+              label={stamp ? `${shop.name}, ${t(`level.${stamp.level}`)}` : `${shop.name}, ${t("shop.notYet")}`}
+            />
+          </div>
         </div>
-        <div className="cafe-card__fact">
-          <dt>
-            <Icon path={phCoffeeFill} size={14} />
-            {t("map.rating")}
-          </dt>
-          <dd className="mono">{rated ? `${rating.rating_average!.toFixed(1)}/5` : "—"}</dd>
-          <dd className="cafe-card__note">{ratingNote}</dd>
-        </div>
-        <div className="cafe-card__fact">
-          <dt>
-            <Icon path={phStamp} size={14} />
-            {t("map.passport")}
-          </dt>
-          <dd>{stamp ? t(`level.${stamp.level}`) : t("shop.notYet")}</dd>
-          <dd className="cafe-card__note">{passportNote}</dd>
-        </div>
-      </dl>
 
-      <div className="cafe-card__actions">
-        <button type="button" className="cafe-card__button" onClick={() => openInMaps(shop)}>
-          <Icon path={phNavigationArrow} size={18} />
-          {t("map.directions")}
-        </button>
-        <button type="button" className="cafe-card__button cafe-card__button--primary" onClick={onOpen}>
-          {t("map.viewCafe")}
-          <Icon path={phArrowRight} size={18} />
-        </button>
-      </div>
+        <ul className="facts cafe-slip__facts" aria-label={t("shop.facts")}>
+          <li className={walk?.kind === "inRange" ? "fact fact--open" : "fact"}>
+            {walk?.kind === "inRange" ? <span className="fact__dot" aria-hidden="true" /> : <Icon path={phPersonSimpleWalk} size={16} />}
+            <span>{walk ? walk.text : t("map.noFix")}</span>
+          </li>
+          <li className="fact">
+            <Icon path={phCoffeeFill} size={16} />
+            {rated ? (
+              <>
+                <span className="mono">{rating.rating_average!.toFixed(1)}</span>
+                <span className="fact__soft">{ratingCount}</span>
+              </>
+            ) : (
+              <span className="fact__soft">{summary.isPending ? "…" : t("map.noRatings")}</span>
+            )}
+          </li>
+          <li className="fact">
+            <Icon path={phStamp} size={16} />
+            {passportNote}
+          </li>
+        </ul>
+
+        <div className="cafe-card__actions">
+          <button type="button" className="cafe-card__button" onClick={() => openInMaps(shop)}>
+            <Icon path={phNavigationArrow} size={18} />
+            {t("map.directions")}
+          </button>
+          <button type="button" className="cafe-card__button cafe-card__button--primary" onClick={onOpen}>
+            {t("map.viewCafe")}
+            <Icon path={phArrowRight} size={18} />
+          </button>
+        </div>
+      </Sheet>
     </section>
   );
 }

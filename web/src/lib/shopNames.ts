@@ -18,3 +18,23 @@ export function stampSubline(shop: Named, areaAm?: string | null): string {
   const am = secondName(shop);
   return [am, areaAm].filter(Boolean).join(" · ");
 }
+
+/**
+ * A café's landmark, when it says more than the area and the city it's in.
+ * Many were imported as "Kazanchis, Addis Ababa", which only repeats the
+ * area printed beside it.
+ */
+export function usefulLandmark(shop: Named & { landmark?: string | null; neighborhood: { name: string; name_am?: string | null } }): string | null {
+  const landmark = shop.landmark?.trim();
+  if (!landmark) return null;
+  // "Kazanchis, Addis Ababa" names the area and the city, not a landmark.
+  const core = landmark
+    .replace(/([,፣]\s*)?(addis ababa|addis abeba|አዲስ አበባ)\s*$/i, "")
+    .replace(/[,፣\s]+$/, "")
+    .trim()
+    .toLowerCase();
+  if (!core) return null;
+  const same = (other?: string | null) => !!other && other.trim().toLowerCase() === core;
+  if (same(shop.neighborhood.name) || same(shop.neighborhood.name_am) || same(shop.name) || same(shop.name_am)) return null;
+  return landmark;
+}

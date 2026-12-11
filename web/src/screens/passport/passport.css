@@ -1,53 +1,3 @@
-.passport__header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.passport__profile {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: var(--touch);
-  text-align: left;
-  color: inherit;
-}
-
-.passport__profile > svg {
-  flex-shrink: 0;
-  color: var(--muted);
-}
-
-.passport__who {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.passport__name {
-  font-size: var(--text-heading);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.pill-button.passport__edit {
-  flex-shrink: 0;
-  width: var(--touch);
-  padding: 0;
-  justify-content: center;
-}
-
-.passport__handle {
-  font-size: var(--text-small);
-  color: var(--muted);
-}
-
 .pill-button {
   min-height: var(--touch);
   padding: 0 14px;
@@ -66,56 +16,142 @@
   opacity: 0.4;
 }
 
-/* Stamps and cups stay visibly different things (DESIGN.md §6.1). */
-.counters {
+/*
+ * The holder page: a passport's photo page on the same paper as a café's
+ * visa page. Stamps and cups stay visibly different things (DESIGN.md §6.1):
+ * stamps print in seal-red ink, cups in roasted saffron.
+ */
+.holder__id {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 14px;
+  margin-top: 4px;
+}
+
+.holder__photo {
+  position: relative;
+  align-self: start;
+}
+
+.holder__frame {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 96px;
+  height: 116px;
+  padding: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(135deg, rgba(135, 47, 29, 0.05) 0 2px, transparent 2px 6px),
+    #efe3cf;
+  border: 1px solid rgba(135, 47, 29, 0.28);
+  box-shadow: 0 0 0 3px rgba(251, 245, 234, 0.9), 0 0 0 4px rgba(135, 47, 29, 0.14);
+}
+
+.holder__edit {
+  position: absolute;
+  right: -8px;
+  bottom: -8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #fbf5ea;
+  color: #872f1d;
+  border: 1px solid rgba(135, 47, 29, 0.3);
+  box-shadow: 0 2px 6px rgba(36, 21, 15, 0.16);
+}
+
+/* A larger tap target than the round button draws. */
+.holder__edit::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+}
+
+.holder__fields {
+  align-content: start;
+}
+
+.holder__name {
+  grid-column: 1 / -1;
+}
+
+.holder__name dd {
+  font-size: var(--text-title);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.2;
+}
+
+.holder__tallies {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  margin-top: 4px;
+  border-top: 1px dashed rgba(135, 47, 29, 0.22);
 }
 
-.counter {
+.tally {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: 2px;
+  padding-top: 10px;
+  min-width: 0;
 }
 
-.counter--cups {
-  background: var(--accent-soft);
+.tally--cups {
+  padding-left: 14px;
+  border-left: 1px dashed rgba(135, 47, 29, 0.22);
 }
 
-.counter__label {
-  font-size: var(--text-small);
-  color: var(--muted);
+.tally__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-label);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #806c61;
 }
 
-.counter__value {
+:lang(am) .tally__label {
+  font-family: var(--font-ethiopic);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tally__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tally__value {
   font-size: 34px;
-  line-height: 1;
+  line-height: 1.05;
   font-weight: 500;
   letter-spacing: -0.04em;
 }
 
-/* Saffron numerals need dark ink behind them in light mode to stay legible. */
-.counter__value--cups {
-  color: var(--ink);
+.tally--stamps .tally__value {
+  color: #872f1d;
 }
 
-:root[data-theme="dark"] .counter__value--cups {
-  color: var(--accent);
+.tally--cups .tally__value,
+.tally__flame {
+  color: #9a5d00;
 }
 
-.counter__foot {
+.tally__flame {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 24px;
-  font-size: var(--text-small);
-  color: var(--muted);
 }
 
-.counter__flame {
-  color: var(--accent);
+.tally__foot {
+  font-size: var(--text-small);
+  color: #665047;
 }
 
 .seal-stack {
@@ -156,12 +192,33 @@
 
 .passport-page {
   position: relative;
+  z-index: 0;
   width: 100%;
-  border-radius: 22px;
+  border-radius: 20px;
   overflow: hidden;
-  background: #f6f0e6;
-  border: 1px solid #ded0bf;
-  box-shadow: 0 14px 32px var(--shadow);
+  background:
+    radial-gradient(120% 90% at 0% 100%, rgba(217, 154, 36, 0.14), rgba(217, 154, 36, 0) 60%),
+    linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 14px 32px var(--shadow);
+}
+
+/* The page's area name, large and faint behind the stamps. */
+.passport-page__watermark {
+  position: absolute;
+  left: 18px;
+  bottom: 6px;
+  font-family: var(--font-ethiopic-display);
+  font-size: 96px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  color: #872f1d;
+  opacity: 0.06;
+  transform: rotate(-6deg);
+  transform-origin: 0 100%;
+  pointer-events: none;
 }
 
 .passport-page__inner {
@@ -173,9 +230,8 @@
   transform-origin: 0 0;
 }
 
-.passport-page__guilloche {
-  position: absolute;
-  inset: 0;
+.passport-page__inner .sheet__pattern {
+  opacity: 0.17;
 }
 
 .passport-page__header {
@@ -186,8 +242,8 @@
   display: flex;
   justify-content: space-between;
   font-size: var(--text-label);
-  letter-spacing: 0.08em;
-  color: #665047;
+  letter-spacing: 0.12em;
+  color: #872f1d;
 }
 
 .passport-page__header .ethiopic {

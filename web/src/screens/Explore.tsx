@@ -15,7 +15,7 @@ import { useMochaChrome } from "@/telegram/mochaChrome";
 import { Dock } from "@/ui/Dock";
 import { Headline } from "@/ui/Headline";
 import { Icon } from "@/ui/Icon";
-import { ShopRow } from "@/ui/ShopRow";
+import { ShopSlip } from "@/ui/ShopSlip";
 import { CafeFilterChips } from "@/ui/CafeFilters";
 import { AddMissing } from "./contribute/AddMissing";
 import { FirstStampGuide } from "./onboarding/FirstStampGuide";
@@ -139,9 +139,9 @@ export function Explore() {
       ) : null}
 
       {catalog.isPending ? (
-        <div className="shop-list shop-list--flat" aria-label={t("explore.loading")}>
+        <div className="shop-list shop-list--slips" aria-label={t("explore.loading")}>
           {[0, 1, 2].map((n) => (
-            <div key={n} className="skeleton" style={{ height: 74 }} />
+            <div key={n} className="skeleton" style={{ height: 84 }} />
           ))}
         </div>
       ) : catalog.isError && !catalog.data ? (
@@ -176,16 +176,10 @@ export function Explore() {
           ) : null}
         </div>
       ) : (
-        <ul className="shop-list shop-list--flat">
+        <ul className="shop-list shop-list--slips">
           {visible.map(({ shop, distance }) => (
             <li key={shop.id}>
-              <ShopRow
-                shop={shop}
-                stamp={stamps.get(shop.id)}
-                distance={distance}
-                variant="flat"
-                onOpen={() => push({ name: "shop", id: shop.id })}
-              />
+              <ShopSlip shop={shop} stamp={stamps.get(shop.id)} distance={distance} onOpen={() => push({ name: "shop", id: shop.id })} />
             </li>
           ))}
         </ul>

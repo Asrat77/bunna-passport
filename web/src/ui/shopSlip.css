@@ -1,0 +1,141 @@
+/*
+ * A café in a list as a small visa slip. The stub on the right is cut off by
+ * a perforation with a notch at each end, as on a ticket.
+ */
+.shop-slip {
+  --stub: 84px;
+  padding: 10px 10px 10px 18px;
+  -webkit-mask:
+    radial-gradient(circle 7px at calc(100% - var(--stub)) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 7px at calc(100% - var(--stub)) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle 7px at calc(100% - var(--stub)) 0, transparent 97%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle 7px at calc(100% - var(--stub)) 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+.shop-slip .sheet__watermark {
+  right: calc(var(--stub) + 4px);
+  top: auto;
+  bottom: -10px;
+  font-size: 48px;
+  opacity: 0.06;
+}
+
+.shop-slip__main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 0;
+  text-align: left;
+  color: inherit;
+}
+
+.shop-slip__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+/* A long name takes a second line rather than being cut, so branches of one chain can be told apart. */
+.shop-slip__name {
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: #22140f;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.shop-slip__name.ethiopic {
+  font-family: var(--font-ethiopic-display);
+  letter-spacing: 0;
+}
+
+.shop-slip__other {
+  font-family: var(--font-ethiopic);
+  font-size: var(--text-small);
+  color: #665047;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-slip__other:lang(en) {
+  font-family: var(--font-sans);
+}
+
+.shop-slip__where {
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: #872f1d;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shop-slip__standing {
+  font-size: var(--text-small);
+  color: #806c61;
+}
+
+.shop-slip__standing--new {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* The stub: everything right of the perforation. */
+.shop-slip__stub {
+  align-self: stretch;
+  flex-shrink: 0;
+  width: calc(var(--stub) - 10px);
+  margin: -10px 0 -10px 0;
+  padding: 34px 0 10px 12px;
+  border-left: 1.5px dashed rgba(135, 47, 29, 0.28);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.shop-slip__distance {
+  font-size: var(--text-body);
+  font-weight: 600;
+  color: #22140f;
+  white-space: nowrap;
+}
+
+.shop-slip__status {
+  font-size: var(--text-meta);
+  font-weight: 600;
+}
+
+.shop-slip__status--closingSoon {
+  color: var(--caution);
+}
+
+.shop-slip__status--closed {
+  color: #806c61;
+}
+
+.shop-slip__menu {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #806c61;
+}
+
+.shop-list--slips .skeleton {
+  border-radius: 16px;
+}

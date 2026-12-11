@@ -1,5 +1,5 @@
 import { phDotsThreeVertical } from "./icons";
-import { secondName } from "@/lib/shopNames";
+import { secondName, usefulLandmark } from "@/lib/shopNames";
 import type { PassportStamp, Shop } from "@/api/types";
 import { isEthiopic } from "@/design/script";
 import { Seal } from "@/design/seal/Seal";
@@ -14,21 +14,15 @@ type Props = {
   stamp: PassportStamp | undefined;
   distance: number | null;
   onOpen: () => void;
-  /** "flat" is the Mocha row on Explore and All cafés: divider-separated, no card. */
-  variant?: "card" | "flat";
 };
 
 /** A shop in a list: seal, bilingual name, where, standing, distance, menu. */
-export function ShopRow({ shop, stamp, distance, onOpen, variant = "card" }: Props) {
+export function ShopRow({ shop, stamp, distance, onOpen }: Props) {
   const { t, language } = useI18n();
-  const flat = variant === "flat";
   const status = openStatus(shop.hours?.schedule);
-  // On the flat row "Open" is the normal case, so only the exceptions show.
   const statusText =
     status === "open"
-      ? flat
-        ? null
-        : t("explore.open")
+      ? t("explore.open")
       : status === "closingSoon"
         ? t("explore.closingSoon")
         : status === "closed"
@@ -39,16 +33,16 @@ export function ShopRow({ shop, stamp, distance, onOpen, variant = "card" }: Pro
   const level = stamp ? t(`level.${stamp.level}`) : "";
 
   return (
-    <div className={flat ? "shop-row shop-row--flat" : "shop-row"}>
+    <div className="shop-row">
       <button type="button" className="shop-row__main" onClick={onOpen}>
-        <Seal name={shop.name} level={stamp?.level ?? null} size={flat ? 48 : 50} decorative />
+        <Seal name={shop.name} level={stamp?.level ?? null} size={50} decorative />
         <span className="shop-row__text">
           <span className="shop-row__name">
             <span className={isEthiopic(shop.name) ? "shop-row__latin ethiopic" : "shop-row__latin"}>{shop.name}</span>
             {other ? <span className="shop-row__am ethiopic">{other}</span> : null}
           </span>
           <span className="shop-row__where">
-            {[area, shop.landmark].filter(Boolean).join(" · ")}
+            {[area, usefulLandmark(shop)].filter(Boolean).join(" · ")}
           </span>
           {stamp ? (
             <span className="shop-row__standing">

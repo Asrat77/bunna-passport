@@ -1,12 +1,9 @@
-import { phCaretLeft, phCaretRight, phFire, phPencilSimple } from "@/ui/icons";
+import { phCaretLeft, phCaretRight, phFire } from "@/ui/icons";
 import { useMemo, useState } from "react";
 import type { Neighborhood, Shop, User } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
-import { useMyDoodle } from "@/data/me";
 import { useCatalog, usePassport, useProfile, useRecentCheckIns } from "@/data/queries";
 import { coffeeWeeks } from "@/data/streak";
-import { Doodle } from "@/design/doodle/Doodle";
-import { Seal } from "@/design/seal/Seal";
 import { useI18n } from "@/i18n/context";
 import type { Language } from "@/i18n/strings";
 import { distanceMeters } from "@/lib/distance";
@@ -18,6 +15,7 @@ import { Headline } from "@/ui/Headline";
 import { Icon } from "@/ui/Icon";
 import { BadgeShelf } from "./BadgeShelf";
 import { ChallengeCards } from "./ChallengeCard";
+import { HolderPage } from "./HolderPage";
 import { paginate } from "./layout";
 import { PassportPage, type PageEntry } from "./PassportPage";
 import "./passport.css";
@@ -33,7 +31,6 @@ export function Passport() {
   const { data: checkIns } = useRecentCheckIns();
   const catalog = useCatalog();
   const { fix } = useLocation();
-  const doodle = useMyDoodle();
 
   const stampsByShop = useMemo(() => new Map((passport?.stamps ?? []).map((s) => [s.shop.id, s])), [passport]);
   const newestId = passport?.stamps[0]?.shop.id;
@@ -86,59 +83,20 @@ export function Passport() {
 
   return (
     <main className="screen screen--with-dock passport">
-      <header className="passport__header">
-        <button type="button" className="passport__profile" onClick={() => push({ name: "profile" })} aria-label={t("profile.open")}>
-          <Doodle
-            seed={doodle.seed}
-            traits={doodle.traits}
-            mood={doodle.awake ? "awake" : "sleepy"}
-            size={64}
-            label={t(doodle.awake ? "doodle.mineAwake" : "doodle.mineSleepy")}
-          />
-          <span className="passport__who">
-            <span className="passport__name">{me?.display_name ?? firstName ?? ""}</span>
-            {me ? <span className="passport__handle">{handleLine(me, t, language)}</span> : null}
-          </span>
-          <Icon path={phCaretRight} size={18} />
-        </button>
-        {/* Icon only here: the label left the name and handle too little room. Profile keeps the worded button. */}
-        <button type="button" className="pill-button passport__edit" aria-label={t("passport.editDoodle")} onClick={() => push({ name: "studio" })}>
-          <Icon path={phPencilSimple} size={18} />
-        </button>
-      </header>
+      <HolderPage
+        user={me}
+        fallbackName={firstName ?? ""}
+        home={areas.find((a) => a.neighborhood.id === me?.home_neighborhood_id)?.neighborhood}
+        stamps={passport?.stamps ?? []}
+        stampCount={passport?.stamped_count}
+        weeks={weeks}
+        onOpenProfile={() => push({ name: "profile" })}
+        onEditPicture={() => push({ name: "studio" })}
+      />
 
       {passport && passport.stamped_count === 0 ? (
         <Headline first={t("passport.emptyTitle")} second={t("passport.emptyTitleB")} size={30} as="h2" />
       ) : null}
-
-      <div className="counters">
-        <div className="card counter">
-          <span className="counter__label">{t("passport.stamps")}</span>
-          <span className="counter__value mono">{passport?.stamped_count ?? "–"}</span>
-          <span className="counter__foot">
-            <span className="seal-stack" aria-hidden="true">
-              {(passport?.stamps ?? []).slice(0, 3).map((stamp) => (
-                <Seal key={stamp.id} name={stamp.shop.name} level={stamp.level} size={24} decorative />
-              ))}
-            </span>
-            {t("passport.differentCafes")}
-          </span>
-        </div>
-        <div className="card counter counter--cups">
-          <span className="counter__label">{t("passport.cups")}</span>
-          <span className="counter__value counter__value--cups mono">{me?.verified_check_ins_count ?? "–"}</span>
-          <span className="counter__foot">
-            <span className="counter__flame">
-              <Icon path={phFire} size={16} />
-            </span>
-            {weeks === 0
-              ? t("passport.noStreak")
-              : weeks === 1
-                ? t("passport.coffeeWeekOne")
-                : t("passport.coffeeWeeks", { count: weeks })}
-          </span>
-        </div>
-      </div>
 
       {streak && streak.current_weeks > 0 ? <StreakLine {...streak} /> : null}
 

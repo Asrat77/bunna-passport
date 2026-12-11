@@ -29,82 +29,11 @@
 }
 
 .visa {
-  position: relative;
-  z-index: 0;
   min-height: 236px;
-  padding: 16px 18px 20px;
-  border-radius: 20px;
-  background:
-    radial-gradient(120% 90% at 100% 100%, rgba(217, 154, 36, 0.16), rgba(217, 154, 36, 0) 60%),
-    linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
-  box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 14px 32px var(--shadow);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .visa-hero--photo .visa {
   margin: 0 6px;
-}
-
-/* The stitched fold of a passport, down the left edge. */
-.visa::before {
-  content: "";
-  position: absolute;
-  left: 8px;
-  top: 14px;
-  bottom: 14px;
-  border-left: 1.5px dashed rgba(135, 47, 29, 0.22);
-  z-index: -1;
-}
-
-.visa__pattern {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  fill: none;
-  stroke: #872f1d;
-  stroke-width: 0.55;
-  opacity: 0.2;
-}
-
-.visa__rosette {
-  stroke: #9a7414;
-  opacity: 0.85;
-}
-
-.visa__watermark {
-  position: absolute;
-  z-index: -1;
-  right: -12px;
-  top: 40px;
-  font-family: var(--font-ethiopic-display);
-  font-size: 88px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
-  color: #872f1d;
-  opacity: 0.07;
-  transform: rotate(-8deg);
-  pointer-events: none;
-}
-
-.visa__top {
-  display: flex;
-  justify-content: space-between;
-  font-size: var(--text-label);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #872f1d;
-}
-
-:lang(am) .visa__top {
-  letter-spacing: 0.04em;
 }
 
 .visa__body {
@@ -173,78 +102,6 @@
   font-weight: 600;
   color: #806c61;
   transform: rotate(-4deg);
-}
-
-/* Small facts in pills under the page. */
-.facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px;
-  border-radius: 999px;
-  background: var(--raised);
-  border: 1px solid var(--border);
-  font-size: var(--text-small);
-  color: var(--ink);
-}
-
-.fact svg {
-  color: var(--muted);
-}
-
-.fact__soft {
-  color: var(--muted);
-}
-
-.fact__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--faint);
-}
-
-.fact--open .fact__dot {
-  background: var(--positive);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 22%, transparent);
-}
-
-.fact--open {
-  color: var(--positive);
-  font-weight: 600;
-}
-
-.fact--closingSoon .fact__dot {
-  background: var(--caution);
-}
-
-.fact--closingSoon {
-  color: var(--caution);
-  font-weight: 600;
-}
-
-.fact--button {
-  padding: 0 4px 0 10px;
-}
-
-.fact--button .score-line {
-  min-height: 32px;
-}
-
-.fact__coin {
-  font-family: var(--font-ethiopic);
-  font-size: var(--text-label);
-  font-weight: 700;
-  color: var(--muted);
 }
 
 /* Where you stand here. */
