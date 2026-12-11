@@ -3,6 +3,7 @@ import type { ShopDetail } from "@/api/types";
 import { useShop, useShopAccounts } from "@/data/queries";
 import { useStampsByShop } from "@/data/stamps";
 import { useI18n } from "@/i18n/context";
+import { usefulLandmark } from "@/lib/shopNames";
 import { distanceMeters, formatMeters } from "@/lib/distance";
 import { useLocation } from "@/location/LocationProvider";
 import { useNavigation } from "@/nav/Navigation";
@@ -144,21 +145,6 @@ function ShopBody({ shop }: { shop: ShopDetail }) {
  * The landmark, unless it only repeats the area or the café's own name:
  * "Ayat" under a café already in Ayat sends nobody anywhere.
  */
-function usefulLandmark(shop: ShopDetail): string | null {
-  const landmark = shop.landmark?.trim();
-  if (!landmark) return null;
-  // "Kazanchis, Addis Ababa" names the area and the city, not a landmark.
-  const core = landmark
-    .replace(/(,\s*)?(addis ababa|addis abeba|አዲስ አበባ)\s*$/i, "")
-    .replace(/[,\s]+$/, "")
-    .trim()
-    .toLowerCase();
-  if (!core) return null;
-  const same = (other?: string | null) => !!other && other.trim().toLowerCase() === core;
-  if (same(shop.neighborhood.name) || same(shop.neighborhood.name_am) || same(shop.name) || same(shop.name_am)) return null;
-  return landmark;
-}
-
 function PhotoStrip({ shop, onAll }: { shop: ShopDetail; onAll: () => void }) {
   const { t } = useI18n();
   if (shop.photos.length === 0) return <p className="photo-empty">{t("shop.noPhotos")}</p>;
