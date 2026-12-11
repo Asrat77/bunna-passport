@@ -52,3 +52,37 @@ export function openStatus(schedule: WeeklyHours | undefined, now = new Date()):
   if (!current) return "closed";
   return current[1] - minute <= CLOSING_SOON_MINUTES ? "closingSoon" : "open";
 }
+
+/** Monday first, the way a café's hours are usually written up. */
+export const WEEK: Weekday[] = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+
+/** Today's weekday in Addis. */
+export function addisToday(now = new Date()): Weekday {
+  return addisNow(now).day;
+}
+
+/**
+ * The one time worth saying beside open or closed: when the current opening
+ * ends, or when the next one today starts. Null when neither applies (closed
+ * for the rest of the day, or no schedule).
+ */
+export function nextChange(
+  schedule: WeeklyHours | undefined,
+  now = new Date(),
+): { kind: "until" | "opens"; clock: string } | null {
+  if (!schedule || Object.keys(schedule).length === 0) return null;
+  const { day, minute } = addisNow(now);
+  const yesterday = WEEKDAYS[(WEEKDAYS.indexOf(day) + 6) % 7];
+  for (const { opens, closes } of schedule[yesterday] ?? []) {
+    const end = minutes(closes);
+    if (end <= minutes(opens) && minute < end) return { kind: "until", clock: closes };
+  }
+  const today = [...(schedule[day] ?? [])].sort((a, b) => minutes(a.opens) - minutes(b.opens));
+  for (const { opens, closes } of today) {
+    const start = minutes(opens);
+    const end = minutes(closes) > start ? minutes(closes) : minutes(closes) + 24 * 60;
+    if (minute >= start && minute < end) return { kind: "until", clock: closes };
+    if (minute < start) return { kind: "opens", clock: opens };
+  }
+  return null;
+}
