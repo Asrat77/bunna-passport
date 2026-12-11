@@ -36,6 +36,11 @@
   margin: 0 6px;
 }
 
+/* Over a photo, smoked glass needs more smoke, or the photo shows through the print. */
+:root[data-theme="dark"] .visa-hero--photo .visa {
+  background: linear-gradient(rgba(12, 11, 10, 0.62), rgba(12, 11, 10, 0.62)), var(--paper-face);
+}
+
 .visa__body {
   display: flex;
   flex-direction: column;
