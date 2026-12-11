@@ -13,6 +13,7 @@ import { PrimaryAction } from "@/telegram/buttons";
 import { inTelegram } from "@/telegram/sdk";
 import { Headline } from "@/ui/Headline";
 import "./welcome.css";
+import { welcomePicks } from "./welcomePicks";
 
 const STEPS = [
   { title: "welcome.title1", titleB: "welcome.title1b", body: "welcome.body1" },
@@ -89,7 +90,7 @@ function Ticket({ shop, level, rotation, style }: { shop: Shop; level: StampLeve
 
 function Collage({ shops, seed }: { shops: Shop[]; seed: string }) {
   const { t } = useI18n();
-  const picks = [...shops].sort((a, b) => a.name.localeCompare(b.name)).slice(0, 3);
+  const picks = welcomePicks(shops);
   return (
     <div className="collage">
       {picks[0] ? <Ticket shop={picks[0]} level="silver" rotation={-11} style={{ left: "6%", top: 34 }} /> : null}
