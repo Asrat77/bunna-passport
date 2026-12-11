@@ -4,6 +4,7 @@ import type { LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod, OpaqueId, 
 import { doodleSeedFor, doodleTraitsFor, useMyDoodle } from "@/data/me";
 import { useCatalog, useFriends, useLeaderboard, usePassport, usePersonalStats, useProfile } from "@/data/queries";
 import { Doodle } from "@/design/doodle/Doodle";
+import { Sheet } from "@/design/paper/Sheet";
 import { useI18n } from "@/i18n/context";
 import { Headline } from "@/ui/Headline";
 import { Icon } from "@/ui/Icon";
@@ -70,6 +71,8 @@ export function BoardsSection() {
   const top = entries.slice(0, 3);
   const podium = [top[1], top[0], top[2]].filter(Boolean) as LeaderboardEntry[];
   const rest = entries.slice(3, 3 + SHOWN_BELOW_PODIUM);
+  // The board's place in Amharic, faint behind its rows, as on a passport page.
+  const watermark = effectiveScope === "neighborhood" && neighborhood ? neighborhood.name_am : effectiveScope === "city" ? "አዲስ አበባ" : undefined;
   const value = (entry: LeaderboardEntry) =>
     t(metric === "cups" ? "boards.cupsCount" : "boards.cafesCount", { count: entry.value });
 
@@ -134,25 +137,27 @@ export function BoardsSection() {
           </ol>
 
           {rest.length > 0 ? (
-            <ol className="card board-rows" aria-label={t("boards.rest")}>
-              {rest.map((entry) => (
-                <li key={entry.user.id} className="board-row" value={entry.rank}>
-                  <span className="board-row__rank mono">{entry.rank}</span>
-                  <EntryDoodle entry={entry} size={36} />
-                  <span className="board-row__who">
-                    <span className="board-row__handle">@{entry.user.handle}</span>
-                    <span className="board-row__note">{cupNote(entry, t)}</span>
-                  </span>
-                  <span className="board-row__value mono">{entry.value}</span>
-                </li>
-              ))}
-            </ol>
+            <Sheet as="div" className="sheet--slip board-ledger" seed={`board:${effectiveScope}:${period}`} height={360} bands={[0.22, 0.72]} watermark={watermark}>
+              <ol className="board-rows" aria-label={t("boards.rest")}>
+                {rest.map((entry) => (
+                  <li key={entry.user.id} className="board-row" value={entry.rank}>
+                    <span className="board-row__rank mono">{entry.rank}</span>
+                    <EntryDoodle entry={entry} size={36} />
+                    <span className="board-row__who">
+                      <span className="board-row__handle">@{entry.user.handle}</span>
+                      <span className="board-row__note">{cupNote(entry, t)}</span>
+                    </span>
+                    <span className="board-row__value mono">{entry.value}</span>
+                  </li>
+                ))}
+              </ol>
+            </Sheet>
           ) : null}
         </>
       )}
 
       {profile ? (
-        <div className="board-me">
+        <Sheet as="div" className="sheet--slip board-me" seed={`board-me:${profile.id}`} height={80} bands={[0.55]}>
           <span className="board-me__rank mono">{me ? `#${me.rank}` : exact ? `#${exact.rank}` : belowCut ? `${BOARD_SIZE}+` : "–"}</span>
           <Doodle seed={mine.seed} traits={mine.traits} mood={mine.awake ? "awake" : "sleepy"} size={38} label={t(mine.awake ? "doodle.mineAwake" : "doodle.mineSleepy")} />
           <span className="board-row__who">
@@ -164,7 +169,7 @@ export function BoardsSection() {
                   : t(weekly ? "boards.unranked" : "boards.unrankedAllTime")}</span>
           </span>
           <span className="board-row__value mono">{me?.value ?? exact?.value ?? (belowCut ? "" : 0)}</span>
-        </div>
+        </Sheet>
       ) : null}
 
       <p className="boards__footnote">{t("boards.footnote")}</p>
