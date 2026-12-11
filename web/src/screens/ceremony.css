@@ -27,17 +27,51 @@
   user-select: none;
 }
 
-/* The stamp lands on passport paper, whichever theme the phone is in. */
-.ceremony__disc {
-  position: relative;
-  width: 268px;
-  height: 268px;
+/* The stamp lands on the café's own visa page, whichever theme the phone is in. */
+.ceremony > .ceremony__visa {
+  width: 100%;
+  max-width: 340px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: #f6f0e6;
+  text-align: left;
+}
+
+.ceremony__visa-head {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.ceremony__visa-name {
+  font-size: 22px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: #22140f;
+  overflow-wrap: anywhere;
+}
+
+.ceremony__visa-name.ethiopic {
+  font-family: var(--font-ethiopic-display);
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.ceremony__visa-area {
+  font-size: var(--text-ui);
+  font-weight: 600;
+  color: #872f1d;
+}
+
+.ceremony__visa .ceremony__stamp {
+  align-self: center;
+  margin: 2px 0 0 40px;
+  mix-blend-mode: multiply;
+}
+
+.ceremony__visa-foot {
+  font-size: var(--text-meta);
+  letter-spacing: 0.06em;
+  color: #806c61;
 }
 
 /* The ink-press: drops from 1.15 with an overshoot while the ink fades in. */
@@ -61,8 +95,8 @@
 
 .ceremony__level {
   position: absolute;
-  right: 2px;
-  bottom: 26px;
+  right: 14px;
+  bottom: 40px;
   padding: 6px 11px;
   border-radius: 99px;
   background: var(--mocha);
