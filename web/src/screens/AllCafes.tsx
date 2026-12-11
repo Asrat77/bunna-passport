@@ -13,7 +13,7 @@ import { CafeFilterChips } from "@/ui/CafeFilters";
 import { FilterChip } from "@/ui/Chip";
 import { Headline } from "@/ui/Headline";
 import { Icon } from "@/ui/Icon";
-import { ShopRow } from "@/ui/ShopRow";
+import { ShopSlip } from "@/ui/ShopSlip";
 import { StatStrip } from "@/ui/StatStrip";
 import { AddMissing } from "./contribute/AddMissing";
 import "./cafes.css";
@@ -231,9 +231,9 @@ export function AllCafes({ route }: { route: CafesRoute }) {
       ) : null}
 
       {catalog.isPending ? (
-        <div className="shop-list shop-list--flat" aria-label={t("explore.loading")}>
+        <div className="shop-list shop-list--slips" aria-label={t("explore.loading")}>
           {[0, 1, 2, 3].map((n) => (
-            <div key={n} className="skeleton" style={{ height: 76 }} />
+            <div key={n} className="skeleton" style={{ height: 84 }} />
           ))}
         </div>
       ) : catalog.isError && !catalog.data ? (
@@ -256,10 +256,10 @@ export function AllCafes({ route }: { route: CafesRoute }) {
           ) : null}
         </div>
       ) : (
-        <ul className="shop-list shop-list--flat">
+        <ul className="shop-list shop-list--slips">
           {visible.map(({ shop, distance }) => (
             <li key={shop.id}>
-              <ShopRow shop={shop} stamp={stamps.get(shop.id)} distance={distance} onOpen={() => open(shop.id)} variant="flat" />
+              <ShopSlip shop={shop} stamp={stamps.get(shop.id)} distance={distance} onOpen={() => open(shop.id)} />
             </li>
           ))}
         </ul>

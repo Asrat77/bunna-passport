@@ -13,6 +13,8 @@ type Props = {
   rosette?: { x: number; y: number; radius?: number };
   /** The drawing's height in a 360-wide sheet; the paper itself grows with its content. */
   height?: number;
+  /** Bands of linework, as fractions of the height. */
+  bands?: number[];
   className?: string;
   label?: string;
   as?: "section" | "div" | "article" | "header";
@@ -24,10 +26,10 @@ type Props = {
  * stitched fold down the left, an optional watermark and a printed top line.
  * The café visa page, the holder page and the café slips are all one of these.
  */
-export function Sheet({ seed, top, watermark, rosette, height = 236, className, label, as: Tag = "section", children }: Props) {
+export function Sheet({ seed, top, watermark, rosette, height = 236, bands, className, label, as: Tag = "section", children }: Props) {
   return (
     <Tag className={className ? `sheet paper ${className}` : "sheet paper"} aria-label={label}>
-      <Guilloche seed={seed} width={360} height={height} rosette={rosette} />
+      <Guilloche seed={seed} width={360} height={height} rosette={rosette} bands={bands} />
       {watermark ? (
         <span className="sheet__watermark" aria-hidden="true" lang="am">
           {watermark}
