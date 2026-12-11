@@ -3,6 +3,7 @@
   height: 28px;
   border-radius: 999px;
   background: var(--sunken);
+  box-shadow: var(--edge);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -18,6 +19,11 @@
   inset: 0 auto 0 0;
   border-radius: 999px;
   background: var(--primary-soft);
+}
+
+/* On the cover the share you've stamped fills in gold foil. */
+:root[data-theme="dark"] .cafes__progress-bar {
+  background: linear-gradient(90deg, rgba(230, 185, 106, 0.3), rgba(230, 185, 106, 0.6));
 }
 
 .cafes__progress span {
