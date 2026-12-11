@@ -149,3 +149,86 @@
   white-space: pre;
   overflow: hidden;
 }
+
+/* Small facts in pills: under a café's page, and on its slips. */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  font-size: var(--text-small);
+  color: var(--ink);
+}
+
+.fact svg {
+  color: var(--muted);
+}
+
+.fact__soft {
+  color: var(--muted);
+}
+
+.fact__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+}
+
+.fact--open .fact__dot {
+  background: var(--positive);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--positive) 22%, transparent);
+}
+
+.fact--open {
+  color: var(--positive);
+  font-weight: 600;
+}
+
+.fact--closingSoon .fact__dot {
+  background: var(--caution);
+}
+
+.fact--closingSoon {
+  color: var(--caution);
+  font-weight: 600;
+}
+
+.fact--button {
+  padding: 0 4px 0 10px;
+}
+
+.fact--button .score-line {
+  min-height: 32px;
+}
+
+.fact__coin {
+  font-family: var(--font-ethiopic);
+  font-size: var(--text-label);
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* On paper the pills are printed, not raised. */
+.sheet .fact {
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(135, 47, 29, 0.18);
+  color: #22140f;
+}
+
+.sheet .fact svg {
+  color: #806c61;
+}
