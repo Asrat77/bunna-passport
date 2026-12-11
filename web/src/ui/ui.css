@@ -369,26 +369,37 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  /* Full-width bar; the row inside stays within the 480px column. */
-  padding: 14px max(14px, calc((100% - 480px) / 2 + 14px)) max(14px, calc(env(safe-area-inset-bottom) + 4px));
-  background: var(--mocha-bar);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
-  border-top: 1px solid var(--mocha-divider);
+  /* The row stays within the 480px column and floats; a fade keeps what scrolls under it from crowding it. */
+  padding: 20px max(12px, calc((100% - 480px) / 2 + 12px)) max(12px, calc(env(safe-area-inset-bottom) + 4px));
+  background: linear-gradient(to top, var(--mocha-bg) 30%, rgba(11, 10, 9, 0));
+  pointer-events: none;
 }
 
+.dock > * {
+  pointer-events: auto;
+}
+
+/* The tabs float as one outlined bar, the current one an outlined pill inside it. */
 .dock__tabs {
+  flex: 1;
   display: flex;
   align-items: stretch;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
+  height: 62px;
+  padding: 4px;
+  border-radius: 31px;
+  background: rgba(24, 21, 19, 0.88);
+  border: 1px solid rgba(247, 240, 228, 0.14);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
 }
 
 .dock__tab {
-  min-width: 64px;
-  height: 52px;
-  padding: 0 8px;
-  border-radius: 16px;
+  flex: 1;
+  min-width: 0;
+  padding: 0 6px;
+  border-radius: 26px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -406,15 +417,17 @@
 }
 
 .dock__tab[aria-current="page"] {
-  background: var(--mocha-surface-active);
+  background: rgba(247, 240, 228, 0.08);
+  border-color: rgba(247, 240, 228, 0.3);
   color: var(--mocha-text);
 }
 
+/* Check in stands apart, a slip of the passport's paper, as tall as the bar. */
 .dock__checkin {
-  height: 52px;
+  height: 62px;
   flex: none;
-  padding: 0 18px 0 14px;
-  border-radius: 26px;
+  padding: 0 20px 0 16px;
+  border-radius: 31px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -422,19 +435,17 @@
   font-size: var(--text-body);
   font-weight: 600;
   white-space: nowrap;
-  /* A slip of the passport's paper, like the cards. */
   background: linear-gradient(160deg, #fbf5ea 0%, #efe1cb 100%);
   color: #22140f;
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.7) inset,
-    0 8px 20px var(--shadow);
+    0 8px 20px rgba(0, 0, 0, 0.45);
 }
 
 /* The narrowest phones: keep every name, give up some padding. */
 @media (max-width: 350px) {
   .dock__tab {
-    min-width: 54px;
-    padding: 0 4px;
+    padding: 0 2px;
   }
 
   .dock__checkin {

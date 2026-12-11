@@ -11,9 +11,9 @@ const TABS: { tab: Tab; icon: string; label: "tab.explore" | "tab.passport" | "t
 
 /**
  * The navigation dock, in Mocha on every screen (docs/DESIGN.md §2.2.1): a
- * full-width blurred bar with the tabs on the left, each an icon over its
- * name, the current one filled in, and Check in as a light named pill on the
- * right. Everything is named because icons alone left people guessing, and a
+ * floating rounded bar with the tabs, each an icon over its name, the current
+ * one an outlined pill inside it, and Check in as its own paper pill beside
+ * the bar. Everything is named because icons alone left people guessing, and a
  * bare "+" for Check in read as "add".
  */
 export function Dock() {
