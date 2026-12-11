@@ -2,6 +2,13 @@
   margin-left: -2px;
 }
 
+/* On Mocha screens a picked chip reads like Explore's pills, not a white slab. */
+.mocha .chip--filter[aria-pressed="true"] {
+  background: var(--mocha-surface-active);
+  border-color: transparent;
+  color: var(--primary);
+}
+
 /* The filter sheet: paper rising from the bottom over a dimmed screen. */
 .filter-sheet {
   position: fixed;

@@ -21,11 +21,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The dark theme is the passport's leather cover; the paper pages sit on it. */
-:root[data-theme="dark"] body {
-  background: var(--cover-grain), var(--surface);
-}
-
 /* Amharic needs the room (handoff, Accessibility). */
 :lang(am) body,
 :lang(am) {

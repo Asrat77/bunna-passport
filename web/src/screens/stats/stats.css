@@ -10,7 +10,6 @@
   padding: 4px;
   border-radius: 99px;
   background: var(--sunken);
-  box-shadow: var(--edge);
 }
 
 .stats-switch button {
