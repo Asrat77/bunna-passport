@@ -23,7 +23,6 @@ export function VisaHero({ shop, stamp, children }: { shop: ShopDetail; stamp: S
   const other = secondName(shop);
   const areaAm = shop.neighborhood.name_am || shop.neighborhood.name;
   const area = language === "am" ? areaAm : shop.neighborhood.name;
-  const number = String(shop.id % 10000).padStart(4, "0");
 
   return (
     <header className={photo ? "visa-hero visa-hero--photo" : "visa-hero"}>
@@ -38,7 +37,7 @@ export function VisaHero({ shop, stamp, children }: { shop: ShopDetail; stamp: S
         label={t("shop.visaLabel", { shop: shop.name })}
         watermark={areaAm}
         rosette={{ x: 286, y: 154 }}
-        top={[t("shop.visaTitle"), `Nº ${number}`]}
+        top={[t("shop.visaTitle"), `Nº ${visaNumber(shop.id)}`]}
       >
         <div className="visa__body">
           <h1 className={isEthiopic(shop.name) ? "visa__name ethiopic" : "visa__name"}>{shop.name}</h1>
@@ -72,6 +71,11 @@ export function VisaHero({ shop, stamp, children }: { shop: ShopDetail; stamp: S
       </Sheet>
     </header>
   );
+}
+
+/** A café's visa number, the same wherever its page or slip is printed. */
+export function visaNumber(shopId: number): string {
+  return String(shopId % 10000).padStart(4, "0");
 }
 
 /** "9.0301° N · 38.7578° E", the way a visa page prints where it was issued. */

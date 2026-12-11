@@ -55,24 +55,29 @@
   color: var(--muted);
 }
 
+/* Podium steps on passport paper, the rank printed in seal ink. */
 .podium__block {
   width: 100%;
   border-radius: 18px 18px 6px 6px;
-  background: var(--raised);
-  border: 1px solid var(--border);
+  background: linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  border: 1px solid rgba(135, 47, 29, 0.2);
+  box-shadow: 0 8px 20px var(--shadow);
   display: flex;
   justify-content: center;
   padding-top: 10px;
   font-size: var(--text-heading);
   font-weight: 500;
-  color: var(--muted);
+  color: #872f1d;
 }
 
 .podium__block--1 {
   height: 92px;
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--on-primary);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(217, 154, 36, 0.32), rgba(217, 154, 36, 0) 70%),
+    linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  border-color: rgba(154, 116, 20, 0.55);
+  font-size: 30px;
+  font-weight: 700;
 }
 
 .podium__block--2 {
@@ -83,9 +88,14 @@
   height: 48px;
 }
 
+/* Everyone below the podium, entered on one page of the ledger. */
+.board-ledger {
+  padding: 4px 14px 4px 22px;
+}
+
 .board-rows {
   margin: 0;
-  padding: 4px 14px;
+  padding: 0;
   list-style: none;
 }
 
@@ -98,13 +108,13 @@
 }
 
 .board-row + .board-row {
-  border-top: 1px solid var(--border);
+  border-top: 1px dashed rgba(135, 47, 29, 0.2);
 }
 
 .board-row__rank {
   width: 22px;
   font-size: var(--text-ui);
-  color: var(--muted);
+  color: #872f1d;
 }
 
 .board-row__who {
@@ -132,19 +142,20 @@
   font-weight: 500;
 }
 
-.board-me {
-  min-height: 62px;
-  padding: 0 14px;
-  border-radius: 22px;
-  background: var(--primary-soft);
-  border: 1.5px solid var(--primary);
+/* Your own entry, as its own slip under the ledger. */
+.sheet.board-me {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 66px;
+  padding: 8px 16px 8px 22px;
 }
 
 .board-me__rank {
-  font-size: var(--text-ui);
-  font-weight: 500;
-  color: var(--primary);
-  min-width: 30px;
+  font-size: var(--text-body-lg);
+  font-weight: 700;
+  color: #872f1d;
+  min-width: 34px;
 }
 
 .boards__footnote {

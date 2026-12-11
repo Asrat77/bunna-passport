@@ -9,6 +9,8 @@ import dither from "@/assets/dither-mocha-240.png";
 import { BadgeMark } from "@/design/badge/BadgeMark";
 import { Doodle } from "@/design/doodle/Doodle";
 import { LEVEL_THRESHOLDS, nextLevel, visitsToNextLevel } from "@/design/seal/levels";
+import { Sheet } from "@/design/paper/Sheet";
+import { isEthiopic } from "@/design/script";
 import { Seal } from "@/design/seal/Seal";
 import { InkStamp } from "@/design/stamp/InkStamp";
 import { stampDate, stampRotation } from "@/design/stamp/geometry";
@@ -22,6 +24,7 @@ import { Headline } from "@/ui/Headline";
 import { Icon } from "@/ui/Icon";
 import { useObjectUrl } from "./checkin/CheckIn";
 import { ReviewComposer } from "./review/ReviewComposer";
+import { coordinates, visaNumber } from "./shop/VisaHero";
 import { showFriendsNext } from "./Stats";
 import "./ceremony.css";
 
@@ -214,20 +217,37 @@ export function Ceremony({
       }}
     >
       <img className="ceremony__dither" src={dither} alt="" aria-hidden="true" />
-      <div className="ceremony__disc">
+      <Sheet
+        as="div"
+        className="ceremony__visa"
+        seed={`${checkIn.shop.id}`}
+        height={320}
+        watermark={shop?.neighborhood.name_am || undefined}
+        rosette={{ x: 214, y: 196, radius: 58 }}
+        top={[t("shop.visaTitle"), `Nº ${visaNumber(checkIn.shop.id)}`]}
+      >
+        <div className="ceremony__visa-head">
+          <span className={isEthiopic(checkIn.shop.name) ? "ceremony__visa-name ethiopic" : "ceremony__visa-name"}>{checkIn.shop.name}</span>
+          {area ? <span className="ceremony__visa-area">{area}</span> : null}
+        </div>
         <div className="ceremony__stamp">
           <InkStamp
             name={checkIn.shop.name}
             amharic={stampSubline(checkIn.shop, shop?.neighborhood.name_am)}
             date={stampDate(earnedAt)}
             level="clay"
-            size={236}
+            size={212}
             rotation={stampRotation(`${checkIn.shop.id}`)}
             label={`${checkIn.shop.name}, ${t(`level.${level}`)}, ${stampDate(earnedAt)}`}
           />
         </div>
         <span className="ceremony__level mono">{t(`level.${level}`)}</span>
-      </div>
+        {shop ? (
+          <span className="ceremony__visa-foot mono" aria-hidden="true">
+            {coordinates(shop.latitude, shop.longitude)}
+          </span>
+        ) : null}
+      </Sheet>
 
       <div className="ceremony__words">
         <Headline first={t("ceremony.stamped")} second={t("ceremony.where", { shop: checkIn.shop.name, area })} size={31} align="center" />
