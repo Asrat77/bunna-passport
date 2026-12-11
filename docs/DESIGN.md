@@ -116,12 +116,16 @@ dark theme) sit on a near-black endpaper: fixed, faint guilloche wave bands
 in `mocha-light` and one large amber rosette off the bottom right
 (`design/paper/endpaper.ts`, seeded, so it never changes). It is linework,
 not texture, so it reads as security printing and stays quiet behind text.
-Every panel on it is passport paper: cards, notices, badge tiles and the
-search field pin the light tokens and get a cream gradient and a soft drop
-shadow, so the whole app speaks one language with the café slips. Small
-controls (filter and tag chips, pills, facts, segments) stay off the paper:
-a thin cream hairline on the dark, and the selected one turns into paper
-with clay text. Colours are otherwise the table below; the native app
+On the dark ground the café slips, the passport sheets and every panel
+(cards, notices, badge tiles, the search field, the stat strip) are smoked
+glass: clear and near-black, blurred over the linework, with a light catch
+along the top and light ink, so nothing jumps off the ground. Paper's inks
+are the `--paper-*` tokens in `web/src/styles/tokens.css`: cream with clay
+ink on a light ground, glass on Dark Roast and Mocha. Small controls (filter
+and tag chips, pills, facts, segments) are a thin cream hairline, and the
+selected one turns to brighter glass. The main action (Check in, the action
+bar's button) is one glossy clay pill. Colours are otherwise the table
+below; the native app
 (`mobile/`) has no endpaper.
 
 | Token | Hex | Use |
@@ -165,7 +169,7 @@ Layout rules:
   62px-high rounded bar (radius 31, `rgba(24,21,19,0.88)`, blurred, a 1px
   cream hairline at 14%); each tab is an icon over its name (11px), and the
   current one is its own outlined pill inside the bar. Check in is a separate
-  62px-high paper pill beside the bar, with a pin and the words "Check in".
+  62px-high glossy clay pill beside the bar, with a pin and the words "Check in".
   Icons alone left people guessing, and a bare plus read as "add". (The
   native app still has the older look: a 76×50 active rectangle, 50pt
   circles and a plus.)
@@ -215,7 +219,7 @@ Rules:
 Three tabs + one hero action (the Telegram Mini App canvas, confirmed
 2026-10-21; see `docs/telegram-mini-app-design-handoff.md`). A single raised
 floating dark bar holds the tabs, and Check in sits beside it as its own
-paper pill. The current tab is an outlined pill inside the bar. Labels
+glossy clay pill. The current tab is an outlined pill inside the bar. Labels
 always remain visible —
 discoverability still beats minimalism.
 
@@ -238,7 +242,7 @@ discoverability still beats minimalism.
   areas, streaks, your regular, when and where you drink) and Addis (what the
   whole city adds up to: busiest hours, most-visited and best-rated cafés,
   cafés by area, drinks). Served by `GET /stats/me` and `GET /stats/city`.
-- **Check In** — the paper pill to the right of the tab bar.
+- **Check In** — the glossy clay pill to the right of the tab bar.
 
 Contribution actions (add shop, suggest edit, add photo, report) live in
 context — on shop detail and map — not as a tab. Contributors are 2–5% of
