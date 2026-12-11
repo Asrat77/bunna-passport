@@ -68,12 +68,12 @@
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 .rank-card__note {
   font-size: var(--text-small);
-  color: #665047;
+  color: var(--paper-muted);
 }
 
 /* Cards */

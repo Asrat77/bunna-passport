@@ -46,7 +46,7 @@
   line-height: 1.15;
   font-weight: 700;
   letter-spacing: -0.025em;
-  color: #22140f;
+  color: var(--paper-ink);
   overflow-wrap: anywhere;
 }
 
@@ -59,7 +59,7 @@
 .ceremony__visa-area {
   font-size: var(--text-ui);
   font-weight: 600;
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 .ceremony__visa .ceremony__stamp {
@@ -71,7 +71,7 @@
 .ceremony__visa-foot {
   font-size: var(--text-meta);
   letter-spacing: 0.06em;
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 /* The ink-press: drops from 1.15 with an overshoot while the ink fades in. */

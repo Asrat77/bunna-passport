@@ -107,19 +107,20 @@
 }
 
 /*
- * The passport page is cream paper in both themes, so it pins the light
- * palette locally and clay ink stays #872F1D even in Dark Roast.
+ * The passport page is cream paper in the light theme; .paper pins its inks
+ * locally. On a dark ground (Dark Roast and Mocha below) it turns into
+ * smoked glass, so it sits in the dark instead of jumping off it.
  */
 .paper {
-  --surface: #f6f0e6;
-  --raised: #fffbf5;
-  --sunken: #ede2d3;
-  --ink: #22140f;
-  --muted: #665047;
-  --faint: #806c61;
-  --primary: #872f1d;
-  --border: #ded0bf;
-  --border-strong: #bca995;
+  --surface: var(--paper-sunk);
+  --raised: var(--paper-blank);
+  --sunken: var(--paper-sunk);
+  --ink: var(--paper-ink);
+  --muted: var(--paper-muted);
+  --faint: var(--paper-faint);
+  --primary: var(--paper-clay);
+  --border: var(--paper-line);
+  --border-strong: var(--paper-line-strong);
   color: var(--ink);
 }
 
@@ -155,4 +156,43 @@
   background: var(--surface);
   color: var(--ink);
   color-scheme: dark;
+}
+
+/*
+ * Passport paper's inks (docs/DESIGN.md §2.2.1). Cream paper with clay ink on
+ * a light ground. On the dark ground of Dark Roast and Mocha the same sheets
+ * are smoked glass: clear and near-black with a light catch along the top,
+ * blurred over the endpaper's linework, with light ink.
+ */
+:root {
+  --paper-ink: #22140f;
+  --paper-muted: #665047;
+  --paper-faint: #806c61;
+  --paper-clay: #872f1d;
+  --paper-gold: #9a7414;
+  --paper-blank: #fbf5ea;
+  --paper-sunk: #efe3cf;
+  --paper-line: #ded0bf;
+  --paper-line-strong: #bca995;
+  --paper-face: radial-gradient(120% 90% at 100% 100%, rgba(217, 154, 36, 0.16), rgba(217, 154, 36, 0) 60%), linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  --paper-rim: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  --paper-blur: none;
+}
+
+:root[data-theme="dark"],
+.mocha {
+  --paper-ink: #f5f1ec;
+  --paper-muted: #bfb7b0;
+  --paper-faint: #938b84;
+  --paper-clay: #e39a7d;
+  --paper-gold: #e6ac62;
+  --paper-blank: #262422;
+  --paper-sunk: rgba(0, 0, 0, 0.28);
+  --paper-line: rgba(255, 255, 255, 0.1);
+  --paper-line-strong: rgba(255, 255, 255, 0.2);
+  --paper-face:
+    radial-gradient(140% 55% at 0% 0%, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0) 50%),
+    linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.025) 100%);
+  --paper-rim: 0 1px 0 rgba(255, 255, 255, 0.16) inset, 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+  --paper-blur: blur(16px) saturate(130%);
 }

@@ -8,12 +8,12 @@
   z-index: 0;
   padding: 16px 18px 18px;
   border-radius: 20px;
-  background:
-    radial-gradient(120% 90% at 100% 100%, rgba(217, 154, 36, 0.16), rgba(217, 154, 36, 0) 60%),
-    linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  background: var(--paper-face);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    var(--paper-rim),
     0 14px 32px var(--shadow);
+  -webkit-backdrop-filter: var(--paper-blur);
+  backdrop-filter: var(--paper-blur);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -27,7 +27,7 @@
   left: 8px;
   top: 14px;
   bottom: 14px;
-  border-left: 1.5px dashed rgba(135, 47, 29, 0.22);
+  border-left: 1.5px dashed color-mix(in srgb, var(--paper-clay) 22%, transparent);
   z-index: -1;
 }
 
@@ -38,13 +38,13 @@
   height: 100%;
   z-index: -1;
   fill: none;
-  stroke: #872f1d;
+  stroke: var(--paper-clay);
   stroke-width: 0.55;
   opacity: 0.2;
 }
 
 .sheet__rosette {
-  stroke: #9a7414;
+  stroke: var(--paper-gold);
   opacity: 0.85;
 }
 
@@ -58,7 +58,7 @@
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  color: #872f1d;
+  color: var(--paper-clay);
   opacity: 0.07;
   transform: rotate(-8deg);
   pointer-events: none;
@@ -71,7 +71,7 @@
   font-size: var(--text-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 :lang(am) .sheet__top {
@@ -84,7 +84,7 @@
   border-radius: 16px;
   gap: 8px;
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    var(--paper-rim),
     0 6px 16px var(--shadow);
 }
 
@@ -117,7 +117,7 @@
   font-size: var(--text-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 :lang(am) .field dt {
@@ -130,7 +130,7 @@
   margin: 0;
   font-size: var(--text-ui);
   font-weight: 600;
-  color: #22140f;
+  color: var(--paper-ink);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -140,12 +140,12 @@
 .mrz {
   margin: 4px -4px 0;
   padding-top: 8px;
-  border-top: 1px solid rgba(135, 47, 29, 0.16);
+  border-top: 1px solid color-mix(in srgb, var(--paper-clay) 16%, transparent);
   font-family: var(--font-mono);
   font-size: 11px;
   line-height: 1.5;
   letter-spacing: 0.1em;
-  color: #665047;
+  color: var(--paper-muted);
   white-space: pre;
   overflow: hidden;
 }
@@ -224,11 +224,11 @@
 
 /* On paper the pills are printed, not raised. */
 .sheet .fact {
-  background: rgba(255, 255, 255, 0.55);
-  border-color: rgba(135, 47, 29, 0.18);
-  color: #22140f;
+  background: color-mix(in srgb, var(--paper-blank) 60%, transparent);
+  border-color: color-mix(in srgb, var(--paper-clay) 18%, transparent);
+  color: var(--paper-ink);
 }
 
 .sheet .fact svg {
-  color: #806c61;
+  color: var(--paper-faint);
 }

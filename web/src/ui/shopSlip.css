@@ -45,7 +45,7 @@
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  color: #22140f;
+  color: var(--paper-ink);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -61,7 +61,7 @@
 .shop-slip__other {
   font-family: var(--font-ethiopic);
   font-size: var(--text-small);
-  color: #665047;
+  color: var(--paper-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -74,7 +74,7 @@
 .shop-slip__where {
   font-size: var(--text-small);
   font-weight: 600;
-  color: #872f1d;
+  color: var(--paper-clay);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -82,7 +82,7 @@
 
 .shop-slip__standing {
   font-size: var(--text-small);
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 .shop-slip__standing--new {
@@ -97,7 +97,7 @@
   width: calc(var(--stub) - 10px);
   margin: -10px 0 -10px 0;
   padding: 34px 0 10px 12px;
-  border-left: 1.5px dashed rgba(135, 47, 29, 0.28);
+  border-left: 1.5px dashed color-mix(in srgb, var(--paper-clay) 28%, transparent);
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
@@ -107,7 +107,7 @@
 .shop-slip__distance {
   font-size: var(--text-body);
   font-weight: 600;
-  color: #22140f;
+  color: var(--paper-ink);
   white-space: nowrap;
 }
 
@@ -121,7 +121,7 @@
 }
 
 .shop-slip__status--closed {
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 .shop-slip__menu {
@@ -133,7 +133,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 .shop-list--slips .skeleton {

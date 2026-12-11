@@ -50,7 +50,7 @@
   line-height: 1.05;
   font-weight: 700;
   letter-spacing: -0.035em;
-  color: #22140f;
+  color: var(--paper-ink);
   overflow-wrap: anywhere;
 }
 
@@ -64,7 +64,7 @@
   font-family: var(--font-ethiopic-display);
   font-size: var(--text-title);
   font-weight: 600;
-  color: #665047;
+  color: var(--paper-muted);
   line-height: 1.5;
 }
 
@@ -76,14 +76,14 @@
   margin-top: 4px;
   font-size: var(--text-ui);
   font-weight: 600;
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 .visa__foot {
   margin-top: auto;
   font-size: var(--text-meta);
   letter-spacing: 0.06em;
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 .visa__stamp {
@@ -100,7 +100,7 @@
   margin-top: 2px;
   font-size: var(--text-label);
   font-weight: 600;
-  color: #806c61;
+  color: var(--paper-faint);
   transform: rotate(-4deg);
 }
 
@@ -111,9 +111,7 @@
   gap: 12px;
   padding: 16px;
   border-radius: var(--radius-card);
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--metal, var(--accent)) 22%, transparent), transparent 70%),
-    var(--raised);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--metal, var(--accent)) 22%, transparent), transparent 70%), var(--raised);
   border: 1px solid color-mix(in srgb, var(--metal, var(--accent)) 45%, var(--border));
 }
 

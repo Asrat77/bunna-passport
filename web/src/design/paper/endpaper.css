@@ -1,7 +1,7 @@
 /*
  * The ground in Mocha and the dark theme (docs/DESIGN.md §2.2.1): near-black
  * with an endpaper's linework engraved into it, and everything you handle on
- * it printed on the same cream paper as the café slips.
+ * it in the café slips' smoked glass.
  */
 .endpaper {
   position: fixed;
@@ -26,78 +26,67 @@
 }
 
 /*
- * Panels are paper. The light palette is pinned inside each one, as .paper
- * does for the sheets, so what's printed on them (rows, bars, tags) follows.
+ * Panels on the dark ground are the same smoked glass as the sheets: the
+ * paper inks are pinned inside, so what's printed on them (rows, bars, tags)
+ * follows.
  */
 :is(:root[data-theme="dark"], .mocha) :is(.card, .notice:not(.notice--caution), .badge-tile, .search):not(:is(.paper, .card) *) {
-  --surface: #f6f0e6;
-  --raised: #fffbf5;
-  --sunken: #ede2d3;
-  --ink: #22140f;
-  --muted: #665047;
-  --faint: #806c61;
-  --primary: #872f1d;
-  --on-primary: #fff8ed;
-  --primary-soft: #f3dccf;
-  --accent: #d99a24;
-  --accent-soft: #f7e8bf;
-  --positive: #2f684f;
-  --caution: #8d520b;
-  --negative: #a22c2c;
-  --border: #ded0bf;
-  --border-strong: #bca995;
-  --action: #872f1d;
-  --on-action: #fff8ed;
-  --mocha-surface-active: #ede2d3;
-  --mocha-text: #22140f;
-  --mocha-text-2: #665047;
-  --mocha-light: #872f1d;
-  --seal-empty-fill: #ede2d3;
-  --seal-empty-ring: #bca995;
-  --seal-empty-bean: #806c61;
+  --surface: var(--paper-sunk);
+  --raised: var(--paper-blank);
+  --sunken: var(--paper-sunk);
+  --ink: var(--paper-ink);
+  --muted: var(--paper-muted);
+  --faint: var(--paper-faint);
+  --primary: var(--paper-clay);
+  --on-primary: #24130c;
+  --primary-soft: rgba(227, 154, 125, 0.14);
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --border: var(--paper-line);
+  --border-strong: var(--paper-line-strong);
+  --mocha-surface-active: rgba(255, 255, 255, 0.08);
+  --mocha-text: var(--paper-ink);
+  --mocha-text-2: var(--paper-muted);
+  --mocha-light: var(--paper-clay);
   color: var(--ink);
-  color-scheme: light;
-  background: radial-gradient(120% 90% at 100% 100%, rgba(217, 154, 36, 0.14), rgba(217, 154, 36, 0) 60%), linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  background: var(--paper-face);
   border-color: transparent;
+  -webkit-backdrop-filter: var(--paper-blur);
+  backdrop-filter: var(--paper-blur);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    var(--paper-rim),
     0 12px 28px rgba(0, 0, 0, 0.5);
 }
 
 :is(:root[data-theme="dark"], .mocha) .search:not(:is(.paper, .card) *) {
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    var(--paper-rim),
     0 6px 16px rgba(0, 0, 0, 0.45);
 }
 
 :is(:root[data-theme="dark"], .mocha) .search input::placeholder {
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 /*
  * Small controls on the dark ground are drawn in a cream hairline, like the
- * linework, and the one you pick turns to paper. Inside a panel they keep
- * their paper look.
+ * linework, and the one you pick turns to brighter glass.
  */
 :is(:root[data-theme="dark"], .mocha) :is(.chip--filter, .chip--tag, .pill, .fact, .select-pill, .pill-button):not(:is(.paper, .card, .notice, .badge-tile) *) {
   background: transparent;
-  border: 1px solid rgba(247, 240, 228, 0.26);
+  border: 1px solid rgba(247, 240, 228, 0.22);
   color: #efe4d4;
 }
 
-:is(:root[data-theme="dark"], .mocha) :is(.chip--filter, .pill)[aria-pressed="true"]:not(:is(.paper, .card, .notice, .badge-tile) *) {
-  background: linear-gradient(160deg, #fbf5ea, #f3e8d6);
-  border-color: transparent;
-  color: #872f1d;
+:is(:root[data-theme="dark"], .mocha) :is(.chip--filter, .pill)[aria-pressed="true"]:not(:is(.paper, .card, .notice, .badge-tile) *),
+:is(:root[data-theme="dark"], .mocha) :is(.segment button[aria-pressed="true"], .stats-switch button[aria-selected="true"]):not(:is(.paper, .card) *) {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.09));
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset;
+  color: #fff;
   font-weight: 600;
 }
 
 :is(:root[data-theme="dark"], .mocha) :is(.segment, .stats-switch):not(:is(.paper, .card) *) {
   background: transparent;
-  box-shadow: inset 0 0 0 1px rgba(247, 240, 228, 0.22);
-}
-
-:is(:root[data-theme="dark"], .mocha) :is(.segment button[aria-pressed="true"], .stats-switch button[aria-selected="true"]):not(:is(.paper, .card) *) {
-  background: linear-gradient(160deg, #fbf5ea, #f3e8d6);
-  color: #872f1d;
+  box-shadow: inset 0 0 0 1px rgba(247, 240, 228, 0.2);
 }

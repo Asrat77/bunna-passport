@@ -42,11 +42,11 @@
   padding: 0;
   border-radius: 10px;
   overflow: hidden;
-  background:
-    repeating-linear-gradient(135deg, rgba(135, 47, 29, 0.05) 0 2px, transparent 2px 6px),
-    #efe3cf;
-  border: 1px solid rgba(135, 47, 29, 0.28);
-  box-shadow: 0 0 0 3px rgba(251, 245, 234, 0.9), 0 0 0 4px rgba(135, 47, 29, 0.14);
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--paper-clay) 5%, transparent) 0 2px, transparent 2px 6px), var(--paper-sunk);
+  border: 1px solid color-mix(in srgb, var(--paper-clay) 28%, transparent);
+  box-shadow:
+    0 0 0 3px var(--paper-blank),
+    0 0 0 4px color-mix(in srgb, var(--paper-clay) 14%, transparent);
 }
 
 .holder__edit {
@@ -59,9 +59,9 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  background: #fbf5ea;
-  color: #872f1d;
-  border: 1px solid rgba(135, 47, 29, 0.3);
+  background: var(--paper-blank);
+  color: var(--paper-clay);
+  border: 1px solid color-mix(in srgb, var(--paper-clay) 30%, transparent);
   box-shadow: 0 2px 6px rgba(36, 21, 15, 0.16);
 }
 
@@ -93,7 +93,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin-top: 4px;
-  border-top: 1px dashed rgba(135, 47, 29, 0.22);
+  border-top: 1px dashed color-mix(in srgb, var(--paper-clay) 22%, transparent);
 }
 
 .tally {
@@ -106,7 +106,7 @@
 
 .tally--cups {
   padding-left: 14px;
-  border-left: 1px dashed rgba(135, 47, 29, 0.22);
+  border-left: 1px dashed color-mix(in srgb, var(--paper-clay) 22%, transparent);
 }
 
 .tally__label {
@@ -114,7 +114,7 @@
   font-size: var(--text-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: #806c61;
+  color: var(--paper-faint);
 }
 
 :lang(am) .tally__label {
@@ -137,7 +137,7 @@
 }
 
 .tally--stamps .tally__value {
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 .tally--cups .tally__value,
@@ -151,7 +151,7 @@
 
 .tally__foot {
   font-size: var(--text-small);
-  color: #665047;
+  color: var(--paper-muted);
 }
 
 .seal-stack {
@@ -196,11 +196,11 @@
   width: 100%;
   border-radius: 20px;
   overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 0% 100%, rgba(217, 154, 36, 0.14), rgba(217, 154, 36, 0) 60%),
-    linear-gradient(160deg, #fbf5ea 0%, #f3e8d6 100%);
+  background: radial-gradient(120% 90% at 0% 100%, rgba(217, 154, 36, 0.14), rgba(217, 154, 36, 0) 60%), var(--paper-face);
+  -webkit-backdrop-filter: var(--paper-blur);
+  backdrop-filter: var(--paper-blur);
   box-shadow:
-    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    var(--paper-rim),
     0 14px 32px var(--shadow);
 }
 
@@ -214,7 +214,7 @@
   font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  color: #872f1d;
+  color: var(--paper-clay);
   opacity: 0.06;
   transform: rotate(-6deg);
   transform-origin: 0 100%;
@@ -243,7 +243,7 @@
   justify-content: space-between;
   font-size: var(--text-label);
   letter-spacing: 0.12em;
-  color: #872f1d;
+  color: var(--paper-clay);
 }
 
 .passport-page__header .ethiopic {
@@ -277,7 +277,7 @@
 
 .passport-page__away {
   font-size: var(--text-label);
-  color: #665047;
+  color: var(--paper-muted);
 }
 
 .page-turn {
