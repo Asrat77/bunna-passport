@@ -2,6 +2,7 @@ import type { StampLevel } from "@/design/seal/levels";
 import { useAuth } from "@/auth/AuthProvider";
 import { usePersonalStats } from "@/data/queries";
 import { drinkLabel } from "@/data/reviews";
+import { Sheet } from "@/design/paper/Sheet";
 import { INK } from "@/design/stamp/geometry";
 import { useI18n } from "@/i18n/context";
 import { useNavigation } from "@/nav/Navigation";
@@ -84,10 +85,10 @@ export function YouSection() {
       />
 
       {data.city_rank ? (
-        <section className="rank-card">
+        <Sheet className="sheet--slip rank-card" seed="city-rank" height={110} bands={[0.6]} watermark="አዲስ አበባ" rosette={{ x: 306, y: 56, radius: 34 }}>
           <span className="rank-card__rank">{t("stats.rank", { rank: data.city_rank.rank.toLocaleString() })}</span>
           <span className="rank-card__note">{t("stats.rankNote", { count: data.city_rank.drinkers.toLocaleString() })}</span>
-        </section>
+        </Sheet>
       ) : null}
 
       <StatCard title={t("stats.streaks")}>

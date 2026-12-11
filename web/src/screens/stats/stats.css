@@ -58,25 +58,22 @@
   position: relative;
 }
 
-.rank-card {
-  display: flex;
-  flex-direction: column;
+/* Your place in Addis, on a slip of passport paper. */
+.sheet.rank-card {
   gap: 2px;
-  padding: 16px 18px;
-  border-radius: var(--radius-card);
-  background: var(--primary);
-  color: var(--on-primary);
+  padding: 16px 18px 16px 24px;
 }
 
 .rank-card__rank {
   font-size: 26px;
   font-weight: 700;
   letter-spacing: -0.02em;
+  color: #872f1d;
 }
 
 .rank-card__note {
   font-size: var(--text-small);
-  opacity: 0.85;
+  color: #665047;
 }
 
 /* Cards */
