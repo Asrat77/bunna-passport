@@ -12,6 +12,7 @@ import { formatMeters } from "@/lib/distance";
 import { openStatus } from "@/lib/hours";
 import { openInMaps } from "@/lib/maps";
 import { Icon } from "@/ui/Icon";
+import { visaNumber } from "../shop/VisaHero";
 import "./map.css";
 import { phArrowRight, phCoffeeFill, phNavigationArrow, phPersonSimpleWalk, phStamp, phX } from "@/ui/icons";
 
@@ -66,7 +67,6 @@ export function CafeCard({ shop, stamp, distance, onOpen, onClose }: Props) {
       ? `${t(`level.${stamp.level}`)} · ${t("map.toNext", { count: stamp.visits_to_next_level, level: t(`level.${next}`) })}`
       : `${t(`level.${stamp.level}`)} · ${cups}`
     : t("map.firstVisit");
-  const number = String(shop.id % 10000).padStart(4, "0");
 
   return (
     <section className="cafe-card" aria-label={shop.name}>
@@ -77,7 +77,7 @@ export function CafeCard({ shop, stamp, distance, onOpen, onClose }: Props) {
         height={220}
         watermark={shop.neighborhood.name_am || undefined}
         rosette={{ x: 300, y: 92, radius: 38 }}
-        top={[`${t("shop.visaTitle")} · Nº ${number}`]}
+        top={[`${t("shop.visaTitle")} · Nº ${visaNumber(shop.id)}`]}
       >
         <button type="button" className="cafe-slip__close" aria-label={t("map.close")} onClick={onClose}>
           <Icon path={phX} size={18} />
