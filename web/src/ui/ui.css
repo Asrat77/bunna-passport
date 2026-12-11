@@ -21,13 +21,6 @@
   max-width: none;
 }
 
-:root[data-theme="dark"] .screen--glow {
-  background:
-    var(--glow) no-repeat,
-    var(--cover-grain),
-    var(--surface);
-}
-
 .screen--glow > * {
   width: 100%;
   max-width: calc(480px - 2 * var(--gutter));
@@ -75,11 +68,13 @@
   border: 1px solid var(--border);
 }
 
-/*
- * On the passport cover (docs/DESIGN.md §2.2.1) outlines are a faint warm
- * hairline (--border) and borderless controls take --edge, so nothing floats
- * on the dark. The selected one gets a gold-foil hairline.
- */
+/* Mocha surfaces have no outline (docs/DESIGN.md §2.2.1). */
+:root[data-theme="dark"] .card,
+:root[data-theme="dark"] .notice:not(.notice--caution),
+.mocha .card,
+.mocha .notice:not(.notice--caution) {
+  border-color: transparent;
+}
 
 .muted {
   color: var(--muted);
@@ -110,16 +105,13 @@
   font-weight: 600;
 }
 
-/* Selected on the cover reads like Explore's pills: lifted leather and gold foil, not a white slab. */
+/* Selected in dark reads like Explore's pills: a lifted surface and Mocha red, not a white slab. */
 :root[data-theme="dark"] .chip--filter[aria-pressed="true"],
 :root[data-theme="dark"] .segment button[aria-pressed="true"],
-:root[data-theme="dark"] .stats-switch button[aria-selected="true"],
-.mocha .chip--filter[aria-pressed="true"],
-.mocha .segment button[aria-pressed="true"] {
+:root[data-theme="dark"] .stats-switch button[aria-selected="true"] {
   background: var(--mocha-surface-active);
   border-color: transparent;
   color: var(--primary);
-  box-shadow: var(--foil-edge);
 }
 
 /* Two- or three-way switch: language, board scope. */
@@ -128,7 +120,6 @@
   padding: 4px;
   border-radius: 99px;
   background: var(--sunken);
-  box-shadow: var(--edge);
 }
 
 .segment button {
@@ -205,7 +196,7 @@
   padding-right: 2px;
 }
 
-/* Stat strip: a printed slip of passport paper, figures in seal red. */
+/* Stat strip: a printed slip of passport paper, like the cards, figures in seal red. */
 .stat-strip {
   margin: 0;
   display: grid;
@@ -241,6 +232,25 @@
 .stat-strip__label {
   font-size: var(--text-meta);
   color: #806c61;
+}
+
+/*
+ * The dock screens' pixel-art backdrop (DitherBackdrop): fixed under
+ * everything, drawn in blocks and scaled up without smoothing. On paper (the
+ * light theme's Passport and Stats) there is no backdrop.
+ */
+.dither-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+:root:not([data-theme="dark"]):not(.mocha-page) .dither-backdrop {
+  display: none;
 }
 
 /* Shop row */
@@ -416,8 +426,7 @@
 
 .dock__tab[aria-current="page"] {
   background: var(--mocha-surface-active);
-  color: var(--mocha-light);
-  box-shadow: var(--foil-edge);
+  color: var(--mocha-text);
 }
 
 .dock__checkin {
@@ -432,7 +441,7 @@
   font-size: var(--text-body);
   font-weight: 600;
   white-space: nowrap;
-  /* A slip of the passport's paper, so the one action matches the pages. */
+  /* A slip of the passport's paper, like the cards. */
   background: linear-gradient(160deg, #fbf5ea 0%, #efe1cb 100%);
   color: #22140f;
   box-shadow:

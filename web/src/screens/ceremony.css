@@ -246,8 +246,7 @@
   margin-bottom: 8px;
   border-radius: 50%;
   background: var(--mocha-surface);
-  border: 1px solid transparent;
-  box-shadow: var(--foil-edge);
+  border: 1px solid var(--mocha-surface-active);
   color: var(--mocha-light);
   display: flex;
   align-items: center;
