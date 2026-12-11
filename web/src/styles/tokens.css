@@ -1,7 +1,7 @@
 /*
- * Colour tokens, copied from mobile/src/design/tokens.ts (docs/DESIGN.md §2).
- * Light is "Modern Ceremony", dark is "Dark Roast", which now takes its
- * neutrals and red from Mocha so it sits beside Explore. The app keeps its own
+ * Colour tokens, first copied from mobile/src/design/tokens.ts (docs/DESIGN.md §2).
+ * Light is "Modern Ceremony", dark is "Dark Roast", which takes its neutrals
+ * from the passport cover below so it sits beside Explore. The app keeps its own
  * palette rather than Telegram's: [data-theme] on <html> follows the phone.
  */
 :root {
@@ -54,25 +54,37 @@
   --radius-tile: 16px;
   --radius-button: 16px;
   --shadow-float: 0 12px 30px var(--shadow);
+  /* Borderless controls' edge: none on paper, a debossed one on the cover. */
+  --edge: none;
 
   /*
-   * Mocha dither (docs/DESIGN.md §2.2.1): Explore and the dock in both
-   * phone themes. Named here so the dock can use them on any screen.
+   * Passport cover (docs/DESIGN.md §2.2.1): the dark screens are the
+   * passport's leather cover, so the cream paper pages sit on warm roast brown
+   * with gold-foil type rather than on near-black. Explore and the dock use
+   * these in both phone themes; the names stay "mocha" for history.
    */
-  --mocha-bg: #0b0a09;
-  --mocha-surface: #171413;
-  --mocha-surface-active: #2a2421;
-  --mocha-divider: #221e1c;
-  --mocha-text: #f7f3ef;
-  --mocha-text-2: #a8a09a;
-  --mocha-text-3: #8e8781;
+  --mocha-bg: #22150f;
+  --mocha-surface: #301f18;
+  --mocha-surface-active: #432d23;
+  --mocha-divider: rgba(242, 226, 204, 0.09);
+  --mocha-text: #f6ecdd;
+  --mocha-text-2: #cbb6a2;
+  --mocha-text-3: #a7917e;
   --mocha: #a9503a;
-  --mocha-light: #d4917a;
+  --mocha-light: #e6b96a;
   --mocha-silver: #cfc9c4;
-  --mocha-header-ink: #0b0a09;
-  --mocha-header-ink-muted: #5a524d;
-  --mocha-stamp-empty: #3a3431;
-  --mocha-bar: rgba(11, 10, 9, 0.82);
+  --mocha-header-ink: #22140f;
+  --mocha-header-ink-muted: #665047;
+  --mocha-stamp-empty: #5a4436;
+  --mocha-bar: rgba(34, 21, 15, 0.86);
+  /* Selected chips and tabs: a gold-foil hairline pressed into the leather. */
+  --foil-edge: inset 0 0 0 1px rgba(230, 185, 106, 0.42);
+  /* Unselected cover controls: a faint debossed edge so they don't float. */
+  --cover-edge: inset 0 0 0 1px rgba(242, 226, 204, 0.08), inset 0 1px 0 rgba(255, 240, 220, 0.05);
+  /* Leather grain and a little light from above; painted under the cover colour. */
+  --cover-grain:
+    radial-gradient(120% 50% at 50% 0%, rgba(230, 185, 106, 0.07), rgba(230, 185, 106, 0) 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.78 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E");
 
   color-scheme: light;
 }
@@ -94,14 +106,15 @@
   --negative: #f0928d;
   --border: var(--mocha-divider);
   --border-strong: var(--mocha-stamp-empty);
-  --shadow: rgba(0, 0, 0, 0.5);
-  --glow: radial-gradient(140% 52% at 50% -6%, rgba(169, 80, 58, 0.34), rgba(169, 80, 58, 0) 72%);
+  --shadow: rgba(10, 5, 2, 0.55);
+  --glow: radial-gradient(140% 52% at 50% -6%, rgba(230, 185, 106, 0.16), rgba(230, 185, 106, 0) 72%);
   --action: var(--mocha-text);
   --on-action: var(--mocha-bg);
   /* Not-yet seals: the blank coin would sink into near-black. */
   --seal-empty-fill: var(--mocha-surface-active);
   --seal-empty-ring: var(--mocha-text-3);
   --seal-empty-bean: var(--mocha-text-2);
+  --edge: var(--cover-edge);
 
   color-scheme: dark;
 }
@@ -145,14 +158,15 @@
   --negative: #f0928d;
   --border: var(--mocha-divider);
   --border-strong: var(--mocha-stamp-empty);
-  --shadow: rgba(0, 0, 0, 0.5);
+  --shadow: rgba(10, 5, 2, 0.55);
   --action: var(--mocha-text);
   --on-action: var(--mocha-bg);
   /* Not-yet seals: the blank coin would sink into near-black. */
   --seal-empty-fill: var(--mocha-surface-active);
   --seal-empty-ring: var(--mocha-text-3);
   --seal-empty-bean: var(--mocha-text-2);
-  background: var(--surface);
+  --edge: var(--cover-edge);
+  background: var(--cover-grain), var(--surface);
   color: var(--ink);
   color-scheme: dark;
 }

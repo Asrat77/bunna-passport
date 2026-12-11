@@ -110,6 +110,19 @@ roles, the same way `.paper` pins the passport to light. Natively they are
 `mochaTokens` in `mobile/src/design/tokens.ts`, and `mocha` does the mapping.
 On Explore, Telegram's header is set to white so it runs into the dither art.
 
+**Passport cover (Mini App, Dec 2026).** Once the passport's pages became cream
+paper (`.sheet`), the near-black read as a hole behind them, so in `web/` the
+Mocha tokens are now the passport's leather cover and the paper pages sit on
+it: `bg #22150F` with a faint leather grain, `surface #301F18`,
+`surface-active #432D23`, `divider` a warm 9% cream hairline, `text #F6ECDD`,
+`text-2 #CBB6A2`, `text-3 #A7917E`, and gold foil `mocha-light #E6B96A` for the
+headline accent and anything selected. Borderless controls take a faint
+debossed edge (`--edge`), the selected one a gold-foil hairline
+(`--foil-edge`). The dither's white is paper cream `#F7F0E4` (so is Telegram's
+header over it) and its black is transparent, so the cover shows through.
+Stat strips and the dock's Check in button are printed on paper too. The
+native app (`mobile/`) still uses the table below.
+
 | Token | Hex | Use |
 |---|---|---|
 | `bg` | `#0B0A09` | Screen background |
