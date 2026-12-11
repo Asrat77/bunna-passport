@@ -144,7 +144,14 @@ function ShopBody({ shop }: { shop: ShopDetail }) {
 function usefulLandmark(shop: ShopDetail): string | null {
   const landmark = shop.landmark?.trim();
   if (!landmark) return null;
-  const same = (other?: string | null) => !!other && other.trim().toLowerCase() === landmark.toLowerCase();
+  // "Kazanchis, Addis Ababa" names the area and the city, not a landmark.
+  const core = landmark
+    .replace(/(,\s*)?(addis ababa|addis abeba|አዲስ አበባ)\s*$/i, "")
+    .replace(/[,\s]+$/, "")
+    .trim()
+    .toLowerCase();
+  if (!core) return null;
+  const same = (other?: string | null) => !!other && other.trim().toLowerCase() === core;
   if (same(shop.neighborhood.name) || same(shop.neighborhood.name_am) || same(shop.name) || same(shop.name_am)) return null;
   return landmark;
 }
