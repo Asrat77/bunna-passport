@@ -1,8 +1,13 @@
 /* Explore in Mocha dither (docs/DESIGN.md §2.2.1). */
 
-html.mocha-page,
-html.mocha-page body {
+/* The page colour sits on <html> so the fixed dither backdrop can paint over it. */
+html.mocha-page {
   background: var(--mocha-bg);
+}
+
+html.mocha-page body,
+.explore.mocha {
+  background: transparent;
 }
 
 .explore {
