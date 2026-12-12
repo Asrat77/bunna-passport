@@ -166,11 +166,54 @@ html.mocha-page body,
 /* The 44px "See all" target already adds air above the title. */
 .explore > .section-head {
   margin-top: 14px;
-  align-items: baseline;
+  align-items: center;
 }
 
-.explore .section-head .link-button {
+/*
+ * "See all N": a tinted pill in the headline's terracotta so it reads as a
+ * button on the dark Mocha ground (Explore is Mocha in both phone themes).
+ * The 44px row keeps the touch target; the visible pill sits inside it.
+ */
+.explore .see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   min-height: 44px;
+  padding: 0 10px 0 14px;
+  flex-shrink: 0;
+  background: none;
+  border: 0;
+  color: var(--primary);
+  font-size: var(--text-ui);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  position: relative;
+  isolation: isolate;
+}
+
+.explore .see-all::before {
+  content: "";
+  position: absolute;
+  inset: 6px 0;
+  z-index: -1;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+  transition: background 120ms ease;
+}
+
+.explore .see-all:active::before {
+  background: color-mix(in srgb, var(--primary) 26%, transparent);
+}
+
+.explore .see-all:focus-visible {
+  outline: none;
+}
+
+.explore .see-all:focus-visible::before {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 .explore .section-title {
