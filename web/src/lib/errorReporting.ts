@@ -9,7 +9,17 @@ import { api } from "@/api/client";
 const MAX_REPORTS_PER_LOAD = 5;
 
 /** Not bugs in Bunna: browser quirks and errors from scripts we don't own. */
-const IGNORED = [/^Script error\.?$/i, /ResizeObserver loop/i, /^Load failed$/i, /Failed to fetch/i, /NetworkError/i];
+const IGNORED = [
+  /^Script error\.?$/i,
+  /ResizeObserver loop/i,
+  /^Load failed$/i,
+  /Failed to fetch/i,
+  /NetworkError/i,
+  // A lazily loaded file (the maps) that a deploy removed from under an open
+  // app, or a dropped connection. The screens fall back to a drawn map.
+  /Importing a module script failed/i,
+  /error loading dynamically imported module/i,
+];
 
 const sent = new Set<string>();
 let screen = "launch";

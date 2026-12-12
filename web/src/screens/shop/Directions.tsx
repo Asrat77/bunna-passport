@@ -6,6 +6,7 @@ import { formatMeters } from "@/lib/distance";
 import { openInMaps } from "@/lib/maps";
 import type { Fix } from "@/location/locate";
 import { useMapStyle } from "@/screens/map/useMapStyle";
+import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Icon } from "@/ui/Icon";
 import { phArrowRight, phMapPin, phNavigationArrow } from "@/ui/icons";
 
@@ -38,9 +39,11 @@ export function Directions({ shop, landmark, fix, distance, stamped }: Props) {
       ) : null}
       <button type="button" className="cafe-map" onClick={() => openInMaps(shop)} aria-label={t("shop.stepOpenMaps")}>
         {styleUrl && !failed ? (
-          <Suspense fallback={sketch}>
-            <CafeMap shop={shop} stamped={stamped} fix={fix} distance={distance} styleUrl={styleUrl} onFail={() => setFailed(true)} />
-          </Suspense>
+          <ErrorBoundary fallback={sketch}>
+            <Suspense fallback={sketch}>
+              <CafeMap shop={shop} stamped={stamped} fix={fix} distance={distance} styleUrl={styleUrl} onFail={() => setFailed(true)} />
+            </Suspense>
+          </ErrorBoundary>
         ) : (
           sketch
         )}
