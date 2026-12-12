@@ -33,6 +33,12 @@
   max-width: 340px;
   flex-shrink: 0;
   text-align: left;
+  /*
+   * The visa is glass, and the pixel dither behind it is cream at the top,
+   * which washed out the café's name. A dark underlay keeps the glass's sheen
+   * and makes everything printed on it read.
+   */
+  background: linear-gradient(rgba(14, 12, 11, 0.78), rgba(14, 12, 11, 0.78)), var(--paper-face);
 }
 
 .ceremony__visa-head {
@@ -65,7 +71,6 @@
 .ceremony__visa .ceremony__stamp {
   align-self: center;
   margin: 2px 0 0 40px;
-  mix-blend-mode: multiply;
 }
 
 .ceremony__visa-foot {

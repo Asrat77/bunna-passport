@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api/client";
 import { ApiRequestError } from "@/api/errors";
 import type { OpaqueId, PriceBand, Shop } from "@/api/types";
 import { useCatalog } from "@/data/queries";
-import { useI18n } from "@/i18n/context";
+import { useI18n, type Key } from "@/i18n/context";
 import type { Coordinate } from "@/lib/distance";
+import { useLocation } from "@/location/LocationProvider";
 import { useNavigation } from "@/nav/Navigation";
 import { BackControl, PrimaryAction, SecondaryAction } from "@/telegram/buttons";
 import { hapticError } from "@/telegram/haptics";
@@ -15,6 +16,17 @@ import { AreaField, FormError, HoursField, PhotoField, PinField, PriceField, sen
 import { DEFAULT_HOURS, hoursValid, nearestNeighborhood, neighborhoodsOf, submissionFor, type HoursForm } from "./form";
 import { Sent } from "./Sent";
 import "./contribute.css";
+
+type Step = "pin" | "name" | "nameAm" | "landmark" | "area" | "hours";
+
+/** What the main button says while a step is still missing. */
+const STEP_LABEL: Record<Exclude<Step, "pin">, Key> = {
+  name: "addCafe.next.name",
+  nameAm: "addCafe.next.nameAm",
+  landmark: "addCafe.next.landmark",
+  area: "addCafe.next.area",
+  hours: "addCafe.next.hours",
+};
 
 /**
  * Adding a café asks for what a moderator can't work out alone: both names,
@@ -46,8 +58,31 @@ export function AddCafe({ cafeName: initialName = "" }: { cafeName?: string }) {
     if (pin && neighborhoodId === null) setNeighborhoodId(nearestNeighborhood(shops, pin));
   }, [pin, neighborhoodId, shops]);
 
-  const complete =
-    name.trim().length > 0 && nameAm.trim().length > 0 && landmark.trim().length > 0 && neighborhoodId !== null && pin !== null && hoursValid(hours);
+  // The main button always does something: until the form is done it names
+  // the next missing step and takes you there, and for the pin it locates.
+  const next: Step | null = !pin
+    ? "pin"
+    : !name.trim()
+      ? "name"
+      : !nameAm.trim()
+        ? "nameAm"
+        : !landmark.trim()
+          ? "landmark"
+          : neighborhoodId === null
+            ? "area"
+            : !hoursValid(hours)
+              ? "hours"
+              : null;
+  const form = useRef<HTMLElement>(null);
+  const locatePin = useRef<() => void>(null);
+  const locating = useLocation().status === "locating";
+
+  function goTo(step: Step) {
+    const field = form.current?.querySelector<HTMLElement>(`[data-field="${step}"]`);
+    field?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (step === "pin") return locatePin.current?.();
+    field?.querySelector<HTMLElement>("input, select")?.focus({ preventScroll: true });
+  }
 
   const send = useMutation({
     mutationFn: async (override: boolean) => {
@@ -93,15 +128,22 @@ export function AddCafe({ cafeName: initialName = "" }: { cafeName?: string }) {
   }
 
   return (
-    <main className="screen contribute">
+    <main className="screen contribute" ref={form}>
       <BackControl onBack={back} label={t("common.back")} />
       <Headline first={t("addCafe.titleA")} second={t("addCafe.titleB")} size={30} />
       <p className="contribute__body">{t("addCafe.body")}</p>
 
-      <PinField label={t("contribute.location")} idle={t("addCafe.pinIdle")} value={pin} onChange={setPin} />
-      <TextField label={t("contribute.name")} value={name} onChange={setName} />
-      <TextField label={t("contribute.nameAm")} value={nameAm} onChange={setNameAm} lang="am" />
-      <TextField label={t("contribute.landmark")} hint={t("contribute.landmarkHint")} value={landmark} onChange={setLandmark} maxLength={200} />
+      <PinField ref={locatePin} label={t("contribute.location")} idle={t("addCafe.pinIdle")} value={pin} onChange={setPin} />
+      <TextField field="name" label={t("contribute.name")} value={name} onChange={setName} />
+      <TextField field="nameAm" label={t("contribute.nameAm")} value={nameAm} onChange={setNameAm} lang="am" />
+      <TextField
+        field="landmark"
+        label={t("contribute.landmark")}
+        hint={t("contribute.landmarkHint")}
+        value={landmark}
+        onChange={setLandmark}
+        maxLength={200}
+      />
       <AreaField areas={areas} value={neighborhoodId} onChange={setNeighborhoodId} />
       <HoursField value={hours} onChange={setHours} />
       <PriceField value={priceBand} onChange={setPriceBand} />
@@ -112,10 +154,13 @@ export function AddCafe({ cafeName: initialName = "" }: { cafeName?: string }) {
       ) : null}
 
       <PrimaryAction
-        text={complete ? t("addCafe.send") : t("addCafe.incomplete")}
-        disabled={!complete}
-        loading={send.isPending}
-        onClick={() => complete && !send.isPending && send.mutate(false)}
+        text={next === null ? t("addCafe.send") : next === "pin" ? t("contribute.pinHere") : t(STEP_LABEL[next])}
+        loading={send.isPending || (next === "pin" && locating)}
+        onClick={() => {
+          if (send.isPending) return;
+          if (next) return goTo(next);
+          send.mutate(false);
+        }}
       />
     </main>
   );

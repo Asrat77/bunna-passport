@@ -22,7 +22,7 @@ export class LocationError extends Error {
  */
 export async function locate(): Promise<Fix> {
   if (locationManager.requestLocation.isAvailable()) {
-    const data = (await locationManager.requestLocation()) as
+    const data = (await withTimeout(locationManager.requestLocation(), 20_000)) as
       | { latitude: number; longitude: number; horizontal_accuracy?: number | null }
       | null;
     if (!data) {
@@ -53,6 +53,26 @@ export async function locate(): Promise<Fix> {
           ),
         ),
       { enableHighAccuracy: true, timeout: 15_000, maximumAge: 10_000 },
+    );
+  });
+}
+
+/**
+ * Some Android clients never answer a location request that was dismissed,
+ * which left the button spinning for good. Give up and let them try again.
+ */
+function withTimeout<T>(request: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(() => reject(new LocationError("timeout")), ms);
+    request.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error instanceof Error ? error : new Error(String(error)));
+      },
     );
   });
 }

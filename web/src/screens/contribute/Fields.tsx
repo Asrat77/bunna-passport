@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Neighborhood, OpaqueId, PriceBand, Weekday } from "@/api/types";
 import { ApiRequestError } from "@/api/errors";
 import { useI18n, type Key } from "@/i18n/context";
@@ -17,16 +17,19 @@ export function TextField({
   onChange,
   lang,
   maxLength = 120,
+  field,
 }: {
   label: string;
   hint?: string;
+  /** Lets a screen find the field to point someone at it. */
+  field?: string;
   value: string;
   onChange: (next: string) => void;
   lang?: string;
   maxLength?: number;
 }) {
   return (
-    <label className="form-field">
+    <label className="form-field" data-field={field}>
       <span className="form-field__label">{label}</span>
       <input type="text" value={value} lang={lang} maxLength={maxLength} onChange={(event) => onChange(event.target.value)} />
       {hint ? <span className="form-field__hint">{hint}</span> : null}
@@ -45,7 +48,7 @@ export function AreaField({
 }) {
   const { t, language } = useI18n();
   return (
-    <label className="form-field">
+    <label className="form-field" data-field="area">
       <span className="form-field__label">{t("contribute.area")}</span>
       <select value={value ?? ""} onChange={(event) => onChange(Number(event.target.value))}>
         {value === null ? <option value="">{t("contribute.areaPick")}</option> : null}
@@ -92,7 +95,7 @@ export function HoursField({ value, onChange }: { value: HoursForm; onChange: (n
   const toggle = (day: Weekday) =>
     onChange({ ...value, days: value.days.includes(day) ? value.days.filter((d) => d !== day) : [...value.days, day] });
   return (
-    <fieldset className="form-field">
+    <fieldset className="form-field" data-field="hours">
       <legend className="form-field__label">{t("contribute.hours")}</legend>
       <div className="hours-times">
         <label>
@@ -124,18 +127,21 @@ type PinState = "idle" | "locating" | "vague" | "failed" | "set";
 
 /**
  * "The café is here": the person's own position becomes the pin. Nothing is
- * typed and nothing is dragged, which is what keeps the map honest.
+ * typed and nothing is dragged, which is what keeps the map honest. `ref`
+ * lets the screen's main button ask for the position too.
  */
 export function PinField({
   label,
   idle,
   value,
   onChange,
+  ref,
 }: {
   label: string;
   idle: string;
   value: Coordinate | null;
   onChange: (pin: Coordinate | null) => void;
+  ref?: Ref<() => void>;
 }) {
   const { t } = useI18n();
   const { refresh } = useLocation();
@@ -159,6 +165,8 @@ export function PinField({
     onChange({ latitude: fix.latitude, longitude: fix.longitude });
   }
 
+  useImperativeHandle(ref, () => () => void locate());
+
   const status: Record<PinState, string> = {
     idle,
     locating: t("contribute.pinLocating"),
@@ -168,7 +176,7 @@ export function PinField({
   };
 
   return (
-    <fieldset className="form-field">
+    <fieldset className="form-field" data-field="pin">
       <legend className="form-field__label">{label}</legend>
       <div className={`pin-field pin-field--${state}`}>
         <span className="pin-field__status" role="status">
