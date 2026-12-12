@@ -18,5 +18,8 @@ export const palette: Record<ColorScheme, Chrome> = {
 /** Mocha screens (Explore, the ceremony) in either phone theme. */
 export const mochaPalette: Chrome = palette.dark;
 
-/** Telegram chrome on Mocha screens: paper cream over the dither header, Mocha below. */
-export const mochaChrome = { header: "#F7F0E4", background: mochaPalette.surface } as const satisfies Record<string, Hex>;
+/**
+ * Telegram chrome on Mocha screens: Explore's header is paper cream, running
+ * into its dither; the ceremony's is Mocha, over the dark-sky ridge.
+ */
+export const mochaChrome = { header: "#F7F0E4", nightHeader: mochaPalette.surface, background: mochaPalette.surface } as const satisfies Record<string, Hex>;

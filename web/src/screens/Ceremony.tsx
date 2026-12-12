@@ -5,7 +5,7 @@ import type { Badge, CheckInResult } from "@/api/types";
 import { badgeText } from "@/data/badges";
 import { useMyDoodle } from "@/data/me";
 import { useCatalog, usePassport } from "@/data/queries";
-import dither from "@/assets/dither-mocha-240.png";
+import dither from "@/assets/dither-ridge-240.png";
 import { BadgeMark } from "@/design/badge/BadgeMark";
 import { Doodle } from "@/design/doodle/Doodle";
 import { LEVEL_THRESHOLDS, nextLevel, visitsToNextLevel } from "@/design/seal/levels";
@@ -43,7 +43,8 @@ const celebrated = new Set<number>();
  * The stamp ceremony for a first visit, and the compact "+1 cup" tick for a
  * repeat one. The doodle card only appears on the first cup of the coffee
  * day, since that's the only time it wakes. Both are Mocha in either phone
- * theme, under the same dither header as Explore (docs/DESIGN.md §2.2.1).
+ * theme, under Explore's dither ridge with its cream sky turned to night
+ * (docs/DESIGN.md §2.2.1).
  */
 export function Ceremony({
   checkIn,
@@ -65,7 +66,7 @@ export function Ceremony({
   const [replay] = useState(() => celebrated.has(checkIn.id));
   const [phase, setPhase] = useState<"pressing" | "settled">(replay || reducedMotion() ? "settled" : "pressing");
   const [canSkip, setCanSkip] = useState(false);
-  useMochaChrome();
+  useMochaChrome("night");
 
   const badges = checkIn.badges_earned ?? [];
 
