@@ -7,12 +7,13 @@ export type ColorScheme = "light" | "dark";
 
 type Hex = `#${string}`;
 
-type Chrome = { surface: Hex; action: Hex; onAction: Hex };
+/** `link` is the clay a text-only button is drawn in, such as "Share card". */
+type Chrome = { surface: Hex; action: Hex; onAction: Hex; link: Hex };
 
 /** Dark is Mocha's neutrals, so it matches the Mocha screens below. */
 export const palette: Record<ColorScheme, Chrome> = {
-  light: { surface: "#F6F0E6", action: "#872F1D", onAction: "#FFF8ED" },
-  dark: { surface: "#0B0A09", action: "#F7F3EF", onAction: "#0B0A09" },
+  light: { surface: "#F6F0E6", action: "#872F1D", onAction: "#FFF8ED", link: "#872F1D" },
+  dark: { surface: "#0B0A09", action: "#F7F3EF", onAction: "#0B0A09", link: "#E39A7D" },
 };
 
 /** Mocha screens (Explore, the ceremony) in either phone theme. */

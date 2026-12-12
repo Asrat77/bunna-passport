@@ -299,7 +299,7 @@ export function Ceremony({
       {reviewCard}
 
       {phase === "pressing" && canSkip ? <span className="visually-hidden">{t("ceremony.tapToSkip")}</span> : null}
-      <SecondaryAction text={t("ceremony.share")} onClick={share} />
+      <SecondaryAction text={t("ceremony.share")} onClick={share} mocha />
       <PrimaryAction text={t("ceremony.done")} onClick={done} mocha />
     </main>
   );
