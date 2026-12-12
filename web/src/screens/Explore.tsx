@@ -1,4 +1,4 @@
-import { phCoffeeBean, phCrosshair, phMagnifyingGlass, phMapTrifold, phPlusCircle } from "@/ui/icons";
+import { phCoffeeBean, phCrosshair, phMagnifyingGlass, phMapTrifold, phCaretRight, phPlusCircle } from "@/ui/icons";
 import { useMemo, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { activeFilterCount, NO_FILTERS, setCafeFilters, useCafeFilters, type CafeFilters } from "@/data/cafeFilters";
@@ -128,8 +128,9 @@ export function Explore() {
       <div className="section-head">
         <h2 className="section-title">{title}</h2>
         {ranked.length > PREVIEW_COUNT ? (
-          <button type="button" className="link-button" onClick={() => push({ name: "cafes", query, filter })}>
+          <button type="button" className="see-all" onClick={() => push({ name: "cafes", query, filter })}>
             {t("explore.seeAll", { count: ranked.length.toLocaleString() })}
+            <Icon path={phCaretRight} size={14} />
           </button>
         ) : null}
       </div>
