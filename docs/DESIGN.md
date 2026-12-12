@@ -159,8 +159,13 @@ Layout rules:
   Distance is set in Geist Mono Medium. The second name shows only when it is
   in the other script. "Open" isn't repeated on every row; only closing soon
   and closed show.
-- Check-in ceremony (Mini App): the same dither header in both phone themes.
-  The "+1 cup" tick is a 96pt `surface` circle with a `surface-active` ring
+- Check-in ceremony (Mini App): the same dither ridge in both phone themes,
+  with its cream sky turned to night (`dither-ridge-240.png`: the cream and
+  the bottom mocha are transparent, so only the clay ridge and a few light
+  specks sit on `bg`), and Telegram's header in `bg` rather than cream. The
+  visa card is smoked glass over a dark underlay so its name reads over the
+  ridge. "Share card" is Telegram's secondary button with its text in clay
+  (`#E39A7D`), never the phone theme's link colour. The "+1 cup" tick is a 96pt `surface` circle with a `surface-active` ring
   and a `mocha-light` check, sitting where the dither meets `bg`; a new stamp
   presses onto a passport-paper disc instead. The area ring and doodle cards
   are flat `surface` blocks (radius 16), and Done is `text` with dark type.
