@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/context";
 import { formatMeters, type Coordinate } from "@/lib/distance";
 import type { Fix } from "@/location/locate";
 import { useMapStyle } from "@/screens/map/useMapStyle";
+import { ErrorBoundary } from "@/ui/ErrorBoundary";
 import { Icon } from "@/ui/Icon";
 
 // MapLibre is most of the bundle, so the sketch shows until it has loaded.
@@ -40,16 +41,20 @@ export function Radar({ fix, candidates, selectedId }: Props) {
   return (
     <div className="radar card">
       {showMap ? (
-        <Suspense fallback={sketch}>
-          <CheckInMap
+        // A deploy can remove the map's file from under an open app; the
+        // sketch keeps check-in working rather than crashing the screen.
+        <ErrorBoundary fallback={sketch}>
+          <Suspense fallback={sketch}>
+            <CheckInMap
             fix={fix}
             candidates={candidates}
             selectedId={selectedId}
             styleUrl={styleUrl}
             description={description}
             onFail={() => setMapFailed(true)}
-          />
-        </Suspense>
+            />
+          </Suspense>
+        </ErrorBoundary>
       ) : (
         sketch
       )}

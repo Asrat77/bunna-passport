@@ -8,6 +8,11 @@ describe("shouldReport", () => {
     expect(shouldReport("TypeError: Failed to fetch", new Set())).toBe(false);
   });
 
+  it("skips a lazily loaded file that a deploy removed", () => {
+    expect(shouldReport("TypeError: Importing a module script failed.", new Set())).toBe(false);
+    expect(shouldReport("TypeError: Failed to fetch dynamically imported module: https://x/app/assets/CheckInMap.js", new Set())).toBe(false);
+  });
+
   it("sends each error once and stops after five", () => {
     expect(shouldReport("TypeError: x is undefined", new Set())).toBe(true);
     expect(shouldReport("TypeError: x is undefined", new Set(["TypeError: x is undefined"]))).toBe(false);
