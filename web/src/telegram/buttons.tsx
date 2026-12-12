@@ -80,22 +80,26 @@ export function PrimaryAction({ text, onClick, disabled = false, loading = false
 /**
  * A second action beside the main one, such as "Share card" on the ceremony.
  * Uses Telegram's SecondaryButton from Bot API 7.10, otherwise an in-page
- * outlined button.
+ * outlined button. Its text is our clay: left alone, Telegram paints it in
+ * the phone theme's link colour, a purple on some Android themes.
  */
-export function SecondaryAction({ text, onClick, disabled = false, loading = false }: ActionProps) {
+export function SecondaryAction({ text, onClick, disabled = false, loading = false, mocha = false }: PrimaryProps) {
+  const scheme = useScheme();
   const native = useSignal(secondaryButton.setParams.isAvailable);
   const handler = useLatest(onClick);
 
   useEffect(() => {
     if (!native) return;
+    const { link } = mocha ? mochaPalette : palette[scheme];
     secondaryButton.setParams({
       text,
+      textColor: link,
       isVisible: true,
       isEnabled: !disabled,
       isLoaderVisible: loading,
       position: "left",
     });
-  }, [native, text, disabled, loading]);
+  }, [native, scheme, mocha, text, disabled, loading]);
 
   useEffect(() => {
     if (!native) return;

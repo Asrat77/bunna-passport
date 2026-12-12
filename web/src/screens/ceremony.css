@@ -1,4 +1,4 @@
-/* The ceremony in Mocha dither, under Explore's header (docs/DESIGN.md §2.2.1). */
+/* The ceremony in Mocha, under Explore's dither ridge at night (docs/DESIGN.md §2.2.1). */
 .ceremony {
   position: relative;
   isolation: isolate;
@@ -34,8 +34,8 @@
   flex-shrink: 0;
   text-align: left;
   /*
-   * The visa is glass, and the pixel dither behind it is cream at the top,
-   * which washed out the café's name. A dark underlay keeps the glass's sheen
+   * The visa is glass, and the ridge's pale glow behind it washed out the
+   * café's name. A dark underlay keeps the glass's sheen
    * and makes everything printed on it read.
    */
   background: linear-gradient(rgba(14, 12, 11, 0.78), rgba(14, 12, 11, 0.78)), var(--paper-face);
