@@ -85,6 +85,7 @@ class Badge < ApplicationRecord
 
   has_many :awards, dependent: :destroy
   has_many :users, through: :awards
+  belongs_to :neighborhood, optional: true
 
   validates :slug, :name, :description, :artwork_key, :criterion, presence: true
   validates :slug, uniqueness: true
@@ -112,6 +113,20 @@ class Badge < ApplicationRecord
         name: name, description: description, tier: tier,
         artwork_key: "#{slug}-shops", criterion: CHALLENGE,
         shop_ids: shops.map(&:id), threshold: shops.size,
+        starts_at: starts_at, ends_at: ends_at, neighborhood: nil
+      )
+    end
+  end
+
+  # Sets up a time-boxed area challenge such as Bole 5: a stamp at any `count`
+  # different cafés in one neighbourhood between the two times. Running it
+  # again with the same slug updates it; awards already given stay.
+  def self.install_area_challenge!(slug:, name:, description:, neighborhood:, count:, starts_at:, ends_at:, tier: "gold")
+    find_or_initialize_by(slug: slug).tap do |badge|
+      badge.update!(
+        name: name, description: description, tier: tier,
+        artwork_key: "#{slug}-shops", criterion: CHALLENGE,
+        neighborhood: neighborhood, shop_ids: nil, threshold: count,
         starts_at: starts_at, ends_at: ends_at
       )
     end
@@ -119,6 +134,11 @@ class Badge < ApplicationRecord
 
   def challenge?
     criterion == CHALLENGE
+  end
+
+  # Any cafés in a neighbourhood count, rather than a fixed list.
+  def area_challenge?
+    challenge? && neighborhood_id.present?
   end
 
   def challenge_open?(at = Time.current)
@@ -132,8 +152,11 @@ class Badge < ApplicationRecord
     !challenge? || earned || challenge_open?(at)
   end
 
+  # The cafés on a list challenge. An area challenge has no list: any café in
+  # its neighbourhood counts.
   def challenge_shops
     return Shop.none unless challenge?
+    return Shop.where(neighborhood_id: neighborhood_id).includes(:neighborhood) if area_challenge?
 
     Shop.where(id: shop_ids).includes(:neighborhood)
   end
@@ -142,7 +165,9 @@ class Badge < ApplicationRecord
   def challenge_shop_ids_visited_by(user)
     return [] unless challenge?
 
-    user.check_ins.verified.where(shop_id: shop_ids, occurred_at: starts_at...ends_at).distinct.pluck(:shop_id)
+    visits = user.check_ins.verified.where(occurred_at: starts_at...ends_at)
+    visits = area_challenge? ? visits.joins(:shop).where(shops: { neighborhood_id: neighborhood_id }) : visits.where(shop_id: shop_ids)
+    visits.distinct.pluck(:shop_id)
   end
 
   def self.install_defaults!
@@ -163,7 +188,7 @@ class Badge < ApplicationRecord
     when "unique_shops" then user.stamps_count
     when "approved_contributions" then user.contributions.accepted.count
     when "referrals" then user.rewarded_referrals.count
-    when CHALLENGE then challenge_shop_ids_visited_by(user).size
+    when CHALLENGE then [ challenge_shop_ids_visited_by(user).size, threshold ].min
     else 0
     end
   end
@@ -190,8 +215,12 @@ class Badge < ApplicationRecord
 
   private
     def challenge_is_complete
-      errors.add(:shop_ids, "must list the challenge's cafés") if Array(shop_ids).empty?
-      errors.add(:threshold, "must equal the number of cafés") if threshold != Array(shop_ids).size
+      if area_challenge?
+        errors.add(:shop_ids, "must be empty on an area challenge") if Array(shop_ids).any?
+      else
+        errors.add(:shop_ids, "must list the challenge's cafés") if Array(shop_ids).empty?
+        errors.add(:threshold, "must equal the number of cafés") if threshold != Array(shop_ids).size
+      end
       errors.add(:ends_at, "must come after starts_at") unless starts_at && ends_at && ends_at > starts_at
     end
 end

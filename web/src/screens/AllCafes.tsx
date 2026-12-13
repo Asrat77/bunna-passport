@@ -42,7 +42,7 @@ function initialFilters(route: CafesRoute): Filters {
       query: route.query ?? "",
       jebena: route.filter === "jebena",
       visited: route.filter === "notYet" ? false : null,
-      neighborhoodId: null,
+      neighborhoodId: route.neighborhoodId ?? null,
       sort: "nearest",
       page: 0,
       scrollY: 0,

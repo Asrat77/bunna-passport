@@ -434,3 +434,25 @@
   background: var(--accent);
   color: #22140f;
 }
+
+/* An area challenge such as Bole 5: slots, then the way to the next café. */
+.challenge--area {
+  padding-bottom: 14px;
+}
+
+.challenge__find {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+  font: inherit;
+  font-size: var(--text-ui);
+  font-weight: 600;
+  cursor: pointer;
+}

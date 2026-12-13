@@ -2405,7 +2405,7 @@ components:
             - { type: string, format: date-time }
             - type: "null"
         challenge:
-          description: Only on a time-boxed challenge badge such as Bole 10. Verified visits to these cafés between starts_at and ends_at count toward it.
+          description: Only on a time-boxed challenge badge. On a list challenge such as Bole 10, verified visits to the listed cafés between starts_at and ends_at count, and shops lists them all. On an area challenge such as Bole 5, a verified visit to any café in the neighborhood counts, and shops lists only the ones the viewer has stamped so far.
           type: object
           required: [starts_at, ends_at, shops]
           properties:
@@ -2421,3 +2421,6 @@ components:
                   name: { type: string }
                   name_am: { type: [string, "null"] }
                   visited: { type: boolean, description: Whether the viewer has a verified visit there inside the window. }
+            neighborhood:
+              description: Only on an area challenge. Any café here counts, up to the badge's threshold.
+              $ref: "#/components/schemas/Neighborhood"

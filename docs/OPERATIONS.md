@@ -435,7 +435,18 @@ bin/kamal app exec 'bin/rails bunna:challenge SHOPS=slug-1,slug-2,... STARTS=202
 ```
 
 Dates are Addis time and `ENDS` is the first day after it closes. Running it
-again changes the list or dates. The badge stays hidden until `STARTS`, sits
+again changes the list or dates.
+
+**Bole 5.** The same kind of badge, but any cafés in one neighbourhood count:
+a stamp at 5 different Bole cafés from Sat Dec 19 to Sat Jan 2. A migration
+installs it with the deploy, so there is nothing to run. To change it:
+
+```sh
+bin/kamal app exec 'bin/rails bunna:challenge SLUG=bole-5 NAME="Bole 5" NEIGHBORHOOD=Bole COUNT=5 STARTS=2026-12-19 ENDS=2027-01-03'
+```
+
+While it runs, the Passport tab shows five stamp slots that fill as people
+check in, and every Bole café page says whether a stamp there counts. The badge stays hidden until `STARTS`, sits
 at the front of the Passport tab while it runs, with the cafés still to visit,
 and afterwards stays only on the shelves of people who earned it.
 

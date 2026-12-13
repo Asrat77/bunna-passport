@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_090100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -65,6 +65,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_080000) do
     t.datetime "starts_at"
     t.datetime "ends_at"
     t.json "shop_ids"
+    t.integer "neighborhood_id"
+    t.index ["neighborhood_id"], name: "index_badges_on_neighborhood_id"
     t.index ["slug"], name: "index_badges_on_slug", unique: true
     t.check_constraint "threshold > 0", name: "badges_threshold"
   end
@@ -431,6 +433,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_080000) do
   add_foreign_key "awards", "badges"
   add_foreign_key "awards", "check_ins"
   add_foreign_key "awards", "users"
+  add_foreign_key "badges", "neighborhoods"
   add_foreign_key "check_in_reactions", "check_ins"
   add_foreign_key "check_in_reactions", "users"
   add_foreign_key "check_ins", "shops"
