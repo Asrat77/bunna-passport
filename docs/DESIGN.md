@@ -466,6 +466,12 @@ Total ≤ 2.5s to actionable. Skippable by tap anywhere from 0.8s.
 - Categories at launch (definitions live server-side): breadth (stamps,
   neighborhoods), volume (cups, streaks), contribution (approved shops,
   photos, edits), founding (seeded contributors).
+- Time-boxed challenges lead the Passport tab while they run. A list
+  challenge (Bole 10) ticks off its cafés; an area challenge (Bole 5, any five
+  Bole cafés) shows blank stamp slots, dashed like a visa page's boxes, that
+  strike in gold as they fill, with the cafés that filled them and a way to
+  find the next one. Every café that counts carries a gold note under its
+  stamp band saying whether a stamp there counts or already did.
 
 ### 6.4 Streaks — forgiving by design
 

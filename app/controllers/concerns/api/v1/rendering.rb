@@ -206,14 +206,22 @@ module Api::V1::Rendering
       progress.nil? ? data : data.merge(progress: progress)
     end
 
+    # A list challenge sends every café on its list; an area challenge sends
+    # only the cafés the viewer has stamped so far, since any café in the
+    # neighbourhood counts.
     def challenge_json(badge)
       visited = Current.user ? badge.challenge_shop_ids_visited_by(Current.user).to_set : Set.new
-      {
+      shops = badge.area_challenge? ? Shop.where(id: visited.to_a) : badge.challenge_shops
+      data = {
         starts_at: badge.starts_at.iso8601,
         ends_at: badge.ends_at.iso8601,
-        shops: badge.challenge_shops.sort_by(&:name).map do |shop|
+        shops: shops.sort_by(&:name).map do |shop|
           { id: shop.id, name: shop.name, name_am: shop.name_am, visited: visited.include?(shop.id) }
         end
       }
+      return data unless badge.area_challenge?
+
+      area = badge.neighborhood
+      data.merge(neighborhood: { id: area.id, name: area.name, name_am: area.name_am })
     end
 end
