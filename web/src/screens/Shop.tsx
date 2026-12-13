@@ -15,6 +15,7 @@ import { ShopMenu } from "./menu/Menu";
 import { ReviewComposer } from "./review/ReviewComposer";
 import { ReviewHighlights, ScoreLine, ShopReviews, useVisitToReview } from "./review/ShopReviews";
 import { Directions } from "./shop/Directions";
+import { ChallengeNote } from "./shop/ChallengeNote";
 import { Amenities, Facts, FriendsHere, Hours, StampBand } from "./shop/parts";
 import { VisaHero } from "./shop/VisaHero";
 import "./shop.css";
@@ -77,6 +78,8 @@ function ShopBody({ shop }: { shop: ShopDetail }) {
       />
 
       <StampBand stamp={stamp} onShare={() => push({ name: "share", target: { shopId: shop.id }, shopName: shop.name })} />
+
+      <ChallengeNote shop={shop} />
 
       {visitToReview ? <ReviewComposer key={visitToReview.id} visit={visitToReview} /> : null}
 

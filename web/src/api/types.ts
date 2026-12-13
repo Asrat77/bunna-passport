@@ -236,15 +236,21 @@ export type Badge = {
   tier: StampLevel | null;
   threshold: number;
   earned_at: Timestamp | null;
-  /** Only on a time-boxed challenge such as Bole 10. */
+  /** Only on a time-boxed challenge such as Bole 10 or Bole 5. */
   challenge?: BadgeChallenge;
 };
 
-/** Visit every café on the list between the two times. */
+/**
+ * A stamp at the cafés between the two times. A list challenge (Bole 10)
+ * lists every café that counts; an area challenge (Bole 5) has a
+ * neighborhood, any café there counts up to the threshold, and shops lists
+ * only the ones the viewer has stamped so far.
+ */
 export type BadgeChallenge = {
   starts_at: Timestamp;
   ends_at: Timestamp;
   shops: { id: OpaqueId; name: string; name_am: string | null; visited: boolean }[];
+  neighborhood?: { id: OpaqueId; name: string; name_am: string | null };
 };
 
 /** GET /badges: every badge, with how far the viewer has got. */

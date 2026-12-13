@@ -533,3 +533,41 @@
   margin: 0;
   font-size: var(--text-body);
 }
+
+/* A running challenge this café counts toward (ChallengeNote.tsx). */
+.challenge-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in srgb, #ddae3e 45%, var(--border));
+  background: linear-gradient(135deg, color-mix(in srgb, #ddae3e 16%, transparent), transparent 70%), var(--raised);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.challenge-note__text {
+  display: flex;
+  flex: 1 1 180px;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.challenge-note__title {
+  font-size: var(--text-ui);
+  font-weight: 700;
+}
+
+.challenge-note__meta {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.challenge-note > svg {
+  color: var(--muted);
+}
