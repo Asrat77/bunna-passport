@@ -23,7 +23,7 @@ class Report < ApplicationRecord
 
   scope :reverse_chronologically, -> { order(created_at: :desc) }
 
-  def uphold!(by:)
+  def uphold!(by:, reason: nil)
     raise NotAuthorized unless by&.moderator?
     raise AlreadyReviewed unless pending?
 
@@ -32,7 +32,7 @@ class Report < ApplicationRecord
       reported = reported_user
       level_was = reported&.trust_level
       reported&.update!(trust_level: :newcomer, trust_granted_at: nil)
-      AuditEvent.record!("report.upheld", target: self, actor: by,
+      AuditEvent.record!("report.upheld", target: self, actor: by, reason: reason,
         before: reported && { reported_user_id: reported.id, trust_level: level_was },
         after: reported && { reported_user_id: reported.id, trust_level: "newcomer" })
       # A reported review comes down; the visit and its stamp still count.
@@ -40,17 +40,17 @@ class Report < ApplicationRecord
     end
   end
 
-  def dismiss!(by:)
+  def dismiss!(by:, reason: nil)
     raise NotAuthorized unless by&.moderator?
     raise AlreadyReviewed unless pending?
 
     transaction do
       update!(status: :dismissed, reviewed_by: by, reviewed_at: Time.current)
-      AuditEvent.record!("report.dismissed", target: self, actor: by)
+      AuditEvent.record!("report.dismissed", target: self, actor: by, reason: reason)
     end
   end
 
-  def reverse!(by:)
+  def reverse!(by:, reason: nil)
     raise NotAuthorized unless by&.moderator?
     raise AlreadyPending if pending?
 
@@ -59,7 +59,7 @@ class Report < ApplicationRecord
       was = status
       update!(status: :pending, reviewed_by: nil, reviewed_at: nil)
       restore_review if was_upheld
-      AuditEvent.record!("report.reversed", target: self, actor: by, before: { status: was }, after: { status: "pending" })
+      AuditEvent.record!("report.reversed", target: self, actor: by, before: { status: was }, after: { status: "pending" }, reason: reason)
     end
   end
 

@@ -23,10 +23,7 @@ class Console::UsersController < Console::BaseController
 
     respond_to do |format|
       format.html do
-        @total = users.count
-        @pages = [ (@total / PER_PAGE.to_f).ceil, 1 ].max
-        @page = params[:page].to_i.clamp(1, @pages)
-        @users = users.offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
+        @users = paginate(users, per_page: PER_PAGE)
       end
       format.csv do
         AuditEvent.record!("user.exported", after: { count: users.count, q: @query.presence, trust_level: @level }.compact)
