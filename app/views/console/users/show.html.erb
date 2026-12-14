@@ -1,28 +1,93 @@
-<p class="eyebrow">@<%= @user.handle %></p>
-<h1><%= @user.display_name %></h1>
-<section class="metric-grid">
-  <article class="metric"><strong><%= @user.verified_check_ins_count %></strong><span>Verified cups</span></article>
-  <article class="metric"><strong><%= @user.stamps_count %></strong><span>Shops stamped</span></article>
-  <article class="metric"><strong><%= @user.contributions.accepted.count %></strong><span>Accepted contributions</span></article>
-</section>
-<section class="panel">
-  <%= form_with model: [ :console, @user ], class: "stack", data: { turbo: false } do |form| %>
-    <%= form.label :trust_level %>
-    <%= form.select :trust_level, User.trust_levels.keys.map { |level| [ level.humanize, level ] } %>
-    <%= form.label :reason, "Why (kept in the audit log)" %>
-    <%= form.text_field :reason, placeholder: "e.g. Founding curator for Bole", maxlength: 300 %>
-    <small class="muted">
-      <% if @user.trust_granted_at %>
-        Set by a moderator on <%= l @user.trust_granted_at.to_date, format: :long %>. Visits can raise it; only an upheld report lowers it.
-      <% else %>
-        Earned automatically: regular at 10 verified cups in 5 cafés, curator at 50 cups in 20 cafés plus 5 accepted contributions.
-      <% end %>
-    </small>
-    <%= form.submit "Update trust" %>
+<% content_for :title, @user.display_name %>
+<% content_for :crumb, @user.display_name %>
+<%= render AdminKit::PageHeaderComponent.new(title: @user.display_name, subtitle: "@#{@user.handle}") do |header| %>
+  <%= render AdminKit::StatusPillComponent.new(tone: trust_tone(@user), label: @user.trust_level.humanize) %>
+  <% if @user.trust_granted_at %><span class="ak-muted">set by staff <%= render AdminKit::TimeAgoComponent.new(@user.trust_granted_at, suffix: true) %></span><% end %>
+  <% if @staff_actions %>
+    <% header.with_actions do %>
+      <%= render AdminKit::ButtonComponent.new(href: console_audit_events_path(actor_id: @user.id), label: "Their staff actions (#{@staff_actions})", icon: :audit) %>
+    <% end %>
   <% end %>
-</section>
-<section class="panel">
-  <h2>History</h2>
-  <%= render "console/audit_events/list", events: AuditEvent.about(@user).includes(:actor).newest_first.limit(20), show_target: false %>
-  <p><%= link_to "Everything they did as staff", console_audit_events_path(actor_id: @user.id) %></p>
-</section>
+<% end %>
+
+<div class="ak-grid">
+  <%= render AdminKit::KpiComponent.new(label: "Verified cups", value: @user.verified_check_ins_count) %>
+  <%= render AdminKit::KpiComponent.new(label: "Cafés stamped", value: @user.stamps_count) %>
+  <%= render AdminKit::KpiComponent.new(label: "Accepted contributions", value: @user.contributions.accepted.count, hint: "#{@user.contributions.pending.count} pending") %>
+  <%= render AdminKit::KpiComponent.new(label: "Reports against", value: Report.where(reportable: @user).count,
+        hint: "#{Report.where(reportable: @user).upheld.count} upheld", tone: (Report.where(reportable: @user).pending.any? ? :attention : :neutral)) %>
+</div>
+
+<div class="ak-split ak-section">
+  <div class="ak-split__main">
+    <%= render AdminKit::CardComponent.new(title: "Recent check-ins", flush: true) do %>
+      <%= render AdminKit::DataTableComponent.new(rows: @check_ins, caption: "Recent check-ins", row_href: ->(check_in) { console_check_in_path(check_in) }, empty_title: "No check-ins yet", empty_icon: :cup) do |table| %>
+        <% table.column("Café", phone: :primary) { |check_in| check_in.shop.name } %>
+        <% table.column("Status", phone: :primary) do |check_in| %>
+          <%= render AdminKit::StatusPillComponent.new(status: check_in.status) %>
+          <% if check_in.flag_reason %><small><%= check_in.flag_reason.humanize %></small><% end %>
+        <% end %>
+        <% table.column("When", align: :right, phone: :secondary) { |check_in| render AdminKit::TimeAgoComponent.new(check_in.occurred_at, suffix: true) } %>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "Contributions", flush: true) do %>
+      <%= render AdminKit::DataTableComponent.new(rows: @contributions, caption: "Contributions", row_href: ->(contribution) { console_contribution_path(contribution) }, empty_title: "No contributions yet", empty_icon: :edit) do |table| %>
+        <% table.column("What", phone: :primary) { |contribution| contribution_title(contribution) } %>
+        <% table.column("Status", phone: :primary) { |contribution| render AdminKit::StatusPillComponent.new(status: contribution.status) } %>
+        <% table.column("Sent", align: :right, phone: :secondary) { |contribution| render AdminKit::TimeAgoComponent.new(contribution.created_at, suffix: true) } %>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "Reports against them", flush: true) do %>
+      <%= render AdminKit::DataTableComponent.new(rows: @reports_against, caption: "Reports against them", row_href: ->(report) { console_report_path(report) }, empty_title: "No reports", empty_icon: :shield) do |table| %>
+        <% table.column("Reason", phone: :primary) { |report| report.reason.humanize } %>
+        <% table.column("From", phone: :secondary) { |report| "@#{report.user.handle}" } %>
+        <% table.column("Status", phone: :primary) { |report| render AdminKit::StatusPillComponent.new(status: report.status) } %>
+        <% table.column("When", align: :right, phone: :secondary) { |report| render AdminKit::TimeAgoComponent.new(report.created_at, suffix: true) } %>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "History", flush: true) do %>
+      <%= render "console/audit_events/list", events: @history, show_target: false %>
+    <% end %>
+  </div>
+
+  <aside class="ak-split__side">
+    <%= render AdminKit::CardComponent.new(title: "Trust level", id: "trust") do %>
+      <%= form_with model: [ :console, @user ], class: "ak-form", data: { turbo: false } do |form| %>
+        <label class="ak-field">
+          <span>Level</span>
+          <%= form.select :trust_level, User.trust_levels.keys.map { |level| [ level.humanize, level ] } %>
+        </label>
+        <label class="ak-field">
+          <span>Why (kept in the audit log)</span>
+          <%= form.text_area :reason, rows: 2, required: true, maxlength: 300, placeholder: "e.g. Founding curator for Bole" %>
+        </label>
+        <p class="ak-hint">
+          <% if @user.trust_granted_at %>
+            Set by staff, so it sticks: visits can raise it, and only an upheld report lowers it.
+          <% else %>
+            Earned from visits so far: regular at 10 verified cups in 5 cafés, curator at 50 cups in 20 cafés plus 5 accepted contributions. Setting it here makes it stick.
+          <% end %>
+          Moderators get the whole console.
+        </p>
+        <%= form.button "Set trust level", class: "ak-button ak-button--primary" %>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "Account") do %>
+      <%= render AdminKit::FactsComponent.new(
+        "User id" => @user.id,
+        "Email" => @user.email_address,
+        "Telegram" => (@user.telegram_user_id ? "linked" : "not linked"),
+        "Language" => @user.language&.upcase,
+        "Home area" => @user.home_neighborhood&.name,
+        "Signed up" => l(@user.created_at.to_date, format: :long),
+        "Via" => @user.signup_source,
+        "Invited by" => (@user.referred_by && link_to(@user.referred_by.display_name, console_user_path(@user.referred_by))),
+        "Reports filed" => @user.reports.count
+      ) %>
+    <% end %>
+  </aside>
+</div>

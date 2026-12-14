@@ -14,6 +14,7 @@ module Console::AuditHelper
 
   ACTION_LABELS = {
     "user.trust_changed" => "Trust level changed",
+    "user.exported" => "People list exported",
     "contribution.approved" => "Contribution approved",
     "contribution.rejected" => "Contribution rejected",
     "contribution.reversed" => "Contribution decision reversed",
