@@ -455,8 +455,8 @@ export type Friend = {
   verified_check_ins_count: number;
 };
 
-/** GET /invite. */
-export type Invite = { token: string; url: string; friends_count: number };
+/** GET /invite. bot is the bot's @handle, null without a bot. */
+export type Invite = { token: string; url: string; friends_count: number; bot: string | null };
 
 /** POST /invite/message: the invite as a prepared Telegram message, if one could be made. */
 export type InviteMessage = Invite & { prepared_message_id: string | null };

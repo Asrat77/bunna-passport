@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_090100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_060000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -415,6 +415,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_090100) do
     t.string "signup_source"
     t.integer "referred_by_id"
     t.datetime "referral_rewarded_at"
+    t.datetime "trust_granted_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["home_neighborhood_id"], name: "index_users_on_home_neighborhood_id"

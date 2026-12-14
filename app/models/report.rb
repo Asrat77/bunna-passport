@@ -29,7 +29,7 @@ class Report < ApplicationRecord
 
     transaction do
       update!(status: :upheld, reviewed_by: by, reviewed_at: Time.current)
-      reported_user&.update!(trust_level: :newcomer)
+      reported_user&.update!(trust_level: :newcomer, trust_granted_at: nil)
       # A reported review comes down; the visit and its stamp still count.
       reportable.update!(review_hidden_at: Time.current) if reportable.is_a?(CheckIn)
     end

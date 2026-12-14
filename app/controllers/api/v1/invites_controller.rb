@@ -58,7 +58,14 @@ class Api::V1::InvitesController < Api::V1::BaseController
       invite_card_url(user.invite_token!, **options)
     end
 
+    # bot is the bot's @handle, so a caption can say where to find the app
+    # again after the Mini App is closed.
     def invite_json
-      { token: Current.user.invite_token!, url: invite_url(Current.user), friends_count: Current.user.friendships.count }
+      {
+        token: Current.user.invite_token!,
+        url: invite_url(Current.user),
+        friends_count: Current.user.friendships.count,
+        bot: ENV["TELEGRAM_BOT_USERNAME"].presence&.delete_prefix("@")&.then { |name| "@#{name}" }
+      }
     end
 end

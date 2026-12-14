@@ -240,26 +240,45 @@ class User < ApplicationRecord
     newcomer? ? 2 : 5
   end
 
+  # Trust is earned from verified visits and accepted contributions. A level a
+  # moderator granted by hand (trust_granted_at) is a floor: visits can lift
+  # it, but only an upheld report takes it away.
   def evaluate_trust!
     return if moderator?
 
-    next_level = case
-    when reports.where(status: :upheld).exists?
-      :newcomer
-    when verified_check_ins_count >= 50 &&
-        check_ins.verified.distinct.count(:shop_id) >= 20 &&
-        contributions.accepted.count >= 5
-      :curator
-    when verified_check_ins_count >= 10 && check_ins.verified.distinct.count(:shop_id) >= 5
-      :regular
-    else
-      :newcomer
+    if reports.where(status: :upheld).exists?
+      update!(trust_level: :newcomer, trust_granted_at: nil) unless newcomer? && trust_granted_at.nil?
+      return
     end
+
+    next_level = earned_trust_level
+    next_level = trust_level.to_sym if trust_granted_at && trust_rank(trust_level) > trust_rank(next_level)
 
     update!(trust_level: next_level) unless trust_level == next_level.to_s
   end
 
+  # A moderator sets someone's level by hand, and it sticks.
+  def grant_trust!(level)
+    update!(trust_level: level, trust_granted_at: Time.current)
+  end
+
   private
+    def earned_trust_level
+      if verified_check_ins_count >= 50 &&
+          check_ins.verified.distinct.count(:shop_id) >= 20 &&
+          contributions.accepted.count >= 5
+        :curator
+      elsif verified_check_ins_count >= 10 && check_ins.verified.distinct.count(:shop_id) >= 5
+        :regular
+      else
+        :newcomer
+      end
+    end
+
+    def trust_rank(level)
+      User.trust_levels.keys.index(level.to_s)
+    end
+
     # A face saved with a retired option (pencil-only hair) keeps saving.
     def upgrade_avatar_traits
       upgraded = Avatar.upgrade(avatar_traits)

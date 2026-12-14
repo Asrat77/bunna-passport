@@ -1,5 +1,5 @@
 class Api::V1::ShareCardsController < Api::V1::BaseController
-  CAPTION_LIMIT = 300
+  CAPTION_LIMIT = 500
 
   # Rendering takes a second or two, so keep a tap-happy client in check.
   rate_limit to: 30, within: 1.hour

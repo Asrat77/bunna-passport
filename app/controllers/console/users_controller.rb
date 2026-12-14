@@ -10,8 +10,8 @@ class Console::UsersController < Console::BaseController
   end
 
   def update
-    @user.update!(params.expect(user: [ :trust_level ]))
-    redirect_to console_user_path(@user), notice: "Trust level updated."
+    @user.grant_trust!(params.expect(user: [ :trust_level ])[:trust_level])
+    redirect_to console_user_path(@user), notice: "Trust level updated. It stays at least this until a report against them is upheld."
   end
 
   private

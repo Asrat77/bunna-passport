@@ -1346,6 +1346,7 @@ paths:
                       token: { type: string }
                       url: { type: string, format: uri }
                       friends_count: { type: integer, minimum: 0 }
+                      bot: { type: string, nullable: true, description: "The bot's @handle, when there is a bot" }
                       prepared_message_id: { type: string, nullable: true }
         "401":
           $ref: "#/components/responses/Unauthorized"
@@ -1469,6 +1470,7 @@ components:
                   token: { type: string }
                   url: { type: string, format: uri }
                   friends_count: { type: integer, minimum: 0 }
+                  bot: { type: string, nullable: true, description: "The bot's @handle, when there is a bot" }
     Authenticated:
       description: Account and raw bearer token for this device
       content:
