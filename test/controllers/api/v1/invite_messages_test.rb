@@ -6,7 +6,7 @@ class Api::V1::InviteMessagesTest < ActionDispatch::IntegrationTest
 
     sent = capture_prepared_messages do
       with_env("TELEGRAM_BOT_TOKEN" => "123:test", "TELEGRAM_BOT_USERNAME" => "@bunna_bot") do
-        post api_v1_invite_message_path, params: { text: "Join me ☕", button: "Open Bunna" }, headers: bearer_headers(user), as: :json
+        post api_v1_invite_message_path, params: { text: "Join me ☕", button: "Open Bunna", theme: "light", language: "am" }, headers: bearer_headers(user), as: :json
       end
     end
 
@@ -17,7 +17,7 @@ class Api::V1::InviteMessagesTest < ActionDispatch::IntegrationTest
     assert_equal 5151, sent.first[:user_id]
     assert_equal "photo", result[:type]
     assert_equal "Join me ☕", result[:caption]
-    assert_match %r{\Ahttp://www\.example\.com/invite_cards/#{user.reload.invite_token}\.png\?v=\h{10}\z}, result[:photo_url]
+    assert_match %r{\Ahttp://www\.example\.com/invite_cards/#{user.reload.invite_token}\.png\?lang=am&theme=light&v=\h{10}\z}, result[:photo_url], "the card follows the sender's theme and language"
     button = result.dig(:reply_markup, :inline_keyboard, 0, 0)
     assert_equal "Open Bunna", button[:text]
     assert_equal "https://t.me/bunna_bot?startapp=invite_#{user.reload.invite_token}", button[:url]

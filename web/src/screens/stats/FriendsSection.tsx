@@ -13,6 +13,7 @@ import { addisCoffeeDay, shiftDay } from "@/lib/coffeeDay";
 import { shareInviteLink } from "@/lib/invite";
 import { useNavigation } from "@/nav/Navigation";
 import { hapticSelection, hapticSuccess } from "@/telegram/haptics";
+import { useScheme } from "@/telegram/theme";
 import { Headline } from "@/ui/Headline";
 import { Icon } from "@/ui/Icon";
 import "./friends.css";
@@ -83,7 +84,8 @@ export function FriendsSection() {
  * invite on its button. Without one yet, just the link.
  */
 function InviteCard() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const scheme = useScheme();
   const { push } = useNavigation();
   const queryClient = useQueryClient();
   const { data: passport } = usePassport();
@@ -97,8 +99,8 @@ function InviteCard() {
   // A prepared message carries a native "Open" button; without one the link
   // goes in the text instead.
   const prepared = useQuery({
-    queryKey: ["inviteMessage", invite.data?.token, inviteText, inviteButton],
-    queryFn: async () => (await api.prepareInviteMessage(inviteText, inviteButton)).data.prepared_message_id,
+    queryKey: ["inviteMessage", invite.data?.token, inviteText, inviteButton, scheme, language],
+    queryFn: async () => (await api.prepareInviteMessage(inviteText, inviteButton, scheme, language)).data.prepared_message_id,
     enabled: Boolean(invite.data),
     staleTime: 30 * 60_000,
     retry: false,
