@@ -8,7 +8,7 @@ class InviteCardsController < ActionController::API
 
     response.headers["X-Robots-Tag"] = "noindex"
     expires_in 1.day, public: true
-    send_data InviteCard.png_for(user), type: "image/png", disposition: "inline", filename: "bunna-passport-invite.png"
+    send_data InviteCard.png_for(user, theme: params[:theme], language: params[:lang]), type: "image/png", disposition: "inline", filename: "bunna-passport-invite.png"
   rescue ShareCard::RenderError => error
     Rails.logger.warn("[invite_cards] #{error.message}")
     head :service_unavailable
