@@ -258,8 +258,13 @@ class User < ApplicationRecord
   end
 
   # A moderator sets someone's level by hand, and it sticks.
-  def grant_trust!(level)
-    update!(trust_level: level, trust_granted_at: Time.current)
+  def grant_trust!(level, by: nil, reason: nil)
+    transaction do
+      was = trust_level
+      update!(trust_level: level, trust_granted_at: Time.current)
+      AuditEvent.record!("user.trust_changed", target: self, actor: by, reason: reason,
+        before: { trust_level: was }, after: { trust_level: trust_level })
+    end
   end
 
   private

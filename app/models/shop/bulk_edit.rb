@@ -52,6 +52,9 @@ class Shop::BulkEdit
         shop.amenities = shop.amenities.to_h.merge(amenities.transform_values { |value| value == "on" }) if amenities.any?
         shop.save!
         replace_hours!(shop) if hours?
+        before, after = AuditEvent.diff(shop.saved_changes)
+        after[:hours] = { opens: opens, closes: closes, days: days } if hours?
+        AuditEvent.record!("shop.bulk_edited", target: shop, actor: editor, before: before, after: after) if after.any?
       end
     end
     only_price = status == KEEP && amenities.none? && !hours?

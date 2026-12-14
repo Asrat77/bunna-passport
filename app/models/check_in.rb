@@ -205,20 +205,27 @@ class CheckIn < ApplicationRecord
   # price band.
   after_commit :refresh_shop_price_band, if: :price_report_changed?
 
-  def verify!
+  # `by` is the moderator who decided it, when a person did.
+  def verify!(by: nil)
     return self if verified? && counted_at.present?
     raise InvalidTransition unless flagged? || verified?
 
     transaction do
+      was = { status: status, flag_reason: flag_reason }
       update!(status: :verified, flag_reason: nil)
       apply_verified_activity!
+      AuditEvent.record!("check_in.verified", target: self, actor: by, before: was, after: { status: "verified" }) if by
     end
   end
 
-  def reject!
+  def reject!(by: nil)
     raise InvalidTransition unless flagged?
 
-    update!(status: :rejected)
+    transaction do
+      was = { status: status, flag_reason: flag_reason }
+      update!(status: :rejected)
+      AuditEvent.record!("check_in.rejected", target: self, actor: by, before: was, after: { status: "rejected" }) if by
+    end
   end
 
   def apply_verified_activity!

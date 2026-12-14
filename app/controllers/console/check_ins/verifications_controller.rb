@@ -1,6 +1,6 @@
 class Console::CheckIns::VerificationsController < Console::BaseController
   def create
-    check_in.verify!
+    check_in.verify!(by: Current.user)
     redirect_to console_check_in_path(check_in), notice: "Check-in verified and counters applied."
   rescue CheckIn::InvalidTransition => error
     redirect_to console_check_in_path(check_in), alert: error.message

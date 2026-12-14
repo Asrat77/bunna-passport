@@ -9,6 +9,8 @@ class Console::ShopsController < Console::BaseController
     "photo" => "No photo"
   }.freeze
 
+  AUDITED_FIELDS = %w[ name name_am neighborhood_id landmark latitude longitude status price_band amenities ].freeze
+
   before_action :set_shop, only: %i[ show edit update ]
 
   # The catalog is over a thousand cafés, so the list searches, filters and
@@ -45,6 +47,7 @@ class Console::ShopsController < Console::BaseController
     Shop.transaction do
       @shop.save!
       save_hours!(schedule)
+      AuditEvent.record!("shop.created", target: @shop, after: @shop.attributes.slice(*AUDITED_FIELDS).compact_blank)
     end
     redirect_to console_shop_path(@shop), notice: "Shop created."
   rescue ActiveRecord::RecordInvalid, JSON::ParserError => error
@@ -60,7 +63,13 @@ class Console::ShopsController < Console::BaseController
     schedule = parsed_hours
     Shop.transaction do
       @shop.update!(attributes)
-      save_hours!(schedule)
+      before, after = AuditEvent.diff(@shop.saved_changes)
+      if schedule
+        before[:hours] = @shop.hours&.schedule
+        save_hours!(schedule)
+        after[:hours] = schedule
+      end
+      AuditEvent.record!("shop.updated", target: @shop, before: before, after: after) if after.any?
     end
     redirect_to console_shop_path(@shop), notice: "Shop updated."
   rescue ActiveRecord::RecordInvalid, JSON::ParserError => error

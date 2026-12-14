@@ -29,6 +29,7 @@ class Telegram::ModerationCallback
 
   private
     def act(moderator)
+      Current.source ||= "telegram"
       case @action
       when "ci_ok", "ci_no" then settle_check_in(moderator)
       when "ed_ok", "ed_no" then settle_edit(moderator)
@@ -43,10 +44,10 @@ class Telegram::ModerationCallback
         next [ check_in, "Already #{check_in.status}." ] unless check_in.flagged?
 
         if @action == "ci_ok"
-          check_in.verify!
+          check_in.verify!(by: moderator)
           [ check_in, "✅ Verified by #{moderator.display_name}." ]
         else
-          check_in.reject!
+          check_in.reject!(by: moderator)
           [ check_in, "❌ Rejected by #{moderator.display_name}." ]
         end
       end
