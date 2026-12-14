@@ -29,7 +29,7 @@ class Api::V1::ShareCardsController < Api::V1::BaseController
       post_url: post_url,
       story_url: card_url(images.fetch("story")),
       invite_url: invite,
-      prepared_message_id: prepare_message(images.fetch("post"), post_url, invite)
+      prepared_message_id: prepare_message(images.fetch("post"), card_url(images.fetch("post"), format: :jpg), invite)
     })
   end
 
@@ -44,16 +44,17 @@ class Api::V1::ShareCardsController < Api::V1::BaseController
 
     # PUBLIC_BASE_URL is the address Telegram and phones can reach. Behind the
     # development proxy the request's own host is localhost, which they can't.
-    def card_url(image)
+    def card_url(image, format: :png)
       base = ENV["PUBLIC_BASE_URL"].presence
-      return share_image_url(image.token, format: :png) unless base
+      return share_image_url(image.token, format:) unless base
 
       uri = URI(base)
-      share_image_url(image.token, format: :png, protocol: uri.scheme, host: uri.host, port: uri.port)
+      share_image_url(image.token, format:, protocol: uri.scheme, host: uri.host, port: uri.port)
     end
 
-    # A photo message with the post card that the Mini App hands to
-    # shareMessage, so friends get the image itself rather than a link. Its
+    # A photo message with the post card (as a JPEG, which Telegram asks for)
+    # that the Mini App hands to shareMessage, so friends get the image
+    # itself rather than a link. Its
     # button is the sender's invite link, so every card shared is an invite.
     # Only for Telegram accounts; without it the app falls back to a link.
     def prepare_message(image, url, invite)

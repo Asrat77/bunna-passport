@@ -122,7 +122,7 @@ class Api::V1::ShareCardsTest < ActionDispatch::IntegrationTest
     assert_equal 4242, sent.first[:user_id]
     result = sent.first[:result]
     assert_equal "photo", result[:type]
-    assert_equal data["post_url"], result[:photo_url]
+    assert_equal data["post_url"].sub(/\.png\z/, ".jpg"), result[:photo_url], "Telegram gets the post card as a JPEG"
     assert_equal "My stamp", result[:caption]
     invite = "https://t.me/bunna_bot?startapp=invite_#{user.reload.invite_token}__src_card"
     assert_equal invite, result.dig(:reply_markup, :inline_keyboard, 0, 0, :url)
@@ -156,6 +156,21 @@ class Api::V1::ShareCardsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_nil response_json["data"]["prepared_message_id"]
+  end
+
+  test "a stored card is served as a JPEG for Telegram and a PNG for saving" do
+    user = create_user(created_at: 2.days.ago)
+    check_in = visit(user)
+    post api_v1_check_in_share_cards_path(check_in), headers: bearer_headers(user), as: :json
+    token = check_in.share_images.find_by!(format: "post").token
+
+    get share_image_path(token, format: :jpg)
+    assert_response :success
+    assert_equal "image/jpeg", response.media_type
+    assert response.body.start_with?("\xFF\xD8\xFF".b)
+
+    get share_image_path(token, format: :png)
+    assert_equal "image/png", response.media_type
   end
 
   test "an unknown token is not found" do

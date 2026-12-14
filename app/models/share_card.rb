@@ -62,6 +62,20 @@ class ShareCard
     SVG
   end
 
+  # Telegram wants a JPEG behind an inline photo result's photo_url. iPhone
+  # Telegram drew our PNG cards in a Share Message preview as their top
+  # strip and then black (Android drew them whole), so every card Telegram
+  # fetches goes out as a JPEG. No chroma subsampling, so the dither's
+  # single pixels and the small type stay crisp.
+  def self.jpeg_from(png, background: [ 255, 255, 255 ])
+    require "vips"
+    image = Vips::Image.new_from_buffer(png, "")
+    image = image.flatten(background: background) if image.has_alpha?
+    image.jpegsave_buffer(Q: 90, subsample_mode: :off, strip: true)
+  rescue Vips::Error => error
+    raise RenderError, "JPEG conversion failed: #{error.message}"
+  end
+
   def to_png
     png, error, status = Open3.capture3("rsvg-convert", "--format=png", stdin_data: to_svg, binmode: true)
     raise RenderError, "rsvg-convert failed: #{error.strip}" unless status.success?
