@@ -1,5 +1,5 @@
 <% item = @contribution.contributable %>
-<% content_for :title, "#{contribution_title(@contribution)} · Bunna Passport" %>
+<% content_for :title, "#{contribution_title(@contribution)}" %>
 
 <p class="crumbs">
   <%= link_to "← Contributions", console_contributions_path(status: @contribution.pending? ? "pending" : "all") %>

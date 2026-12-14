@@ -1,0 +1,64 @@
+/*
+ * Bunna's console screens that don't use the admin kit components yet keep
+ * their old class names; inside the kit's shell they get its dark look here.
+ * Each screen moves onto AdminKit components over time and its rules go.
+ */
+.ak-main h1, .ak-main h2 { font-family: inherit; letter-spacing: -.02em; }
+.ak-main h1 { font-size: 22px; font-weight: 600; margin: 2px 0 0; }
+.ak-main h2 { font-size: 15px; font-weight: 600; }
+.ak-main a:not([class*="ak-"]):not(.button) { color: rgb(var(--ak-accent)); }
+.ak-main .muted, .ak-main small { color: rgb(var(--ak-ink2)); }
+.ak-main .eyebrow { color: rgb(var(--ak-ink2)); font-family: var(--ak-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; margin: 0; }
+.ak-main .page-heading { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 12px 16px; justify-content: space-between; margin-bottom: 20px; }
+.ak-main .metric, .ak-main .panel, .ak-main .table-wrap, .ak-main .sticker-picker {
+  background: rgb(var(--ak-sf)); border: 1px solid rgb(var(--ak-line)); border-radius: var(--ak-radius); box-shadow: none;
+}
+.ak-main .panel + .panel, .ak-main .table-wrap + .panel, .ak-main .panel + .table-wrap { margin-top: 16px; }
+.ak-main .metric strong { font-family: var(--ak-mono); font-size: 24px; font-variant-numeric: tabular-nums; }
+.ak-main .metric span { color: rgb(var(--ak-ink2)); font-size: 12px; }
+.ak-main .metric-grid { gap: 12px; margin: 16px 0 20px; }
+.ak-main th, .ak-main td { border-bottom-color: rgb(var(--ak-line)); }
+.ak-main th { color: rgb(var(--ak-ink2)); font-family: var(--ak-mono); font-size: 11px; font-weight: 500; }
+.ak-main tbody tr:hover { background: rgb(var(--ak-sf2) / .5); }
+.ak-main .record-list li { border-top-color: rgb(var(--ak-line)); }
+
+.ak-main .button, .ak-main button:not(.ak-button):not(.ak-icon-button), .ak-main input[type="submit"] {
+  background: rgb(var(--ak-accent)); border: 1px solid transparent; border-radius: 8px; color: rgb(var(--ak-on-accent)); font-size: 13.5px; font-weight: 600; padding: 8px 14px;
+}
+.ak-main .button--secondary, .ak-main input[type="submit"].button--secondary { background: rgb(var(--ak-sf2)); border-color: rgb(var(--ak-line)); color: rgb(var(--ak-ink)); }
+.ak-main .button--danger, .ak-main input[type="submit"].button--danger { background: rgb(var(--ak-danger) / .14); border-color: rgb(var(--ak-danger) / .45); color: rgb(var(--ak-danger)); }
+.ak-main .link-button { background: transparent; color: rgb(var(--ak-accent)); padding: 0; }
+.ak-main input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), .ak-main select, .ak-main textarea {
+  background: rgb(var(--ak-bg)); border: 1px solid rgb(var(--ak-line)); color: rgb(var(--ak-ink)); padding: 8px 10px;
+}
+.ak-main label { color: rgb(var(--ak-ink2)); font-size: 12.5px; font-weight: 500; }
+
+.ak-main .status { background: rgb(var(--ak-sf2)); border: 1px solid rgb(var(--ak-line)); color: rgb(var(--ak-ink)); font-weight: 500; }
+.ak-main .status::before { background: rgb(var(--ak-ink3)); border-radius: 999px; content: ""; display: inline-block; height: 6px; margin-right: 6px; vertical-align: middle; width: 6px; }
+.ak-main .status--pending::before, .ak-main .status--flagged::before { background: rgb(var(--ak-pending)); }
+.ak-main .status--approved::before, .ak-main .status--auto_approved::before, .ak-main .status--verified::before, .ak-main .status--live::before { background: rgb(var(--ak-success)); }
+.ak-main .status--rejected::before, .ak-main .status--upheld::before, .ak-main .status--hidden::before, .ak-main .status--closed::before { background: rgb(var(--ak-danger)); }
+
+.ak-main .tabs { border-bottom-color: rgb(var(--ak-line)); }
+.ak-main .tab { color: rgb(var(--ak-ink2)); }
+.ak-main .tab--current { border-color: rgb(var(--ak-accent)); color: rgb(var(--ak-ink)); }
+.ak-main .tab__count { background: rgb(var(--ak-sf3)); }
+.ak-main .kind { background: rgb(var(--ak-sf3)); color: rgb(var(--ak-ink)); }
+.ak-main .kind--submission { color: rgb(var(--ak-success)); }
+.ak-main .kind--edit { color: rgb(var(--ak-info)); }
+.ak-main .kind--photo_submission { color: rgb(var(--ak-accent)); }
+.ak-main .panel--warning { background: rgb(var(--ak-pending) / .08); border-color: rgb(var(--ak-pending) / .45); }
+.ak-main .diff__after { background: rgb(var(--ak-success) / .1); }
+.ak-main .diff th[scope="row"] { color: rgb(var(--ak-ink)); }
+.ak-main .choice { border-color: rgb(var(--ak-line)); }
+.ak-main .choice:has(input:checked) { background: rgb(var(--ak-danger) / .1); border-color: rgb(var(--ak-danger) / .6); }
+.ak-main .reject-form { border-top-color: rgb(var(--ak-line)); }
+.ak-main .facts dt { color: rgb(var(--ak-ink3)); }
+.ak-main .chip { background: rgb(var(--ak-sf)); border-color: rgb(var(--ak-line)); color: rgb(var(--ak-ink2)); }
+.ak-main .chip[aria-current="page"] { background: rgb(var(--ak-accent) / .1); border-color: rgb(var(--ak-accent) / .6); color: rgb(var(--ak-accent)); }
+.ak-main pre { background: rgb(var(--ak-bg)); border: 1px solid rgb(var(--ak-line)); color: rgb(var(--ak-ink)); }
+.ak-main .weekday-bars__bar { background: rgb(var(--ak-accent)); }
+.ak-main .activity-bar { background: rgb(var(--ak-accent) / .6); }
+.ak-main .errors { color: rgb(var(--ak-danger)); }
+.ak-main .shop-filters select, .ak-main .shop-filters button, .ak-main .shop-filters input[type="submit"] { flex: 0 1 auto; width: auto; }
+.ak-main table a:not([class*="ak-"]) { text-decoration: none; }

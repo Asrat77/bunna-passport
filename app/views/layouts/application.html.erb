@@ -24,26 +24,6 @@
   </head>
 
   <body>
-    <% if Current.user&.moderator? %>
-      <header class="site-header">
-        <%= link_to "Bunna Passport", root_path, class: "wordmark" %>
-        <nav aria-label="Operations">
-          <%= link_to "Queue", console_dashboard_path %>
-          <%= link_to "Contributions", console_contributions_path %>
-          <%= link_to "Reports", console_reports_path %>
-          <%= link_to "Check-ins", console_check_ins_path %>
-          <%= link_to "Shops", console_shops_path %>
-          <%= link_to "Data gaps", console_data_gaps_path %>
-          <%= link_to "Stickers", console_stickers_path %>
-          <%= link_to "Activity", console_activity_path %>
-          <%= link_to "Café numbers", console_cafe_reports_path %>
-          <%= link_to "Owners", console_shop_accounts_path %>
-          <%= link_to "People", console_users_path %>
-          <%= link_to "Audit log", console_audit_events_path %>
-        </nav>
-        <%= button_to "Sign out", session_path, method: :delete, class: "link-button" %>
-      </header>
-    <% end %>
 
     <main class="page-shell">
       <% if notice %><div class="flash flash--notice"><%= notice %></div><% end %>

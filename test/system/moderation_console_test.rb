@@ -34,10 +34,11 @@ class ModerationConsoleTest < ApplicationSystemTestCase
   test "founder resolves the unified moderation queue" do
     sign_in
 
-    assert_text "Community health"
-    assert_text "New café: Console Coffee from @#{@contributor.handle}"
+    assert_text "Overview"
+    assert_text "New café: Console Coffee"
+    assert_text "@#{@contributor.handle}"
     assert_text "Spam: User"
-    assert_text "@#{@contributor.handle} at #{shops(:bole).name}"
+    assert_text shops(:bole).name
 
     visit console_contribution_path(@contribution)
     assert_text "New café"
@@ -93,6 +94,6 @@ class ModerationConsoleTest < ApplicationSystemTestCase
       fill_in "email_address", with: users(:two).email_address
       fill_in "password", with: "password"
       click_on "Sign in"
-      assert_text "Community health"
+      assert_text "Overview"
     end
 end

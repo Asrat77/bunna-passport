@@ -38,6 +38,21 @@ class User < ApplicationRecord
   LANGUAGES = %w[en am].freeze
   validates :language, inclusion: { in: LANGUAGES }, allow_nil: true
 
+  # Console lookup: a Telegram id or user id (digits), an @handle, or part of a
+  # name, handle or email address. SQLite's LIKE ignores ASCII case.
+  scope :search, ->(query) {
+    query = query.to_s.strip.delete_prefix("@")
+    next none if query.blank?
+
+    if query.match?(/\A\d+\z/)
+      where(telegram_user_id: query.to_i).or(where(id: query.to_i))
+    else
+      like = "%#{sanitize_sql_like(query)}%"
+      where("display_name LIKE :like ESCAPE '\\' OR handle LIKE :like ESCAPE '\\' OR email_address LIKE :like ESCAPE '\\'", like: like)
+        .order(Arel.sql(sanitize_sql_array([ "CASE WHEN handle = ? THEN 0 ELSE 1 END", query ])))
+    end
+  }
+
   enum :trust_level, {
     newcomer: "newcomer",
     regular: "regular",

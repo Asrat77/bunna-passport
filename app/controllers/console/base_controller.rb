@@ -1,4 +1,5 @@
 class Console::BaseController < ApplicationController
+  layout "console"
   before_action :require_moderator
   before_action { Current.source = "console" }
 

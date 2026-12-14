@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title><%= [ content_for(:title), "Bunna console" ].compact_blank.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#0c0a09">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+  <body>
+    <%= render AdminKit::ShellComponent.new(
+      navigation: console_navigation,
+      current_path: request.path,
+      brand: "Bunna Passport",
+      user_name: Current.user.display_name,
+      sign_out_path: session_path,
+      search_url: console_search_path,
+      search_placeholder: "Search people, cafés…",
+      leaf: content_for(:crumb).presence,
+      flash: flash.to_hash.slice("notice", "alert")
+    ) do %>
+      <%= yield %>
+    <% end %>
+  </body>
+</html>
