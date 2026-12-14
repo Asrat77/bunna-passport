@@ -1,4 +1,5 @@
 <% item = @contribution.contributable %>
+<% content_for :crumb, @contribution.shop_name %>
 <% content_for :title, "#{contribution_title(@contribution)}" %>
 
 <p class="crumbs">
@@ -141,8 +142,10 @@
         <% if @contribution.rejection_reason.present? %>
           <blockquote class="reason"><%= @contribution.rejection_reason %></blockquote>
         <% end %>
-        <%= button_to "Reverse decision", console_contribution_reversal_path(@contribution),
-          class: "button--danger button--wide", form: { data: { turbo: false }, onsubmit: "return confirm('Undo this decision and put it back in the queue?')" } %>
+        <%= render AdminKit::ConfirmComponent.new(label: "Reverse decision", url: console_contribution_reversal_path(@contribution), tone: :danger,
+              title: "Reverse this decision?",
+              body: (@contribution.accepted? ? "The change comes off the café and the contribution goes back in the queue." : "It goes back in the queue for another look."),
+              reason: :required) %>
       <% end %>
     </section>
 

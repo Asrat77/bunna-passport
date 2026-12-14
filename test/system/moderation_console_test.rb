@@ -50,14 +50,14 @@ class ModerationConsoleTest < ApplicationSystemTestCase
 
     visit console_report_path(@report)
     assert_text "Spam"
-    click_on "Uphold"
+    confirm "Uphold"
     assert_text "Report upheld."
     assert @report.reload.upheld?
     assert @contributor.reload.newcomer?
 
     visit console_check_in_path(@flagged)
     assert_text shops(:bole).name
-    click_on "Clear as verified"
+    confirm "Clear as verified"
     assert_text "Check-in verified and counters applied."
     assert @flagged.reload.verified?
   end
@@ -89,6 +89,11 @@ class ModerationConsoleTest < ApplicationSystemTestCase
   end
 
   private
+    # Decisions open a confirm dialog; submit its form.
+    def confirm(label)
+      find("dialog button[type=submit]", text: label, visible: :all).click
+    end
+
     def sign_in
       visit new_session_path
       fill_in "email_address", with: users(:two).email_address

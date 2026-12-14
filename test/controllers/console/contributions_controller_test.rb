@@ -11,8 +11,8 @@ class Console::ContributionsControllerTest < ActionDispatch::IntegrationTest
     get console_contributions_path
 
     assert_response :success
-    assert_select ".tab--current", text: /Pending/
-    assert_select ".queue-table__title", count: 2
+    assert_select ".ak-chip[aria-current=page]", text: /Pending\s*2/
+    assert_select ".ak-table__wide .queue-table__title", count: 2
     assert_match(/Opposite the new bank.*Beside the pharmacy/m, response.body)
   end
 

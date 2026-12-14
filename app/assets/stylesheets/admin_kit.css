@@ -287,3 +287,6 @@ html:has(.ak), html:has(.ak) body { background: rgb(12 10 9); }
 .ak .ak-form .ak-button { justify-self: start; }
 .ak-hint { color: rgb(var(--ak-ink3)); font-size: 12.5px; margin: 0; }
 .ak-page-header__text > .ak-pill { margin-top: 8px; }
+.ak-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.ak .ak-facts a { color: rgb(var(--ak-accent)); text-decoration: none; }
+.ak .ak-facts a:hover { text-decoration: underline; }
