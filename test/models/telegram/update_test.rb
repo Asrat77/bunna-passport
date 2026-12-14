@@ -16,6 +16,8 @@ class Telegram::UpdateTest < ActiveSupport::TestCase
     assert_equal 4242, welcome[:chat_id]
     assert_match "Selam Selam", welcome[:text]
     assert_equal({ text: "Open Bunna Passport", web_app: { url: "https://bunna.example" } }, welcome[:reply_markup][:inline_keyboard].dig(0, 0))
+    assert_match "here's our channel: @bunnapasschannel", welcome[:text]
+    assert_equal({ text: "📣 News channel", url: "https://t.me/bunnapasschannel" }, welcome[:reply_markup][:inline_keyboard].dig(1, 0))
   end
 
   test "/start with a payload or a bot suffix still welcomes an existing account" do
@@ -36,12 +38,12 @@ class Telegram::UpdateTest < ActiveSupport::TestCase
     assert_equal "tg-channel", User.find_by!(telegram_user_id: 4343).signup_source
   end
 
-  test "without an HTTPS Mini App URL the welcome has no button" do
+  test "without an HTTPS Mini App URL the welcome only has the channel button" do
     with_fake_bot(@bot, env: { "TELEGRAM_MINI_APP_URL" => nil, "PUBLIC_BASE_URL" => "http://localhost:3000" }) do
       handle(text_message("/start", from: { id: 7 }))
     end
 
-    assert_nil @bot.sent.sole[:reply_markup]
+    assert_equal [ [ { text: "📣 News channel", url: "https://t.me/bunnapasschannel" } ] ], @bot.sent.sole[:reply_markup][:inline_keyboard]
   end
 
   test "commands turn the daily nudge off and on" do

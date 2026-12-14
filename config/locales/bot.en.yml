@@ -19,6 +19,7 @@ en:
       add_note: "Add a note or a photo"
       see_feed: "See the feed"
       stop_friend_updates: "Stop friend updates"
+      news_channel: "📣 News channel"
     welcome:
       body: |-
         Selam %{name} ☕
@@ -26,6 +27,8 @@ en:
         Bunna Passport is a stamp book for coffee in Addis. Check in at a café to press its stamp, then keep going back: every cup adds up, and the stamp turns bronze, silver, gold, then diamond.
 
         Your profile picture sleeps until your first cup of the day. %{nudge_line}
+
+        For the latest news, here's our channel: %{channel}
       nudges_on: "If it's still asleep in the afternoon, I'll send you one nudge. /nudges_off stops it."
       nudges_off: "Daily nudges are off; /nudges_on brings them back."
     first_stamp_nudge: |-

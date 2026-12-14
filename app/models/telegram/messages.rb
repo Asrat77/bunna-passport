@@ -9,6 +9,10 @@ module Telegram::Messages
 
   COMMAND_NAMES = %w[start nudges_off nudges_on friends_off friends_on].freeze
 
+  # The bot's public news channel, linked from /start and the description.
+  NEWS_CHANNEL = "@bunnapasschannel".freeze
+  NEWS_CHANNEL_URL = "https://t.me/bunnapasschannel".freeze
+
   # What a new person sees before they ever press Start, such as someone
   # opening a friend's invite link. Keyed by Telegram app language; nil is
   # the default for every other language.
@@ -21,11 +25,13 @@ module Telegram::Messages
     nil => "Bunna Passport is a coffee passport for Addis Ababa ☕\n\n" \
       "Check in at cafés to collect a stamp at each one, find new places with hours, prices and reviews, " \
       "and add friends to see where they drink coffee.\n\n" \
-      "Opened a friend's invite? Tap Start, then accept their friend request.",
+      "Opened a friend's invite? Tap Start, then accept their friend request.\n\n" \
+      "For the latest news, here's our channel: #{NEWS_CHANNEL}",
     "am" => "ቡና ፓስፖርት ለአዲስ አበባ የተሰራ የቡና ፓስፖርት ነው ☕\n\n" \
       "በካፌዎች ቼክ-ኢን አድርገው በእያንዳንዱ ማህተም ይሰብስቡ፣ አዳዲስ ቦታዎችን ከሰዓት፣ ከዋጋ እና ከአስተያየቶች ጋር ያግኙ፣ " \
       "ጓደኞችን ጨምረው የት ቡና እንደሚጠጡ ይመልከቱ።\n\n" \
-      "የጓደኛ ግብዣ ከፍተዋል? Start የሚለውን ይንኩ፣ ከዚያ የጓደኝነት ጥያቄያቸውን ይቀበሉ።"
+      "የጓደኛ ግብዣ ከፍተዋል? Start የሚለውን ይንኩ፣ ከዚያ የጓደኝነት ጥያቄያቸውን ይቀበሉ።\n\n" \
+      "ለአዳዲስ ዜናዎች ቻናላችን ይኸው፦ #{NEWS_CHANNEL}"
   }.freeze
 
   NUDGES_OFF = "nudges:off".freeze
@@ -66,8 +72,8 @@ module Telegram::Messages
 
   def welcome(user)
     in_language_of(user) do
-      text = t("welcome.body", name: h(user.display_name), nudge_line: t(user.daily_nudges? ? "welcome.nudges_on" : "welcome.nudges_off"))
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+      text = t("welcome.body", name: h(user.display_name), nudge_line: t(user.daily_nudges? ? "welcome.nudges_on" : "welcome.nudges_off"), channel: NEWS_CHANNEL)
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ], [ { text: t("buttons.news_channel"), url: NEWS_CHANNEL_URL } ]) }
     end
   end
 
