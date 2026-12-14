@@ -1,9 +1,12 @@
 <%# One queue on the overview: the newest few waiting items. %>
-<%= render AdminKit::CardComponent.new(title: title, flush: true) do |card| %>
-  <% card.with_footer do %><%= link_to "Open the queue", all_path %><% end %>
+<%= render AdminKit::CardComponent.new(title: "#{title} · #{count}", flush: true) do |card| %>
+  <% card.with_actions do %><%= render AdminKit::ButtonComponent.new(href: all_path, label: "Open queue", size: :sm, variant: :ghost) %><% end %>
   <%= render AdminKit::DataTableComponent.new(rows: records, caption: title, row_href: path_for, empty_title: "Nothing waiting", empty_icon: :check) do |table| %>
-    <% table.column("Item", phone: :primary) { |record| link_to(title_for.call(record), path_for.call(record)) } %>
-    <% table.column("From", phone: :secondary) { |record| "@#{by_for.call(record).handle}" } %>
+    <% table.column("Item", phone: :primary) { |record| link_to(title_for.call(record), path_for.call(record), class: "ak-table__title") } %>
+    <% table.column("From", phone: :secondary) do |record| %>
+      <% person = by_for.call(record) %>
+      <%= render AdminKit::PersonComponent.new(name: person.display_name, id: person.id, sub: "@#{person.handle}", size: :sm) %>
+    <% end %>
     <% table.column("Waiting", align: :right, phone: :primary) { |record| render AdminKit::TimeAgoComponent.new(record.created_at) } %>
   <% end %>
 <% end %>

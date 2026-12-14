@@ -36,7 +36,7 @@ class ModerationConsoleTest < ApplicationSystemTestCase
 
     assert_text "Overview"
     assert_text "New café: Console Coffee"
-    assert_text "@#{@contributor.handle}"
+    assert_text @contributor.display_name
     assert_text "Spam: User"
     assert_text shops(:bole).name
 
