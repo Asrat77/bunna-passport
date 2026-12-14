@@ -1,49 +1,42 @@
-<% content_for :title, "Operations queue · Bunna Passport" %>
+<% content_for :title, "Overview" %>
+<%= render AdminKit::PageHeaderComponent.new(title: "Overview", subtitle: "What needs a person, and how the catalog and community are doing.") do |header| %>
+  <% header.with_actions do %>
+    <%= render AdminKit::ButtonComponent.new(href: new_console_shop_batch_path, label: "Add cafés in bulk", icon: :plus) %>
+  <% end %>
+<% end %>
 
-<div class="page-heading">
-  <div>
-    <p class="eyebrow">Addis operations</p>
-    <h1>Community health</h1>
-    <p class="muted">One queue for the exceptions that need a human decision.</p>
-  </div>
-  <%= link_to "Add shops in bulk", new_console_shop_batch_path, class: "button button--secondary" %>
+<h2 class="ak-label ak-section-label">Waiting for a decision</h2>
+<div class="ak-grid">
+  <%= render AdminKit::KpiComponent.new(label: "Contributions", value: @counts[:contributions], hint: "Edits, new cafés, photos", href: console_contributions_path(status: "pending"), tone: (@counts[:contributions].positive? ? :attention : :neutral)) %>
+  <%= render AdminKit::KpiComponent.new(label: "Reports", value: @counts[:reports], hint: "From the community", href: console_reports_path(status: "pending"), tone: (@counts[:reports].positive? ? :attention : :neutral)) %>
+  <%= render AdminKit::KpiComponent.new(label: "Flagged check-ins", value: @counts[:check_ins], hint: "Out of range or too fast", href: console_check_ins_path(status: "flagged"), tone: (@counts[:check_ins].positive? ? :attention : :neutral)) %>
+  <%= render AdminKit::KpiComponent.new(label: "Owner claims", value: @counts[:claims], hint: "People claiming a café", href: console_shop_accounts_path, tone: (@counts[:claims].positive? ? :attention : :neutral)) %>
 </div>
 
-<section class="metric-grid" aria-label="Dataset metrics">
-  <% @metrics.each do |name, value| %>
-    <article class="metric">
-      <strong><%= value %><%= "%" if name == :verified_ratio %></strong>
-      <span><%= name.to_s.humanize %></span>
-    </article>
-  <% end %>
-</section>
+<h2 class="ak-label ak-section-label">Catalog and community</h2>
+<div class="ak-grid">
+  <%= render AdminKit::KpiComponent.new(label: "Live cafés", value: @metrics[:live_shops], href: console_shops_path(status: "live")) %>
+  <%= render AdminKit::KpiComponent.new(label: "Hours to confirm", value: @metrics[:stale_hours], hint: "Missing or stale", href: console_shops_path(missing: "stale_hours")) %>
+  <%= render AdminKit::KpiComponent.new(label: "People", value: @metrics[:people], hint: "#{@metrics[:new_people]} joined this week", href: console_users_path) %>
+  <%= render AdminKit::KpiComponent.new(label: "Check-ins verified", value: @metrics[:verified_ratio], unit: "%", hint: "Of verified + flagged", tone: :good) %>
+</div>
 
-<section class="queue-grid">
-  <%= render "console/shared/queue_panel",
-    title: "Pending contributions",
-    records: @pending_contributions,
-    path_for: ->(record) { console_contribution_path(record) },
-    label_for: ->(record) { "#{contribution_title(record)} from @#{record.user.handle}" },
-    all_path: console_contributions_path(status: "pending") %>
+<div class="ak-grid ak-grid--wide ak-section">
+  <%= render "console/dashboards/queue", title: "Contributions", records: @pending_contributions, all_path: console_contributions_path(status: "pending"),
+        path_for: ->(record) { console_contribution_path(record) },
+        title_for: ->(record) { contribution_title(record) }, by_for: ->(record) { record.user } %>
+  <%= render "console/dashboards/queue", title: "Reports", records: @pending_reports, all_path: console_reports_path(status: "pending"),
+        path_for: ->(record) { console_report_path(record) },
+        title_for: ->(record) { "#{record.reason.humanize}: #{record.reportable_type.demodulize.titleize}" }, by_for: ->(record) { record.user } %>
+  <%= render "console/dashboards/queue", title: "Flagged check-ins", records: @flagged_check_ins, all_path: console_check_ins_path(status: "flagged"),
+        path_for: ->(record) { console_check_in_path(record) },
+        title_for: ->(record) { record.shop.name }, by_for: ->(record) { record.user } %>
+  <%= render "console/dashboards/queue", title: "Owner claims", records: @pending_claims, all_path: console_shop_accounts_path,
+        path_for: ->(record) { console_shop_accounts_path(anchor: dom_id(record)) },
+        title_for: ->(record) { record.shop.name }, by_for: ->(record) { record.user } %>
+</div>
 
-  <%= render "console/shared/queue_panel",
-    title: "Pending reports",
-    records: @pending_reports,
-    path_for: ->(record) { console_report_path(record) },
-    label_for: ->(record) { "#{record.reason.humanize}: #{record.reportable_type.demodulize}" },
-    all_path: console_reports_path(status: "pending") %>
-
-  <%= render "console/shared/queue_panel",
-    title: "Flagged check-ins",
-    records: @flagged_check_ins,
-    path_for: ->(record) { console_check_in_path(record) },
-    label_for: ->(record) { "@#{record.user.handle} at #{record.shop.name}" },
-    all_path: console_check_ins_path(status: "flagged") %>
-
-  <%= render "console/shared/queue_panel",
-    title: "Café claims",
-    records: @pending_claims,
-    path_for: ->(record) { console_shop_accounts_path(anchor: dom_id(record)) },
-    label_for: ->(record) { "@#{record.user.handle} for #{record.shop.name}" },
-    all_path: console_shop_accounts_path %>
-</section>
+<%= render AdminKit::CardComponent.new(title: "Recent staff actions", flush: true) do |card| %>
+  <% card.with_footer do %><%= link_to "Open the audit log", console_audit_events_path %><% end %>
+  <%= render "console/audit_events/list", events: @recent_staff %>
+<% end %>

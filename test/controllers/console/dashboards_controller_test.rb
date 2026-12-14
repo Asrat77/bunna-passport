@@ -9,7 +9,16 @@ class Console::DashboardsControllerTest < ActionDispatch::IntegrationTest
     get console_dashboard_path
 
     assert_response :success
-    assert_select ".panel h2", text: "Café claims"
-    assert_select ".record-list a", text: "@#{users(:one).handle} for #{shops(:bole).name}"
+    assert_select ".ak-card h2", text: "Owner claims"
+    assert_select ".ak-table td a", text: shops(:bole).name
+    assert_select ".ak-nav__item[aria-current=page]", text: /Overview/
+    assert_select ".ak-nav__item", text: /Owner claims\s*1/
+  end
+
+  test "is for moderators only" do
+    sign_in_as users(:one)
+    get console_dashboard_path
+
+    assert_response :forbidden
   end
 end

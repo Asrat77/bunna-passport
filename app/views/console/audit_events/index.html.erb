@@ -1,24 +1,11 @@
 <% content_for :title, "Audit log" %>
-<div class="page-heading">
-  <div>
-    <p class="eyebrow">System</p>
-    <h1>Audit log</h1>
-    <p class="muted">
-      <%= pluralize(@total, "entry") %><% if @actor %> by <%= @actor.display_name %> · <%= link_to "everyone", console_audit_events_path(group: @group) %><% end %>.
-      Entries can't be edited or deleted.
-    </p>
-  </div>
-</div>
-<nav class="filter-chips" aria-label="Filter by kind">
-  <% Console::AuditHelper::GROUPS.each do |key, label| %>
-    <%= link_to label, console_audit_events_path(group: key, actor_id: params[:actor_id]), class: "chip", aria: { current: (@group == key ? "page" : nil) } %>
-  <% end %>
-</nav>
-<%= render "console/audit_events/list", events: @events %>
-<% if @pages > 1 %>
-  <nav class="pager" aria-label="Pages">
-    <% if @page > 1 %><%= link_to "← Newer", console_audit_events_path(request.query_parameters.merge(page: @page - 1)) %><% end %>
-    <span>Page <%= @page %> of <%= @pages %></span>
-    <% if @page < @pages %><%= link_to "Older →", console_audit_events_path(request.query_parameters.merge(page: @page + 1)) %><% end %>
-  </nav>
+<%= render AdminKit::PageHeaderComponent.new(title: "Audit log",
+      subtitle: safe_join([ "Every staff decision and edit. Entries can't be changed or deleted.",
+                            (@actor ? safe_join([ " Showing ", @actor.display_name, " only · ", link_to("everyone", console_audit_events_path(group: @group)) ]) : nil) ].compact)) %>
+<%= render AdminKit::FilterChipsComponent.new(label: "Filter by kind",
+      chips: Console::AuditHelper::GROUPS.map { |key, label| { label: label, href: console_audit_events_path(group: key, actor_id: params[:actor_id]), current: @group == key } }) %>
+<%= render AdminKit::CardComponent.new(flush: true) do %>
+  <%= render "console/audit_events/list", events: @events %>
+  <%= render AdminKit::PagerComponent.new(page: @page, pages: @pages, total: @total, noun: "entry",
+        url: ->(page) { console_audit_events_path(request.query_parameters.merge(page: page)) }) %>
 <% end %>

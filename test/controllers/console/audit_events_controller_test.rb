@@ -13,11 +13,11 @@ class Console::AuditEventsControllerTest < ActionDispatch::IntegrationTest
 
     get console_audit_events_path
     assert_response :success
-    assert_select ".audit-table td", text: "Trust level changed"
+    assert_select ".audit-table td .audit-action", text: "Trust level changed"
     assert_select ".audit-reason", text: "“Founding curator”"
 
     get console_user_path(users(:one))
-    assert_select ".audit-table td", text: "Trust level changed"
+    assert_select ".audit-table td .audit-action", text: "Trust level changed"
   end
 
   test "filters by kind and by who did it" do
