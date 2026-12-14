@@ -9,9 +9,14 @@ class Console::ActivitiesControllerTest < ActionDispatch::IntegrationTest
     get console_activity_path(window: 30)
 
     assert_response :success
-    assert_select ".activity-table tbody tr", minimum: 30
-    assert_select ".activity-table td a", text: shops(:bole).name
-    assert_select ".shop-filters b", text: "Last 30 days"
+    # One chart point per day in the window, oldest first.
+    chart = css_select("[data-controller='admin-kit--chart']").first
+    points = JSON.parse(chart["data-admin-kit--chart-points-value"])
+    assert_equal 30, points.size
+    assert_equal 1, points.last["values"].first
+    assert_select ".ak-table a", text: /#{shops(:bole).name}/
+    assert_select ".ak-barlist a", text: shops(:bole).name
+    assert_select ".ak-segmented a[aria-current=true]", text: "30 days"
   end
 
   test "is for moderators only" do

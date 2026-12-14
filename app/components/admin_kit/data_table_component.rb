@@ -17,7 +17,7 @@ module AdminKit
     Column = Data.define(:header, :align, :phone, :phone_label, :css, :sort, :block)
 
     def initialize(rows:, caption:, row_href: nil, empty_title: "Nothing here yet", empty_body: nil, empty_icon: :inbox, row_class: nil, class: nil,
-                   sort: nil, sort_url: nil)
+                   sort: nil, sort_url: nil, row_id: nil)
       @rows = rows.to_a
       @caption = caption
       @row_href = row_href
@@ -28,6 +28,7 @@ module AdminKit
       @class = binding.local_variable_get(:class)
       @sort = sort
       @sort_url = sort_url
+      @row_id = row_id
       @columns = []
     end
 
@@ -92,7 +93,7 @@ module AdminKit
         href = href_for(row)
         cells = @columns.map { |column| tag.td(cell(column, row), class: class_names(column.css, "ak-right": column.align == :right)) }
         cells << tag.td(link_to(icon(:chevron_right, size: 16), href, class: "ak-row-go", aria: { label: "Open" }), class: "ak-table__go") if href
-        tag.tr(safe_join(cells), class: class_names(@row_class&.call(row)), data: row_link_data(href))
+        tag.tr(safe_join(cells), id: @row_id&.call(row), class: class_names(@row_class&.call(row)), data: row_link_data(href))
       end
 
       def row_link_data(href)

@@ -1,0 +1,27 @@
+<%# The bulk edit form for the ticked cafés (the list's checkboxes join it with form="bulk-edit"). %>
+<p class="ak-hint" style="margin-bottom: 16px;">Anything left as “Keep” stays as each café has it. Hours replace each café's whole week and stay marked unconfirmed until someone checks the café. A price leaves cafés whose price comes from people's reports.</p>
+<%= form_with url: console_shop_bulk_edits_path, id: "bulk-edit", scope: :shop_bulk_edit, data: { turbo: false } do |form| %>
+  <% @filters.each do |key, value| %><%= hidden_field_tag "filters[#{key}]", value, id: nil %><% end %>
+  <div class="ak-fields ak-fields--2">
+    <%= render AdminKit::FieldComponent.new(label: "Price") do %>
+      <%= form.select :price_band, [ [ "Keep", "" ], [ "Clear it", Shop::BulkEdit::CLEAR ] ] + Shop.price_bands.keys.map { |band| [ band.humanize, band ] } %>
+    <% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Status") do %>
+      <%= form.select :status, [ [ "Keep", "" ] ] + Shop::BulkEdit::STATUSES.map { |status| [ status.humanize, status ] } %>
+    <% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Opens") do %><%= form.time_field :opens %><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Closes") do %><%= form.time_field :closes %><% end %>
+    <fieldset class="ak-checks ak-field--wide">
+      <legend>Open on <small class="ak-ink3">(none ticked means every day)</small></legend>
+      <% Shop::Hours::DAYS.each do |day| %>
+        <label class="ak-check"><%= check_box_tag "shop_bulk_edit[days][]", day, false, id: "bulk_day_#{day}" %> <%= day.humanize.first(3) %></label>
+      <% end %>
+    </fieldset>
+    <% Shop::AMENITIES.each do |amenity| %>
+      <%= render AdminKit::FieldComponent.new(label: amenity.humanize) do %>
+        <%= select_tag "shop_bulk_edit[amenities][#{amenity}]", options_for_select([ [ "Keep", "" ], [ "Yes", "on" ], [ "No", "off" ] ]), id: "bulk_amenity_#{amenity}" %>
+      <% end %>
+    <% end %>
+  </div>
+<% end %>
+<p class="ak-hint" style="margin-top: 16px;">To merge a duplicate, open the café and use Merge. Photos go up one café at a time from its page or from Data gaps.</p>

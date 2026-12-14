@@ -19,6 +19,7 @@ class Console::ShopsController < Console::BaseController
     @neighborhoods = Neighborhood.order(:name)
     @filters = params.permit(*FILTER_KEYS).to_h.symbolize_keys.compact_blank
     shops = filtered_shops
+    @status_counts = filtered_shops(status: false).group(:status).count
     @total = shops.count
     @pages = [ (@total / PER_PAGE.to_f).ceil, 1 ].max
     @page = @filters[:page].to_i.clamp(1, @pages)
@@ -78,11 +79,11 @@ class Console::ShopsController < Console::BaseController
   end
 
   private
-    def filtered_shops
+    def filtered_shops(status: true)
       shops = Shop.all
       shops = shops.matching(@filters[:q]) if @filters[:q].present?
       shops = shops.where(neighborhood_id: @filters[:neighborhood_id]) if @filters[:neighborhood_id].present?
-      shops = shops.where(status: @filters[:status]) if @filters[:status].in?(Shop.statuses.keys)
+      shops = shops.where(status: @filters[:status]) if status && @filters[:status].in?(Shop.statuses.keys)
       case @filters[:missing]
       when "price" then shops = shops.where(price_band: nil)
       when "hours" then shops = shops.where.missing(:hours)

@@ -1,56 +1,60 @@
 <% content_for(:title) { "Menu · #{@shop.name}" } %>
-<div class="page-heading">
-  <div>
-    <p class="eyebrow"><%= link_to @shop.name, console_shop_path(@shop) %></p>
-    <h1>Menu <span class="title-am" lang="am"><%= @shop.name_am %></span></h1>
-  </div>
-</div>
-<p class="muted">Shown on the café's page in the Mini App, in English and Amharic. Untick <b>Available</b> to hide a line for now without losing it. Prices are in birr; leave one blank if you don't know it.</p>
+<%= render "console/shops/header", shop: @shop %>
+<%= render "console/shops/tabs", shop: @shop, current: :menu %>
 
-<% if @items.any? %>
-  <%# One form per row, kept out of the table (a form can't sit in a <tr>); each row's fields join theirs with form=. %>
-  <% @items.each do |item| %>
-    <%= form_with model: item, url: console_shop_menu_item_path(@shop, item), method: :patch, id: "#{dom_id(item)}_form" do %><% end %>
-  <% end %>
-  <div class="table-wrap">
-    <table class="menu-table">
-      <thead><tr><th>Name</th><th>Amharic</th><th>Birr</th><th>Category</th><th>Order</th><th>Available</th><th></th></tr></thead>
-      <tbody>
-        <% @items.each do |item| %>
-          <tr id="<%= dom_id(item) %>" class="<%= "menu-table__off" unless item.available? %>">
-            <% form = "#{dom_id(item)}_form" %>
-            <td><%= text_field_tag "shop_menu_item[name]", item.name, form: form, required: true, maxlength: 80, "aria-label": "Name" %></td>
-            <td><%= text_field_tag "shop_menu_item[name_am]", item.name_am, form: form, maxlength: 80, lang: "am", "aria-label": "Amharic name" %></td>
-            <td><%= number_field_tag "shop_menu_item[price_birr]", item.price_birr, form: form, min: 1, max: 100_000, class: "menu-table__price", "aria-label": "Price in birr" %></td>
-            <td><%= select_tag "shop_menu_item[category]", options_for_select(Shop::MenuItem::CATEGORIES.map { |category| [ category.humanize, category ] }, item.category), form: form, "aria-label": "Category" %></td>
-            <td><%= number_field_tag "shop_menu_item[position]", item.position, form: form, class: "menu-table__position", "aria-label": "Order" %></td>
-            <td>
-              <%= hidden_field_tag "shop_menu_item[available]", "0", form: form, id: nil %>
-              <%= check_box_tag "shop_menu_item[available]", "1", item.available?, form: form, id: "#{dom_id(item)}_available", "aria-label": "Available" %>
-            </td>
-            <td class="menu-table__actions">
-              <button type="submit" form="<%= form %>">Save</button>
-              <%= button_to "Remove", console_shop_menu_item_path(@shop, item), method: :delete, class: "button button--danger", form: { data: { turbo_confirm: "Remove #{item.name} from the menu?" } } %>
-            </td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </div>
-<% else %>
-  <section class="panel"><p class="muted">No menu yet. Add the first line below.</p></section>
+<%# One form per row, kept out of the table (a form can't sit in a <tr>); each row's fields join theirs with form=. %>
+<% @items.each do |item| %>
+  <%= form_with model: item, url: console_shop_menu_item_path(@shop, item), method: :patch, id: "#{dom_id(item)}_form" do %><% end %>
 <% end %>
 
-<section class="panel">
-  <h2>Add a line</h2>
+<%= render AdminKit::CardComponent.new(title: "Menu", flush: true, info: "Shown on the café's page in the Mini App, in English and Amharic. Untick Available to hide a line without losing it. Prices are in birr; leave one blank if you don't know it.") do %>
+  <% if @items.any? %>
+    <div class="ak-table ak-table--form">
+      <div class="ak-table__scroll">
+        <table class="menu-table">
+          <caption class="ak-sr-only">Menu of <%= @shop.name %></caption>
+          <thead><tr>
+            <th class="ak-label">Name</th><th class="ak-label">Amharic</th><th class="ak-label ak-right">Birr</th><th class="ak-label">Category</th>
+            <th class="ak-label ak-right">Order</th><th class="ak-label">Available</th><th><span class="ak-sr-only">Actions</span></th>
+          </tr></thead>
+          <tbody>
+            <% @items.each do |item| %>
+              <% form = "#{dom_id(item)}_form" %>
+              <tr id="<%= dom_id(item) %>" class="<%= "menu-table__off" unless item.available? %>">
+                <td><%= text_field_tag "shop_menu_item[name]", item.name, form: form, required: true, maxlength: 80, class: "ak-input", "aria-label": "Name" %></td>
+                <td><%= text_field_tag "shop_menu_item[name_am]", item.name_am, form: form, maxlength: 80, lang: "am", class: "ak-input", "aria-label": "Amharic name" %></td>
+                <td><%= number_field_tag "shop_menu_item[price_birr]", item.price_birr, form: form, min: 1, max: 100_000, class: "ak-input ak-mono menu-table__price", "aria-label": "Price in birr" %></td>
+                <td><%= select_tag "shop_menu_item[category]", options_for_select(Shop::MenuItem::CATEGORIES.map { |category| [ category.humanize, category ] }, item.category), form: form, class: "ak-select", "aria-label": "Category" %></td>
+                <td><%= number_field_tag "shop_menu_item[position]", item.position, form: form, class: "ak-input ak-mono menu-table__position", "aria-label": "Order" %></td>
+                <td>
+                  <%= hidden_field_tag "shop_menu_item[available]", "0", form: form, id: nil %>
+                  <%= check_box_tag "shop_menu_item[available]", "1", item.available?, form: form, id: "#{dom_id(item)}_available", class: "ak-checkbox", "aria-label": "Available" %>
+                </td>
+                <td class="menu-table__actions">
+                  <button type="submit" form="<%= form %>" class="ak-button ak-button--secondary ak-button--sm">Save</button>
+                  <%= render AdminKit::ConfirmComponent.new(label: "Remove", url: console_shop_menu_item_path(@shop, item), method: :delete, tone: :danger,
+                        size: :sm, trigger_variant: :ghost, title: "Remove #{item.name}?", body: "It leaves the café's menu in the Mini App. Untick Available instead to hide it for now.") %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% else %>
+    <%= render AdminKit::EmptyStateComponent.new(title: "No menu yet", icon: :list).with_content("Add the first line below.") %>
+  <% end %>
+<% end %>
+
+<%= render AdminKit::CardComponent.new(title: "Add a line") do %>
   <% if @item.errors.any? %>
-    <p class="flash flash--alert"><%= @item.errors.full_messages.to_sentence %></p>
+    <div class="ak-errors" role="alert"><%= @item.errors.full_messages.to_sentence %></div>
   <% end %>
-  <%= form_with model: @item, url: console_shop_menu_items_path(@shop), class: "inline-form menu-add" do |form| %>
-    <%= form.text_field :name, placeholder: "Macchiato", required: true, maxlength: 80, "aria-label": "Name" %>
-    <%= form.text_field :name_am, placeholder: "ማኪያቶ", maxlength: 80, lang: "am", "aria-label": "Amharic name" %>
-    <%= form.number_field :price_birr, placeholder: "Birr", min: 1, max: 100_000, class: "menu-table__price", "aria-label": "Price in birr" %>
-    <%= form.select :category, Shop::MenuItem::CATEGORIES.map { |category| [ category.humanize, category ] }, {}, "aria-label": "Category" %>
-    <%= form.submit "Add" %>
+  <%= form_with model: @item, url: console_shop_menu_items_path(@shop), class: "ak-fields ak-fields--4 menu-add" do |form| %>
+    <%= render AdminKit::FieldComponent.new(label: "Name") do %><%= form.text_field :name, placeholder: "Macchiato", required: true, maxlength: 80 %><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Amharic", optional: true) do %><%= form.text_field :name_am, placeholder: "ማኪያቶ", maxlength: 80, lang: "am" %><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Birr", optional: true) do %><%= form.number_field :price_birr, placeholder: "45", min: 1, max: 100_000 %><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Category") do %><%= form.select :category, Shop::MenuItem::CATEGORIES.map { |category| [ category.humanize, category ] } %><% end %>
+    <div class="ak-field--wide"><%= form.button "Add to menu", class: "ak-button ak-button--primary" %></div>
   <% end %>
-</section>
+<% end %>

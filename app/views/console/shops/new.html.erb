@@ -1,3 +1,4 @@
-<p class="eyebrow">Catalog</p>
-<h1>Add a shop</h1>
+<% content_for :title, "New café" %>
+<% content_for :crumb, "New café" %>
+<%= render AdminKit::PageHeaderComponent.new(title: "Add a café", subtitle: "It goes live in the Mini App when its status is Live.") %>
 <%= render "form", shop: @shop %>

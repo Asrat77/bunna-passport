@@ -1,0 +1,6 @@
+<%# A café's pages as tabs. Locals: shop, current (:overview, :menu, :numbers). %>
+<%= render AdminKit::TabsComponent.new(label: shop.name, tabs: [
+  { label: "Overview", href: console_shop_path(shop), current: current == :overview },
+  { label: "Menu", href: console_shop_menu_items_path(shop), count: shop.menu_items.size, current: current == :menu },
+  { label: "Numbers", href: console_cafe_report_path(shop), current: current == :numbers }
+]) %>

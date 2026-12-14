@@ -1,9 +1,19 @@
-<p class="eyebrow">Catalog seeding</p>
-<h1>Add a batch of shops</h1>
-<p class="muted">Paste a JSON array. Neighborhood IDs must already exist. The batch is transactional: one invalid row rolls back every row.</p>
-<% if @error %><p class="flash flash--alert"><%= @error %></p><% end %>
-<%= form_with url: console_shop_batches_path, class: "stack", data: { turbo: false } do |form| %>
-  <%= form.label :shops_json, "Shop array" %>
-  <%= form.text_area :shops_json, required: true, placeholder: '[{"name":"Example","name_am":"ምሳሌ","neighborhood_id":1,"landmark":"Near the square","latitude":9.01,"longitude":38.76}]' %>
-  <%= form.submit "Create batch" %>
+<% content_for(:title) { "Bulk add cafés" } %>
+<% content_for :crumb, "Bulk add" %>
+<%= render AdminKit::PageHeaderComponent.new(title: "Add cafés in bulk", subtitle: "Paste a JSON array. Neighbourhood ids must already exist. It's all or nothing: one bad row and no café is added.") %>
+<%= render AdminKit::CardComponent.new do %>
+  <% if @error %><div class="ak-errors" role="alert"><%= @error %></div><% end %>
+  <%= form_with url: console_shop_batches_path, class: "ak-fields", data: { turbo: false } do |form| %>
+    <%= render AdminKit::FieldComponent.new(label: "Cafés", hint: "name, name_am, neighborhood_id, landmark, latitude, longitude for each.") do %>
+      <%= form.text_area :shops_json, required: true, rows: 14, class: "ak-mono",
+            placeholder: '[{"name":"Example","name_am":"ምሳሌ","neighborhood_id":1,"landmark":"Near the square","latitude":9.01,"longitude":38.76}]' %>
+    <% end %>
+    <div><%= form.button "Add these cafés", class: "ak-button ak-button--primary" %></div>
+  <% end %>
+<% end %>
+<%= render AdminKit::CardComponent.new(title: "Areas and their ids", flush: true) do %>
+  <%= render AdminKit::DataTableComponent.new(rows: Neighborhood.alphabetically, caption: "Neighbourhood ids") do |table| %>
+    <% table.column("Area", phone: :primary) { |area| area.name } %>
+    <% table.column("Id", align: :right, phone: :primary) { |area| render AdminKit::CopyComponent.new(area.id) } %>
+  <% end %>
 <% end %>

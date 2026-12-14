@@ -47,6 +47,14 @@ class ActivityReport
     }
   end
 
+  # Different people with a verified cup in the `span` days that end `offset`
+  # days ago (the window and the one before it, for comparing).
+  def distinct_people(span: window, offset: 0)
+    last = @today - offset
+    range = (last - (span - 1)).in_time_zone(ZONE).beginning_of_day...(last + 1).in_time_zone(ZONE).beginning_of_day
+    CheckIn.verified.where(occurred_at: range).distinct.count(:user_id)
+  end
+
   # The busiest cafés in the window, by verified cups.
   def cafes
     @cafes ||= begin

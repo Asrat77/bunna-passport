@@ -1,0 +1,45 @@
+<%# The weekly hours: a row per day. Writes shop[hours_json] only once changed. Locals: shop. %>
+<% schedule = shop.hours&.schedule || {} %>
+<% interval = capture do %>
+  <span class="hours-editor__interval" data-role="interval">
+    <input type="time" data-role="opens" aria-label="Opens" data-action="input->hours-editor#changed" value="%OPENS%">
+    <span class="ak-ink3" aria-hidden="true">–</span>
+    <input type="time" data-role="closes" aria-label="Closes" data-action="input->hours-editor#changed" value="%CLOSES%">
+    <button type="button" class="ak-icon-button" aria-label="Remove these times" data-action="hours-editor#remove"><%= render AdminKit::IconComponent.new(:close, size: 14) %></button>
+  </span>
+<% end %>
+<div class="hours-editor" data-controller="hours-editor">
+  <%= hidden_field_tag "shop[hours_json]", "", id: "shop_hours_json", data: { hours_editor_target: "json" } %>
+  <template data-hours-editor-target="template"><%= interval.to_str.gsub("%OPENS%", "").gsub("%CLOSES%", "").html_safe %></template><%# rubocop:disable Rails/OutputSafety %>
+  <% Shop::Hours::DAYS.each do |day| %>
+    <% times = Array(schedule[day]).presence %>
+    <div class="hours-editor__day" data-hours-editor-target="day" data-day="<%= day %>">
+      <label class="hours-editor__switch">
+        <input type="checkbox" class="ak-checkbox" data-role="open" data-action="hours-editor#changed" <%= "checked" if times %>>
+        <span><%= day.humanize %></span>
+      </label>
+      <span class="ak-ink3 hours-editor__closed" data-role="closed" <%= "hidden" if times %>>Closed or unknown</span>
+      <div class="hours-editor__times" data-role="intervals" <%= "hidden" unless times %>>
+        <span data-role="list" class="hours-editor__list">
+          <% (times || [ { "opens" => "07:00", "closes" => "19:00" } ]).each do |time| %>
+            <%= interval.to_str.gsub("%OPENS%", ERB::Util.h(time["opens"])).gsub("%CLOSES%", ERB::Util.h(time["closes"])).html_safe %><%# rubocop:disable Rails/OutputSafety %>
+          <% end %>
+        </span>
+        <button type="button" class="ak-button ak-button--ghost ak-button--sm" data-action="hours-editor#add"><%= render AdminKit::IconComponent.new(:plus, size: 14) %> Split</button>
+      </div>
+    </div>
+  <% end %>
+  <div class="hours-editor__foot">
+    <button type="button" class="ak-button ak-button--secondary ak-button--sm" data-action="hours-editor#copyFirst"><%= render AdminKit::IconComponent.new(:copy, size: 14) %> Same every day</button>
+    <label class="hours-editor__switch">
+      <input type="checkbox" class="ak-checkbox" data-action="hours-editor#changed">
+      <span>I checked these hours today</span>
+    </label>
+  </div>
+  <p class="ak-field__hint">
+    <% if shop.hours %>
+      Last confirmed <%= time_ago_in_words(shop.hours.confirmed_at) %> ago by <%= shop.hours.confirmed_by&.display_name || "someone" %>.
+    <% end %>
+    Hours only save, and count as checked, when you change them or tick the box.
+  </p>
+</div>

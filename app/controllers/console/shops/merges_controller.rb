@@ -5,6 +5,8 @@ class Console::Shops::MergesController < Console::BaseController
     @candidates = Shop.live.where.not(id: @shop.id).includes(:neighborhood).alphabetically.to_a
     @nearby = Shop.live.where.not(id: @shop.id).includes(:neighborhood)
       .duplicate_candidates(name: @shop.name, name_am: @shop.name_am, latitude: @shop.latitude, longitude: @shop.longitude)
+    @chosen = @candidates.find { |shop| shop.id == params[:winner_id].to_i }
+    @options = ([ @chosen ] + @nearby).compact.uniq
   end
 
   def create

@@ -245,7 +245,7 @@ html:has(.ak), html:has(.ak) body { background: rgb(12 10 9); }
 .ak .ak-confirm__title { font-family: inherit; font-size: 16px; font-weight: 600; margin: 0; }
 .ak-confirm__body { color: rgb(var(--ak-ink2)); margin: 0; }
 .ak-confirm__actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px; }
-.ak-field { display: grid; font-size: 12.5px; font-weight: 500; gap: 6px; }
+.ak-field { align-content: start; display: grid; font-size: 12.5px; font-weight: 500; gap: 6px; }
 .ak-field > span:first-child { color: rgb(var(--ak-ink2)); }
 .ak-field textarea, .ak-field input, .ak-field select, .ak-search input {
   background: rgb(var(--ak-bg)); border: 1px solid rgb(var(--ak-line)); border-radius: 8px; color: rgb(var(--ak-ink)); font: inherit; min-height: 0; padding: 8px 10px; width: 100%;
@@ -415,9 +415,9 @@ a.ak-person:hover .ak-person__name { color: rgb(var(--ak-accent)); }
 .ak-fields .ak-field--wide { grid-column: 1 / -1; }
 .ak-checks { border: 0; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; min-width: 0; padding: 0; }
 .ak-checks legend { color: rgb(var(--ak-ink2)); font-size: 12.5px; font-weight: 500; margin-bottom: 6px; padding: 0; }
-.ak-check { align-items: center; background: rgb(var(--ak-sf)); border: 1px solid rgb(var(--ak-line)); border-radius: 999px; color: rgb(var(--ak-ink2)); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 500; gap: 6px; height: 34px; padding: 0 12px; user-select: none; }
+.ak-check { white-space: nowrap; align-items: center; background: rgb(var(--ak-sf)); border: 1px solid rgb(var(--ak-line)); border-radius: 999px; color: rgb(var(--ak-ink2)); cursor: pointer; display: inline-flex; font-size: 13px; font-weight: 500; gap: 6px; height: 34px; padding: 0 12px; user-select: none; }
 .ak-check:hover { background: rgb(var(--ak-sf2)); color: rgb(var(--ak-ink)); }
-.ak-check input { accent-color: rgb(var(--ak-accent)); margin: 0; }
+.ak-check input { flex: none; height: 16px; padding: 0; width: 16px; accent-color: rgb(var(--ak-accent)); margin: 0; }
 .ak-check:has(input:checked) { background: rgb(var(--ak-accent) / .1); border-color: rgb(var(--ak-accent) / .6); color: rgb(var(--ak-accent)); }
 .ak-check:has(input:focus-visible) { outline: 2px solid rgb(var(--ak-accent)); outline-offset: 2px; }
 .ak-check--plain input { appearance: none; height: 0; position: absolute; width: 0; }
@@ -504,3 +504,6 @@ a.ak-person:hover .ak-person__name { color: rgb(var(--ak-accent)); }
 .ak-table__line2 .ak-person__name { font-weight: 400; }
 .ak-table__line2 .ak-person__sub { display: none; }
 .ak-card__title { align-items: center; display: flex; gap: 8px; min-width: 0; }
+
+/* Pre-formatted text to read and copy (a report for an owner). */
+.ak-pre { background: rgb(var(--ak-sf2)); border: 1px solid rgb(var(--ak-line)); border-radius: 8px; color: rgb(var(--ak-ink2)); font: 12.5px/1.6 var(--ak-mono, ui-monospace, monospace); margin: 0; max-height: 320px; overflow: auto; padding: 12px 14px; white-space: pre-wrap; }

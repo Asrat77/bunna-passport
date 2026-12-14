@@ -1,24 +1,88 @@
-<p class="eyebrow"><%= @shop.neighborhood.name %> · <%= @shop.status.humanize %></p>
-<h1><%= @shop.name %> <span lang="am"><%= @shop.name_am %></span></h1>
-<p class="muted"><%= @shop.landmark %></p>
-<section class="metric-grid">
-  <article class="metric"><strong><%= @shop.check_ins_count %></strong><span>Verified cups</span></article>
-  <article class="metric"><strong><%= @shop.stamps_count %></strong><span>Passport stamps</span></article>
-  <article class="metric"><strong><%= @shop.hours&.freshness || "unknown" %></strong><span>Hours status</span></article>
-</section>
-<section class="panel">
-  <p><strong>Coordinates:</strong> <%= @shop.latitude %>, <%= @shop.longitude %></p>
-  <p><strong>Attributes:</strong> <%= @shop.api_attributes.select { |_key, value| value }.keys.map(&:humanize).to_sentence.presence || "None" %></p>
-  <% if @shop.merged? %><p><strong>Canonical shop:</strong> <%= link_to @shop.merged_into.name, console_shop_path(@shop.merged_into) %></p><% end %>
-</section>
-<div class="actions">
-  <%= link_to "Edit shop", edit_console_shop_path(@shop), class: "button" %>
-  <%= link_to "Menu (#{@shop.menu_items.size})", console_shop_menu_items_path(@shop), class: "button" %>
-  <% if @shop.live? %><%= link_to "Print QR sticker", console_stickers_path(neighborhood_id: @shop.neighborhood_id, shop_ids: [ @shop.id ]), class: "button" %><% end %>
-  <%= link_to "Monthly report", console_cafe_report_path(@shop), class: "button" %>
-  <% unless @shop.merged? %><%= link_to "Merge duplicate", new_console_shop_merge_path(@shop), class: "button button--danger" %><% end %>
+<% content_for :title, @shop.name %>
+<%= render "console/shops/header", shop: @shop %>
+<%= render "console/shops/tabs", shop: @shop, current: :overview %>
+
+<% if @shop.merged? %>
+  <div class="ak-attention"><p class="ak-attention__clear"><%= render AdminKit::IconComponent.new(:merge, size: 16) %> Merged into <%= link_to @shop.merged_into.name, console_shop_path(@shop.merged_into), class: "ak-table__title" %>. Its visits now count there.</p></div>
+<% end %>
+
+<div class="ak-grid ak-grid--kpis">
+  <%= render AdminKit::KpiComponent.new(label: "Verified cups", value: @shop.check_ins_count, hint: "Since it was added") %>
+  <%= render AdminKit::KpiComponent.new(label: "Stamps", value: @shop.stamps_count, hint: "People's first visits") %>
+  <%= render AdminKit::KpiComponent.new(label: "Photos", value: @shop.photos.size, hint: (@shop.photos.none? ? "Needs one" : "In the Mini App"), tone: (@shop.photos.none? ? :attention : :neutral)) %>
+  <%= render AdminKit::KpiComponent.new(label: "Hours", value: (@shop.hours&.freshness&.humanize || "None"),
+        hint: (@shop.hours ? "Checked #{time_ago_in_words(@shop.hours.confirmed_at)} ago" : "Not set"), tone: (@shop.hours&.freshness == "fresh" ? :good : :attention)) %>
 </div>
-<section class="panel">
-  <h2>History</h2>
-  <%= render "console/audit_events/list", events: AuditEvent.about(@shop).includes(:actor).newest_first.limit(20), show_target: false %>
-</section>
+
+<div class="ak-split ak-section">
+  <div class="ak-split__main">
+    <%= render AdminKit::CardComponent.new(title: "Details") do %>
+      <%= render AdminKit::FactsComponent.new(
+        "Amharic name" => tag.span(@shop.name_am, lang: "am"),
+        "Area" => @shop.neighborhood.name,
+        "Landmark" => @shop.landmark,
+        "Location" => safe_join([ render(AdminKit::CopyComponent.new("#{@shop.latitude}, #{@shop.longitude}")), " ",
+                                  link_to("Open map", "https://www.google.com/maps/search/?api=1&query=#{@shop.latitude},#{@shop.longitude}", target: "_blank", rel: "noopener") ]),
+        "Price" => @shop.price_band&.humanize,
+        "Amenities" => (amenities = @shop.api_attributes.select { |_key, value| value }.keys).any? ?
+          tag.span(safe_join(amenities.map { |amenity| render(AdminKit::StatusPillComponent.new(tone: :success, label: amenity.humanize)) }), class: "ak-pills") : nil,
+        "Added" => "#{l(@shop.created_at.to_date, format: :long)} by #{@shop.submitted_by&.display_name || "the import"}") %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "Photos") do |card| %>
+      <% card.with_actions do %>
+        <%= form_with url: console_shop_photos_path(@shop), multipart: true, class: "photo-upload", data: { turbo: false } do |form| %>
+          <label class="ak-button ak-button--secondary ak-button--sm">
+            <%= render AdminKit::IconComponent.new(:upload, size: 14) %> Add photo
+            <%= form.file_field :image, accept: "image/jpeg,image/png,image/webp", required: true, class: "ak-sr-only", onchange: "this.form.requestSubmit()" %>
+          </label>
+        <% end %>
+      <% end %>
+      <% if @shop.photos.any? %>
+        <ul class="photo-grid">
+          <% @shop.photos.includes(image_attachment: :blob).each do |photo| %>
+            <li><%= link_to url_for(photo.image), target: "_blank", rel: "noopener" do %><%= image_tag photo.image.variant(:thumb), alt: photo.caption.presence || "Photo of #{@shop.name}", loading: "lazy" %><% end %></li>
+          <% end %>
+        </ul>
+      <% else %>
+        <%= render AdminKit::EmptyStateComponent.new(title: "No photo yet", icon: :image).with_content("Cafés with a photo get far more taps in the Mini App.") %>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "History", flush: true) do %>
+      <%= render "console/audit_events/list", events: AuditEvent.about(@shop).includes(:actor).newest_first.limit(20), show_target: false %>
+    <% end %>
+  </div>
+
+  <div class="ak-split__side">
+    <%= render AdminKit::CardComponent.new(title: "Opening hours") do |card| %>
+      <% card.with_actions do %><%= render AdminKit::ButtonComponent.new(href: edit_console_shop_path(@shop), label: "Edit", size: :sm, variant: :ghost) %><% end %>
+      <% if @shop.hours %>
+        <dl class="ak-facts hours-list">
+          <% Shop::Hours::DAYS.each do |day| %>
+            <dt><%= day.humanize.first(3) %></dt>
+            <dd class="ak-mono"><%= Array(@shop.hours.schedule[day]).map { |time| "#{time["opens"]}–#{time["closes"]}" }.join(", ").presence || tag.span("Closed", class: "ak-ink3") %></dd>
+          <% end %>
+        </dl>
+      <% else %>
+        <p class="ak-hint">No hours yet. The Mini App says “hours unknown”.</p>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "Owners") do %>
+      <% accounts = @shop.accounts.includes(:user) %>
+      <% if accounts.any? %>
+        <ul class="ak-list">
+          <% accounts.each do |account| %>
+            <li>
+              <%= render AdminKit::PersonComponent.new(name: account.user.display_name, id: account.user_id, sub: "@#{account.user.handle}", href: console_user_path(account.user)) %>
+              <%= render AdminKit::StatusPillComponent.new(status: account.status) %>
+            </li>
+          <% end %>
+        </ul>
+      <% else %>
+        <p class="ak-hint">No one has claimed this café.</p>
+      <% end %>
+    <% end %>
+  </div>
+</div>

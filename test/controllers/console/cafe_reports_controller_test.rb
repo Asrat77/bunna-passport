@@ -9,8 +9,8 @@ class Console::CafeReportsControllerTest < ActionDispatch::IntegrationTest
     get console_cafe_reports_path
 
     assert_response :success
-    assert_select ".scans-table td", text: /Buna House/
-    assert_select ".scans-table td small", text: /0 checked in · 1 new/
+    assert_select ".ak-table a", text: /Buna House/
+    assert_select ".ak-kpi", text: /QR scans/
   end
 
   test "shows a café's monthly report with the text for its owner" do
@@ -18,8 +18,8 @@ class Console::CafeReportsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", text: /December 2026/
-    assert_select "textarea#owner-report", text: /Buna House: December 2026 on Bunna Passport/
-    assert_select ".weekday-bars li", count: 7
+    assert_select ".ak-pre", text: /Buna House: December 2026 on Bunna Passport/
+    assert_select ".ak-barlist li", count: 7
   end
 
   test "is for moderators only" do
