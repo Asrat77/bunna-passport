@@ -91,6 +91,7 @@ Rails.application.routes.draw do
       resource :rejection, only: :create, module: :shop_accounts
     end
     resources :users, only: %i[ index show update ]
+    resources :audit_events, only: :index
   end
 
   # Rendered share cards, fetched by Telegram and by phones saving the image.

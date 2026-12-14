@@ -153,6 +153,9 @@ class Shop < ApplicationRecord
       User.where(id: affected_user_ids).find_each do |user|
         user.update_columns(stamps_count: user.stamps.count, updated_at: Time.current)
       end
+      AuditEvent.record!("shop.merged", target: self, actor: by,
+        before: { status: status_before_last_save },
+        after: { status: "merged", merged_into_id: winner.id, merged_into: winner.name, stamps_moved: affected_user_ids.size })
     end
   end
 

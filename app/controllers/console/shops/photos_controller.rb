@@ -6,6 +6,7 @@ class Console::Shops::PhotosController < Console::BaseController
   def create
     photo = @shop.photos.new(image: params.expect(:image), contributor: Current.user)
     if photo.save
+      AuditEvent.record!("shop.photo_added", target: @shop, after: { photo_id: photo.id })
       redirect_back_or_to console_shop_path(@shop), notice: "Photo added to #{@shop.name}."
     else
       redirect_back_or_to console_shop_path(@shop), alert: "#{@shop.name}: #{photo.errors.full_messages.to_sentence}"

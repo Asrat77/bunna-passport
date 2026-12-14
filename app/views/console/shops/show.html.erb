@@ -18,3 +18,7 @@
   <%= link_to "Monthly report", console_cafe_report_path(@shop), class: "button" %>
   <% unless @shop.merged? %><%= link_to "Merge duplicate", new_console_shop_merge_path(@shop), class: "button button--danger" %><% end %>
 </div>
+<section class="panel">
+  <h2>History</h2>
+  <%= render "console/audit_events/list", events: AuditEvent.about(@shop).includes(:actor).newest_first.limit(20), show_target: false %>
+</section>

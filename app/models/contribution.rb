@@ -44,6 +44,7 @@ class Contribution < ApplicationRecord
         reviewed_at: Time.current,
         rejection_reason: nil
       )
+      AuditEvent.record!("contribution.approved", target: self, actor: reviewer) unless automatically
     end
 
     EvaluateTrustJob.perform_later(user)
@@ -62,6 +63,7 @@ class Contribution < ApplicationRecord
       reviewed_at: Time.current,
       rejection_reason: reason
     )
+    AuditEvent.record!("contribution.rejected", target: self, actor: reviewer, reason: reason)
     SendContributionDecisionJob.perform_later(self)
     self
   end
@@ -81,9 +83,11 @@ class Contribution < ApplicationRecord
     raise AlreadyPending if pending?
 
     transaction do
+      was = status
       contributable.revert! if accepted?
       confirmations.destroy_all
       update!(status: :pending, reviewed_by: nil, reviewed_at: nil, rejection_reason: nil)
+      AuditEvent.record!("contribution.reversed", target: self, actor: by, before: { status: was }, after: { status: "pending" })
     end
   end
 

@@ -47,7 +47,10 @@ class ShopAccount < ApplicationRecord
     def review!(status, reviewer)
       raise NotAuthorized unless reviewer&.moderator?
 
-      update!(status: status, reviewed_by: reviewer, reviewed_at: Time.current)
+      transaction do
+        update!(status: status, reviewed_by: reviewer, reviewed_at: Time.current)
+        AuditEvent.record!("shop_account.#{status}", target: self, actor: reviewer)
+      end
       SendShopClaimDecisionJob.perform_later(self)
       self
     end

@@ -35,6 +35,7 @@ class Api::V1::BaseController < ActionController::API
       Current.request_id = request.request_id
       Current.ip_address = request.remote_ip
       Current.user_agent = request.user_agent
+      Current.source = "app"
     end
 
     def cursor_scope(scope, limit: 50)

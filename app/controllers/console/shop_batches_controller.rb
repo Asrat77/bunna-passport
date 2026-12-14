@@ -15,6 +15,7 @@ class Console::ShopBatchesController < Console::BaseController
         Shop.create!(attributes.merge(status: :live, submitted_by: Current.user))
       end
     end
+    AuditEvent.record!("shop.batch_imported", after: { count: created.size, shop_ids: created.map(&:id) })
     redirect_to console_shops_path, notice: "#{created.size} shops created."
   rescue JSON::ParserError, ActiveRecord::RecordInvalid => error
     @error = error.message

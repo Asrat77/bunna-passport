@@ -29,7 +29,12 @@ class Report < ApplicationRecord
 
     transaction do
       update!(status: :upheld, reviewed_by: by, reviewed_at: Time.current)
-      reported_user&.update!(trust_level: :newcomer, trust_granted_at: nil)
+      reported = reported_user
+      level_was = reported&.trust_level
+      reported&.update!(trust_level: :newcomer, trust_granted_at: nil)
+      AuditEvent.record!("report.upheld", target: self, actor: by,
+        before: reported && { reported_user_id: reported.id, trust_level: level_was },
+        after: reported && { reported_user_id: reported.id, trust_level: "newcomer" })
       # A reported review comes down; the visit and its stamp still count.
       reportable.update!(review_hidden_at: Time.current) if reportable.is_a?(CheckIn)
     end
@@ -39,7 +44,10 @@ class Report < ApplicationRecord
     raise NotAuthorized unless by&.moderator?
     raise AlreadyReviewed unless pending?
 
-    update!(status: :dismissed, reviewed_by: by, reviewed_at: Time.current)
+    transaction do
+      update!(status: :dismissed, reviewed_by: by, reviewed_at: Time.current)
+      AuditEvent.record!("report.dismissed", target: self, actor: by)
+    end
   end
 
   def reverse!(by:)
@@ -48,8 +56,10 @@ class Report < ApplicationRecord
 
     transaction do
       was_upheld = upheld?
+      was = status
       update!(status: :pending, reviewed_by: nil, reviewed_at: nil)
       restore_review if was_upheld
+      AuditEvent.record!("report.reversed", target: self, actor: by, before: { status: was }, after: { status: "pending" })
     end
   end
 
