@@ -92,6 +92,8 @@ Rails.application.routes.draw do
     end
     resources :users, only: %i[ index show update ]
     resources :audit_events, only: :index
+    resource :search, only: :show
+    resource :kit, only: :show
   end
 
   # Rendered share cards, fetched by Telegram and by phones saving the image.

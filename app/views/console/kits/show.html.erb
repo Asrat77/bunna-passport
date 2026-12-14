@@ -1,0 +1,49 @@
+<% content_for :title, "UI kit" %>
+<%= render AdminKit::PageHeaderComponent.new(title: "UI kit", eyebrow: "Admin kit", subtitle: "Every component the console is built from. Sample data only.") do |header| %>
+  <% header.with_actions do %>
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Secondary", icon: :download) %>
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Primary", variant: :primary, icon: :plus) %>
+  <% end %>
+<% end %>
+
+<div class="ak-grid">
+  <%= render AdminKit::KpiComponent.new(label: "Pending", value: 12, hint: "Needs a decision", href: "#", tone: :attention) %>
+  <%= render AdminKit::KpiComponent.new(label: "Verified", value: "96.4", unit: "%", hint: "Of decided check-ins", tone: :good) %>
+  <%= render AdminKit::KpiComponent.new(label: "Live cafés", value: 1_204, hint: "Across Addis") %>
+</div>
+
+<%= render AdminKit::CardComponent.new(title: "Pills and chips") do %>
+  <p>
+    <% %w[ verified pending flagged rejected merged ].each do |status| %>
+      <%= render AdminKit::StatusPillComponent.new(status: status) %>
+    <% end %>
+  </p>
+  <%= render AdminKit::FilterChipsComponent.new(label: "Example filter", chips: [
+    { label: "All", href: "#", count: 3, current: true }, { label: "Pending", href: "#", count: 1 }, { label: "Rejected", href: "#" }
+  ]) %>
+<% end %>
+
+<%= render AdminKit::CardComponent.new(title: "Data table", flush: true) do |card| %>
+  <% card.with_actions do %><%= render AdminKit::ButtonComponent.new(href: "#", label: "Export CSV", icon: :download, size: :sm) %><% end %>
+  <%= render AdminKit::DataTableComponent.new(rows: @rows, caption: "Sample people", row_href: ->(row) { "#row-#{row.id}" }) do |table| %>
+    <% table.column("Person", phone: :primary) { |row| safe_join([ row.name, tag.small("@#{row.handle}") ]) } %>
+    <% table.column("Status", phone: :primary) { |row| render AdminKit::StatusPillComponent.new(status: row.status) } %>
+    <% table.column("Cups", align: :right, phone: :secondary, phone_label: "cups") { |row| tag.span(row.cups, class: "ak-num") } %>
+  <% end %>
+  <%= render AdminKit::PagerComponent.new(page: 1, pages: 4, total: 180, noun: "person", url: ->(page) { "?page=#{page}" }) %>
+<% end %>
+
+<div class="ak-grid ak-grid--wide">
+  <%= render AdminKit::CardComponent.new(title: "Confirm dialogs") do %>
+    <p class="ak-muted">Decisions open a dialog that says what happens and can ask for a reason for the audit log.</p>
+    <%= render AdminKit::ConfirmComponent.new(label: "Approve", url: "#", title: "Approve this?", body: "The contributor gets a Telegram message.") %>
+    <%= render AdminKit::ConfirmComponent.new(label: "Reject", url: "#", tone: :danger, title: "Reject this?", body: "The contributor sees the reason.",
+          reason: :required, reason_choices: [ "Duplicate", "Wrong location" ]) %>
+  <% end %>
+  <%= render AdminKit::CardComponent.new(title: "Facts") do %>
+    <%= render AdminKit::FactsComponent.new("Handle" => "@abebe", "Trust" => "Curator", "Joined" => "12 Nov 2026", "Email" => nil) %>
+  <% end %>
+  <%= render AdminKit::CardComponent.new(title: "Empty state") do %>
+    <%= render AdminKit::EmptyStateComponent.new(title: "Nothing waiting", icon: :check).with_content("Every queue is clear.") %>
+  <% end %>
+</div>
