@@ -1,40 +1,44 @@
 <% content_for(:title) { "Café numbers" } %>
-<div class="page-heading">
-  <div><p class="eyebrow">Pilot</p><h1>Café QR scans</h1></div>
-</div>
-<p class="muted">Every Mini App open from a café's QR stand or sticker, by week (Monday to Sunday, Addis time). <b>Checked in</b> means a verified check-in at that café within <%= distance_of_time_in_words(Shop::Scan::CHECK_IN_WITHIN) %> of the scan; <b>new</b> means the scan made their account.</p>
+<% weeks = @weeks %>
+<% totals = ->(week) { (@funnels[week] || {}).values.each_with_object(Hash.new(0)) { |counts, sum| counts.each { |key, value| sum[key] += value } } } %>
+<% weekly = weeks.map { |week| totals.(week) }.reverse %>
+<% this_week, last_week = weekly.last, weekly[-2] %>
+<%= render AdminKit::PageHeaderComponent.new(title: "Café numbers", eyebrow: "Partner cafés",
+      subtitle: "Every Mini App open from a café's QR stand or sticker, by week (Monday to Sunday, Addis time). Checked in means a verified check-in at that café within #{distance_of_time_in_words(Shop::Scan::CHECK_IN_WITHIN)} of the scan; new means the scan made their account.") do |header| %>
+  <% header.with_actions do %>
+    <%= render AdminKit::ButtonComponent.new(href: console_stickers_path, label: "Print stickers", icon: :qr, size: :md) %>
+  <% end %>
+<% end %>
 
 <% if @shops.empty? %>
-  <section class="panel"><p class="muted">No scans yet. Print stands from <%= link_to "Stickers", console_stickers_path %>.</p></section>
+  <%= render AdminKit::CardComponent.new(title: "QR scans") do %>
+    <%= render AdminKit::EmptyStateComponent.new(title: "No scans yet", icon: :qr).with_content("Print stands from Stickers and put them in the pilot cafés.") %>
+  <% end %>
 <% else %>
-  <div class="table-wrap">
-    <table class="scans-table">
-      <thead>
-        <tr>
-          <th>Café</th>
-          <% @weeks.each_with_index do |week, index| %>
-            <th><%= index.zero? ? "This week" : week.begin.strftime("%b %-d") %></th>
-          <% end %>
-        </tr>
-      </thead>
-      <tbody>
-        <% @shops.each do |shop| %>
-          <tr>
-            <td><%= link_to shop.name, console_shop_path(shop) %><br><small><%= link_to "Monthly report", console_cafe_report_path(shop) %></small></td>
-            <% @weeks.each do |week| %>
-              <% counts = @funnels[week][shop.id] %>
-              <td>
-                <% if counts %>
-                  <b><%= counts[:scans] %></b>
-                  <small><%= counts[:check_ins] %> checked in<% if counts[:signups].positive? %> · <%= counts[:signups] %> new<% end %></small>
-                <% else %>
-                  <span class="muted">–</span>
-                <% end %>
-              </td>
-            <% end %>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
+  <div class="ak-grid ak-grid--kpis">
+    <% [ [ "QR scans", :scans, "opens" ], [ "Checked in", :check_ins, "after a scan" ], [ "New people", :signups, "from a scan" ] ].each do |label, key, unit| %>
+      <%= render AdminKit::KpiComponent.new(label: label, value: this_week[key], unit: unit, bars: weekly.map { |week| week[key] },
+            current: this_week[key], previous: last_week[key], compare_label: "vs last week", info: "This week so far. Bars: each of the last #{weekly.size} weeks.") %>
+    <% end %>
+    <%= render AdminKit::KpiComponent.new(label: "Cafés with scans", value: (@funnels[weeks.first] || {}).size, unit: "this week",
+          current: (@funnels[weeks.first] || {}).size, previous: (@funnels[weeks.second] || {}).size, compare_label: "vs last week") %>
   </div>
+
+  <%= render AdminKit::CardComponent.new(title: "Scans per week", info: "All partner cafés together. The last bar is this week so far.") do %>
+    <%= render AdminKit::ChartComponent.new(title: "QR scans per week", kind: :bars, height: 160,
+          series: [ { name: "Scans" }, { name: "Checked in", tone: :soft } ],
+          points: weeks.reverse.each_with_index.map { |week, index| { label: (index == weeks.size - 1 ? "This week" : week.begin.strftime("%-d %b")), values: [ weekly[index][:scans], weekly[index][:check_ins] ] } }) %>
+  <% end %>
+
+  <div class="ak-section"></div>
+  <%= render AdminKit::CardComponent.new(title: "By café", flush: true) do %>
+    <%= render AdminKit::DataTableComponent.new(rows: @shops.sort_by { |shop| -(@funnels[weeks.first][shop.id]&.dig(:scans) || 0) }, caption: "QR scans by café") do |table| %>
+      <% table.column("Café", phone: :primary) { |shop| render AdminKit::PersonComponent.new(name: shop.name, id: "shop-#{shop.id}", sub: shop.neighborhood&.name, href: console_cafe_report_path(shop)) } %>
+      <% table.column("This week", align: :right, phone: :secondary, phone_label: "scans") { |shop| tag.span(@funnels[weeks.first][shop.id]&.dig(:scans) || 0, class: "ak-num") } %>
+      <% table.column("Checked in", align: :right, phone: :secondary, phone_label: "checked in") { |shop| tag.span(@funnels[weeks.first][shop.id]&.dig(:check_ins) || 0, class: "ak-num") } %>
+      <% table.column("New", align: :right) { |shop| tag.span(@funnels[weeks.first][shop.id]&.dig(:signups) || 0, class: "ak-num") } %>
+      <% table.column("#{weeks.size} weeks", align: :right, phone: :hidden) { |shop| render AdminKit::MiniBarsComponent.new(values: weeks.reverse.map { |week| @funnels[week][shop.id]&.dig(:scans) || 0 }, label: "Scans per week, #{shop.name}", height: 24) } %>
+      <% table.column("", align: :right, phone: :primary) { |shop| link_to("Monthly report", console_cafe_report_path(shop), class: "ak-button ak-button--ghost ak-button--sm") } %>
+    <% end %>
+  <% end %>
 <% end %>

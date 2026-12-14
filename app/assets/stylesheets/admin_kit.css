@@ -504,3 +504,6 @@ a.ak-person:hover .ak-person__name { color: rgb(var(--ak-accent)); }
 .ak-table__line2 .ak-person__name { font-weight: 400; }
 .ak-table__line2 .ak-person__sub { display: none; }
 .ak-card__title { align-items: center; display: flex; gap: 8px; min-width: 0; }
+
+/* Pre-formatted text to read and copy (a report for an owner). */
+.ak-pre { background: rgb(var(--ak-sf2)); border: 1px solid rgb(var(--ak-line)); border-radius: 8px; color: rgb(var(--ak-ink2)); font: 12.5px/1.6 var(--ak-mono, ui-monospace, monospace); margin: 0; max-height: 320px; overflow: auto; padding: 12px 14px; white-space: pre-wrap; }

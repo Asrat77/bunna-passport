@@ -1,36 +1,28 @@
 <% content_for(:title) { "#{@shop.name} · #{@report.label}" } %>
-<div class="page-heading">
-  <div>
-    <p class="eyebrow"><%= link_to "Café numbers", console_cafe_reports_path %> · <%= link_to @shop.name, console_shop_path(@shop) %></p>
-    <h1><%= @report.label %> <span class="title-am" lang="am"><%= @shop.name_am %></span></h1>
-  </div>
-  <div class="actions">
-    <% @months.each do |month| %>
-      <%= link_to month.strftime("%b %Y"), console_cafe_report_path(@shop, month: month.strftime("%Y-%m")), "aria-current": (month == @report.month.begin ? "page" : nil) %>
-    <% end %>
-  </div>
+<% content_for :crumb, @shop.name %>
+<%= render AdminKit::PageHeaderComponent.new(title: @report.label, eyebrow: "Café numbers · #{@shop.name}", subtitle: @shop.name_am) do |header| %>
+  <% header.with_actions do %>
+    <%= render AdminKit::ButtonComponent.new(href: console_shop_path(@shop), label: "Café page", icon: :store) %>
+  <% end %>
+<% end %>
+
+<%= render AdminKit::SegmentedComponent.new(label: "Month", options: @months.map { |month|
+      { label: month.strftime("%b %Y"), href: console_cafe_report_path(@shop, month: month.strftime("%Y-%m")), current: month == @report.month.begin } }) %>
+
+<div class="ak-grid ak-grid--kpis ak-grid--3 ak-section">
+  <%= render AdminKit::KpiComponent.new(label: "Verified check-ins", value: @report.check_ins, unit: "cups", current: @report.check_ins,
+        previous: @report.previous_check_ins, compare_label: "vs month before") %>
+  <%= render AdminKit::KpiComponent.new(label: "Unique visitors", value: @report.visitors, unit: "people", hint: "#{@report.new_visitors} new · #{@report.returning_visitors} returning") %>
+  <%= render AdminKit::KpiComponent.new(label: "QR scans", value: @report.scans[:scans], unit: "opens", hint: "#{@report.scans[:check_ins]} checked in · #{@report.scans[:signups]} new") %>
 </div>
 
-<section class="metric-grid">
-  <article class="metric"><strong><%= @report.check_ins %></strong><span>Verified check-ins (<%= @report.previous_check_ins %> the month before)</span></article>
-  <article class="metric"><strong><%= @report.visitors %></strong><span>Unique visitors</span></article>
-  <article class="metric"><strong><%= @report.new_visitors %> / <%= @report.returning_visitors %></strong><span>New / returning</span></article>
-  <article class="metric"><strong><%= @report.scans[:scans] %></strong><span>QR scans: <%= @report.scans[:check_ins] %> checked in, <%= @report.scans[:signups] %> new signups</span></article>
-</section>
-
-<section class="panel">
-  <h2>Check-ins by day of the week</h2>
-  <% top = [ @report.weekdays.map(&:last).max, 1 ].max %>
-  <ul class="weekday-bars">
-    <% @report.weekdays.each do |day, count| %>
-      <li><span><%= day %></span><span class="weekday-bars__bar" style="--share: <%= (100.0 * count / top).round %>%"></span><b><%= count %></b></li>
-    <% end %>
-  </ul>
-</section>
-
-<section class="panel">
-  <h2>For the owner</h2>
-  <p class="muted">Copy this into a Telegram chat with the owner.</p>
-  <textarea id="owner-report" class="owner-report" rows="10" readonly><%= @report.to_text %></textarea>
-  <p><button type="button" class="button" onclick="navigator.clipboard.writeText(document.getElementById('owner-report').value).then(() => { this.textContent = 'Copied' })">Copy text</button></p>
-</section>
+<div class="ak-cols ak-cols--1-1 ak-section">
+  <%= render AdminKit::CardComponent.new(title: "Check-ins by day of the week") do %>
+    <%= render AdminKit::BarListComponent.new(title: "Check-ins by day of the week", empty: "No check-ins this month.",
+          rows: @report.weekdays.map { |day, count| { label: day, value: count } }) %>
+  <% end %>
+  <%= render AdminKit::CardComponent.new(title: "For the owner", info: "Copy this into a Telegram chat with the owner.") do |card| %>
+    <% card.with_actions do %><%= render AdminKit::CopyComponent.new(@report.to_text, label: "Copy text") %><% end %>
+    <pre class="ak-pre"><%= @report.to_text %></pre>
+  <% end %>
+</div>
