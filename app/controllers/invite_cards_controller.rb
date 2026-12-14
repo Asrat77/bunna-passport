@@ -3,6 +3,8 @@
 # stops working here too. Telegram gets the .jpg; the .png stays for
 # messages prepared before the switch.
 class InviteCardsController < ActionController::API
+  include SendsCardImages
+
   def show
     user = User.find_by(invite_token: params[:token].to_s)
     return head :not_found if user.nil? || params[:token].blank?
@@ -11,9 +13,9 @@ class InviteCardsController < ActionController::API
     expires_in 1.day, public: true
     options = { theme: params[:theme], language: params[:lang] }
     if params[:format] == "jpg"
-      send_data InviteCard.jpeg_for(user, **options), type: "image/jpeg", disposition: "inline", filename: "bunna-passport-invite.jpg"
+      send_card_image InviteCard.jpeg_for(user, **options), type: "image/jpeg", filename: "bunna-passport-invite.jpg"
     else
-      send_data InviteCard.png_for(user, **options), type: "image/png", disposition: "inline", filename: "bunna-passport-invite.png"
+      send_card_image InviteCard.png_for(user, **options), type: "image/png", filename: "bunna-passport-invite.png"
     end
   rescue ShareCard::RenderError => error
     Rails.logger.warn("[invite_cards] #{error.message}")
