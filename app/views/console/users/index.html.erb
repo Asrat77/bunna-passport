@@ -26,19 +26,22 @@
 ]) %>
 
 <%= render AdminKit::CardComponent.new(flush: true) do %>
+  <% table_sort = { "newest" => { key: "joined", dir: "desc" }, "oldest" => { key: "joined", dir: "asc" }, "cups" => { key: "cups", dir: "desc" }, "stamps" => { key: "stamps", dir: "desc" } }.fetch(@sort) %>
   <%= render AdminKit::DataTableComponent.new(rows: @users, caption: "People", row_href: ->(user) { console_user_path(user) },
+        sort: table_sort, sort_url: ->(key, dir) { console_users_path(request.query_parameters.except("page").merge(sort: (key == "joined" ? (dir == "asc" ? "oldest" : "newest") : key))) },
         empty_title: (@query.present? ? "No one matches “#{@query}”" : "No one here yet"), empty_icon: :people) do |table| %>
     <% table.column("Person", phone: :primary) do |user| %>
-      <%= link_to user.display_name, console_user_path(user) %><small>@<%= user.handle %></small>
+      <%= render AdminKit::PersonComponent.new(name: user.display_name, id: user.id, sub: "@#{user.handle}", href: console_user_path(user),
+            tag: ("Mod" if user.moderator?)) %>
     <% end %>
     <% table.column("Trust", phone: :primary) do |user| %>
       <%= render AdminKit::StatusPillComponent.new(tone: trust_tone(user), label: user.trust_level.humanize) %>
       <% if user.trust_granted_at %><small>set by staff</small><% end %>
     <% end %>
-    <% table.column("Cups", align: :right, phone: :secondary, phone_label: "cups") { |user| tag.span(number_with_delimiter(user.verified_check_ins_count), class: "ak-num") } %>
-    <% table.column("Stamps", align: :right, phone: :secondary, phone_label: "stamps") { |user| tag.span(number_with_delimiter(user.stamps_count), class: "ak-num") } %>
+    <% table.column("Cups", align: :right, phone: :secondary, phone_label: "cups", sort: "cups") { |user| tag.span(number_with_delimiter(user.verified_check_ins_count), class: "ak-num") } %>
+    <% table.column("Stamps", align: :right, phone: :secondary, phone_label: "stamps", sort: "stamps") { |user| tag.span(number_with_delimiter(user.stamps_count), class: "ak-num") } %>
     <% table.column("Signed up via") { |user| user.signup_source.presence || tag.span("—", class: "ak-muted") } %>
-    <% table.column("Joined", align: :right, phone: :secondary) { |user| render AdminKit::TimeAgoComponent.new(user.created_at, suffix: true) } %>
+    <% table.column("Joined", align: :right, phone: :secondary, sort: "joined") { |user| render AdminKit::TimeAgoComponent.new(user.created_at, suffix: true) } %>
   <% end %>
   <%= render AdminKit::PagerComponent.new(page: @page, pages: @pages, total: @total, noun: "person",
         url: ->(page) { console_users_path(request.query_parameters.merge(page: page)) }) %>

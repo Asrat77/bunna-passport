@@ -5,8 +5,12 @@
     <%= render AdminKit::TimeAgoComponent.new(event.created_at, suffix: true) %>
   <% end %>
   <% table.column("Who", phone: :secondary) do |event| %>
-    <% if event.actor %><%= link_to event.actor.display_name, console_audit_events_path(actor_id: event.actor_id) %><% else %><span class="ak-muted">System</span><% end %>
-    <% if event.source %><small>via <%= event.source %></small><% end %>
+    <% if event.actor %>
+      <%= render AdminKit::PersonComponent.new(name: event.actor.display_name, id: event.actor_id, sub: ("via #{event.source}" if event.source),
+            href: console_audit_events_path(actor_id: event.actor_id)) %>
+    <% else %>
+      <%= render AdminKit::PersonComponent.new(name: "System", id: "system", sub: ("via #{event.source}" if event.source)) %>
+    <% end %>
   <% end %>
   <% table.column("What", phone: :primary) { |event| tag.span(audit_action_label(event.action), class: "audit-action") } %>
   <% if show_target %>

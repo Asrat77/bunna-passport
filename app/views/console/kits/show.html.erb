@@ -1,49 +1,160 @@
 <% content_for :title, "UI kit" %>
-<%= render AdminKit::PageHeaderComponent.new(title: "UI kit", eyebrow: "Admin kit", subtitle: "Every component the console is built from. Sample data only.") do |header| %>
+<%= render AdminKit::PageHeaderComponent.new(title: "UI kit", subtitle: "Every admin kit component with sample data and its states. Made-up data only.") do |header| %>
   <% header.with_actions do %>
-    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Secondary", icon: :download) %>
-    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Primary", variant: :primary, icon: :plus) %>
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Sample CSV", icon: :download) %>
   <% end %>
 <% end %>
 
-<div class="ak-grid">
+<h2 class="ak-label ak-section-label">Needs attention</h2>
+<%= render AdminKit::AttentionComponent.new(items: [
+  { label: "Reports", text: "2 waiting", detail: "oldest 3 hours", href: "#", tone: :alert },
+  { label: "Contributions", text: "5 waiting", detail: "oldest 40 minutes", href: "#", tone: :warn },
+  { label: "Cafés", text: "1,204 live", href: "#", tone: :ok }
+]) %>
+
+<h2 class="ak-label ak-section-label">KPI cards</h2>
+<div class="ak-grid ak-grid--kpis">
+  <%= render AdminKit::KpiComponent.new(label: "Cups", value: 412, unit: "verified", bars: [ 30, 41, 38, 52, 47, 60, 58, 49, 55, 61, 70, 66, 72, 81 ],
+        current: 412, previous: 366, info: "Verified check-ins, last 7 days") %>
+  <%= render AdminKit::KpiComponent.new(label: "Flagged", value: 9, unit: "check-ins", bars: [ 2, 1, 3, 0, 2, 1, 1, 0, 2, 3, 1, 0, 1, 1 ],
+        current: 9, previous: 14, invert: true, info: "Down is good here") %>
+  <%= render AdminKit::KpiComponent.new(label: "New people", value: 38, unit: "joined", bars: [ 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 4, 12, 22 ], current: 38, previous: 0) %>
   <%= render AdminKit::KpiComponent.new(label: "Pending", value: 12, hint: "Needs a decision", href: "#", tone: :attention) %>
-  <%= render AdminKit::KpiComponent.new(label: "Verified", value: "96.4", unit: "%", hint: "Of decided check-ins", tone: :good) %>
-  <%= render AdminKit::KpiComponent.new(label: "Live cafés", value: 1_204, hint: "Across Addis") %>
 </div>
 
-<%= render AdminKit::CardComponent.new(title: "Pills and chips") do %>
-  <p>
-    <% %w[ verified pending flagged rejected merged ].each do |status| %>
-      <%= render AdminKit::StatusPillComponent.new(status: status) %>
-    <% end %>
-  </p>
-  <%= render AdminKit::FilterChipsComponent.new(label: "Example filter", chips: [
-    { label: "All", href: "#", count: 3, current: true }, { label: "Pending", href: "#", count: 1 }, { label: "Rejected", href: "#" }
-  ]) %>
-<% end %>
+<h2 class="ak-label ak-section-label">Charts</h2>
+<div class="ak-cols ak-cols--2-1">
+  <%= render AdminKit::CardComponent.new(title: "Check-ins, 30 days", info: "Two stacked series. Hover, or focus and use the arrow keys.") do %>
+    <%= render AdminKit::ChartComponent.new(title: "Check-ins per day", kind: :pixel, height: 200,
+          series: [ { name: "Verified" }, { name: "Flagged", tone: :grey } ], points: @days) %>
+  <% end %>
+  <%= render AdminKit::CardComponent.new(title: "Busiest cafés") do %>
+    <%= render AdminKit::BarListComponent.new(title: "Busiest cafés", rows: [
+          { label: "Tomoca, Bole", value: 214, note: "88 people" }, { label: "Kaldi's Edna Mall", value: 160 },
+          { label: "Galani", value: 98, note: "41 people" }, { label: "Mokarar", value: 64 }, { label: "Alem Bunna", value: 22 } ]) %>
+  <% end %>
+</div>
+<div class="ak-section">
+  <%= render AdminKit::CardComponent.new(title: "Thin bars") do %>
+    <%= render AdminKit::ChartComponent.new(title: "Sign-ups per day", kind: :bars, height: 160, series: [ { name: "Sign-ups" } ],
+          points: @days.map { |day| { label: day[:label], values: [ day[:values].first / 3 ] } }) %>
+  <% end %>
+</div>
 
-<%= render AdminKit::CardComponent.new(title: "Data table", flush: true) do |card| %>
-  <% card.with_actions do %><%= render AdminKit::ButtonComponent.new(href: "#", label: "Export CSV", icon: :download, size: :sm) %><% end %>
-  <%= render AdminKit::DataTableComponent.new(rows: @rows, caption: "Sample people", row_href: ->(row) { "#row-#{row.id}" }) do |table| %>
-    <% table.column("Person", phone: :primary) { |row| safe_join([ row.name, tag.small("@#{row.handle}") ]) } %>
+<h2 class="ak-label ak-section-label">Data table</h2>
+<%= render AdminKit::CardComponent.new(title: "People", flush: true, info: "Sortable headers, person cells, row links, pager. On phones each row becomes a card.") do |card| %>
+  <% card.with_actions do %>
+    <label class="ak-toolbar__search" style="display: flex; flex: 0 1 16rem;"><%= render AdminKit::IconComponent.new(:search, size: 16) %><input type="search" placeholder="Search people…" aria-label="Search people"></label>
+  <% end %>
+  <%= render AdminKit::DataTableComponent.new(rows: @rows, caption: "Sample people", row_href: ->(row) { "#row-#{row.id}" },
+        sort: @sort, sort_url: ->(key, dir) { console_kit_path(sort: key, dir: dir) }) do |table| %>
+    <% table.column("Person", phone: :primary, sort: "name") { |row| render AdminKit::PersonComponent.new(name: row.name, id: row.id, sub: "@#{row.handle}", tag: ("Mod" if row.id == 1)) } %>
     <% table.column("Status", phone: :primary) { |row| render AdminKit::StatusPillComponent.new(status: row.status) } %>
-    <% table.column("Cups", align: :right, phone: :secondary, phone_label: "cups") { |row| tag.span(row.cups, class: "ak-num") } %>
+    <% table.column("Id", phone: :hidden) { |row| render AdminKit::CopyComponent.new("u_#{row.id}9f3c") } %>
+    <% table.column("Joined", phone: :secondary) { |row| render AdminKit::TimeAgoComponent.new(row.joined, suffix: true) } %>
+    <% table.column("Cups", align: :right, phone: :secondary, phone_label: "cups", sort: "cups") { |row| tag.span(row.cups, class: "ak-num") } %>
   <% end %>
   <%= render AdminKit::PagerComponent.new(page: 1, pages: 4, total: 180, noun: "person", url: ->(page) { "?page=#{page}" }) %>
 <% end %>
 
-<div class="ak-grid ak-grid--wide">
-  <%= render AdminKit::CardComponent.new(title: "Confirm dialogs") do %>
-    <p class="ak-muted">Decisions open a dialog that says what happens and can ask for a reason for the audit log.</p>
-    <%= render AdminKit::ConfirmComponent.new(label: "Approve", url: "#", title: "Approve this?", body: "The contributor gets a Telegram message.") %>
+<div class="ak-grid ak-grid--wide ak-section">
+  <%= render AdminKit::CardComponent.new(title: "Empty") do %>
+    <%= render AdminKit::EmptyStateComponent.new(title: "Nothing waiting", icon: :check).with_content("Every queue is clear.") %>
+  <% end %>
+  <%= render AdminKit::CardComponent.new(title: "Error") do %>
+    <%= render AdminKit::EmptyStateComponent.new(title: "Couldn't load this", icon: :alert, tone: :error) do |state| %>
+      <% state.with_action do %><%= render AdminKit::ButtonComponent.new(href: console_kit_path, label: "Try again", icon: :refresh, size: :sm) %><% end %>
+      The server didn't answer.
+    <% end %>
+  <% end %>
+  <%= render AdminKit::CardComponent.new(title: "Loading") do %>
+    <div class="ak-stack" style="gap: 12px;">
+      <span class="ak-skeleton" style="height: 14px; width: 60%;"></span>
+      <span class="ak-skeleton" style="height: 14px; width: 80%;"></span>
+      <span class="ak-skeleton" style="height: 14px; width: 40%;"></span>
+    </div>
+  <% end %>
+</div>
+
+<h2 class="ak-label ak-section-label">Pills, chips, tabs, switches</h2>
+<%= render AdminKit::CardComponent.new do %>
+  <div class="ak-stack">
+    <p style="display: flex; flex-wrap: wrap; gap: 6px; margin: 0;">
+      <% %w[ verified pending flagged rejected merged ].each do |status| %>
+        <%= render AdminKit::StatusPillComponent.new(status: status) %>
+      <% end %>
+      <%= render AdminKit::ChangeComponent.new(current: 112, previous: 100) %>
+      <%= render AdminKit::ChangeComponent.new(current: 90, previous: 100) %>
+      <%= render AdminKit::ChangeComponent.new(current: 4, previous: 0) %>
+    </p>
+    <%= render AdminKit::FilterChipsComponent.new(label: "Example filter", chips: [
+      { label: "All", href: "#", count: 52, current: true }, { label: "Pending", href: "#", count: 3 }, { label: "Rejected", href: "#", count: 4 } ]) %>
+    <%= render AdminKit::TabsComponent.new(label: "Example tabs", tabs: [
+      { label: "Overview", href: "#", current: true }, { label: "Check-ins", href: "#", count: 41 }, { label: "Menu", href: "#" }, { label: "History", href: "#", count: 2 } ]) %>
+    <div><%= render AdminKit::SegmentedComponent.new(label: "Window", options: [
+      { label: "7 days", href: "#", current: true }, { label: "30 days", href: "#" }, { label: "90 days", href: "#" } ]) %></div>
+  </div>
+<% end %>
+
+<h2 class="ak-label ak-section-label">Buttons and dialogs</h2>
+<%= render AdminKit::CardComponent.new do %>
+  <div class="ak-actions" style="margin-top: 0;">
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "New café", icon: :plus, variant: :primary) %>
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Export CSV", icon: :download) %>
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Cancel", variant: :ghost) %>
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Hide", variant: :danger) %>
+    <%= render AdminKit::ButtonComponent.new(href: "#", label: "Small", size: :sm) %>
+    <%= render AdminKit::ConfirmComponent.new(label: "Approve", url: "#", title: "Approve this?", body: "The contributor gets a Telegram message.", trigger_variant: :secondary) %>
     <%= render AdminKit::ConfirmComponent.new(label: "Reject", url: "#", tone: :danger, title: "Reject this?", body: "The contributor sees the reason.",
           reason: :required, reason_choices: [ "Duplicate", "Wrong location" ]) %>
-  <% end %>
+    <%= render AdminKit::ConfirmComponent.new(label: "Type to confirm", url: "#", tone: :danger, title: "Merge into Tomoca?",
+          body: "The duplicate's check-ins move over and it goes away. This can't be undone.", confirm_word: "Tomoca") %>
+    <%= render AdminKit::DrawerComponent.new(label: "Open drawer", title: "Quick edit", icon: :layers) do |drawer| %>
+      <% drawer.with_footer do %>
+        <%= render AdminKit::ButtonComponent.new(href: "#", label: "Save", variant: :primary) %>
+      <% end %>
+      <div class="ak-fields">
+        <%= render AdminKit::FieldComponent.new(label: "Name") do %><input type="text" value="Tomoca"><% end %>
+        <%= render AdminKit::FieldComponent.new(label: "Note", optional: true) do %><textarea></textarea><% end %>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<h2 class="ak-label ak-section-label">Form fields</h2>
+<%= render AdminKit::CardComponent.new do %>
+  <div class="ak-fields ak-fields--2">
+    <%= render AdminKit::FieldComponent.new(label: "Price (birr)", hint: "What a macchiato costs.") do %><input type="number" placeholder="0"><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Landmark", error: "Name a place people know.") do %><input type="text" value="Bole"><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Area") do %><select><option>Bole</option><option>Piassa</option></select><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Opens") do %><input type="time" value="07:00"><% end %>
+    <%= render AdminKit::FieldComponent.new(label: "Reason", optional: true, wide: true, hint: "Kept in the audit log.") do %><textarea placeholder="Why, in a sentence"></textarea><% end %>
+    <fieldset class="ak-checks ak-field--wide">
+      <legend>Open on</legend>
+      <% %w[ Mon Tue Wed Thu Fri Sat Sun ].each_with_index do |day, index| %>
+        <label class="ak-check"><input type="checkbox" <%= "checked" if index < 5 %>> <%= day %></label>
+      <% end %>
+    </fieldset>
+  </div>
+<% end %>
+
+<h2 class="ak-label ak-section-label">Facts, people, copy</h2>
+<div class="ak-grid ak-grid--wide">
   <%= render AdminKit::CardComponent.new(title: "Facts") do %>
     <%= render AdminKit::FactsComponent.new("Handle" => "@abebe", "Trust" => "Curator", "Joined" => "12 Nov 2026", "Email" => nil) %>
   <% end %>
-  <%= render AdminKit::CardComponent.new(title: "Empty state") do %>
-    <%= render AdminKit::EmptyStateComponent.new(title: "Nothing waiting", icon: :check).with_content("Every queue is clear.") %>
+  <%= render AdminKit::CardComponent.new(title: "People") do %>
+    <div class="ak-stack" style="gap: 12px;">
+      <%= render AdminKit::PersonComponent.new(name: "Selamawit Girma Woldemariam", id: 9, sub: "@selam_g") %>
+      <%= render AdminKit::PersonComponent.new(name: "Kidus", id: 12, sub: "@kidus", tag: "Owner") %>
+      <%= render AdminKit::PersonComponent.new(name: "Bole Sample Coffee", id: "shop-1", size: :sm) %>
+    </div>
+  <% end %>
+  <%= render AdminKit::CardComponent.new(title: "Copy and tooltips") do %>
+    <div class="ak-stack" style="gap: 12px;">
+      <%= render AdminKit::CopyComponent.new("8.9942, 38.7877") %>
+      <span><%= render AdminKit::TooltipComponent.new("Opens a café's QR sheet") do %><button type="button" class="ak-button ak-button--secondary ak-button--sm">Hover me</button><% end %>
+      <%= render AdminKit::InfoTipComponent.new("A line of help, on hover or focus.") %></span>
+    </div>
   <% end %>
 </div>

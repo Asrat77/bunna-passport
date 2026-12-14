@@ -22,7 +22,7 @@
 .ak-main tbody tr:hover { background: rgb(var(--ak-sf2) / .5); }
 .ak-main .record-list li { border-top-color: rgb(var(--ak-line)); }
 
-.ak-main .button, .ak-main button:not(.ak-button):not(.ak-icon-button), .ak-main input[type="submit"] {
+.ak-main .button, .ak-main :where(button:not([class*="ak-"]):not([class*="ak-"] button)), .ak-main input[type="submit"] {
   background: rgb(var(--ak-accent)); border: 1px solid transparent; border-radius: 8px; color: rgb(var(--ak-on-accent)); font-size: 13.5px; font-weight: 600; padding: 8px 14px;
 }
 .ak-main .button--secondary, .ak-main input[type="submit"].button--secondary { background: rgb(var(--ak-sf2)); border-color: rgb(var(--ak-line)); color: rgb(var(--ak-ink)); }

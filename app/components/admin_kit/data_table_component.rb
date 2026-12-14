@@ -8,11 +8,16 @@
 #
 # Wide screens get a dense table. On phones each row becomes a card: line one
 # holds the :primary columns, line two up to three :secondary ones.
+#
+# Sorting: give a column `sort: "cups"` and the table `sort: { key:, dir: }`
+# plus `sort_url: ->(key, dir) { ... }`; the header becomes a link that
+# flips the direction (descending first).
 module AdminKit
   class DataTableComponent < BaseComponent
-    Column = Data.define(:header, :align, :phone, :phone_label, :css, :block)
+    Column = Data.define(:header, :align, :phone, :phone_label, :css, :sort, :block)
 
-    def initialize(rows:, caption:, row_href: nil, empty_title: "Nothing here yet", empty_body: nil, empty_icon: :inbox, row_class: nil, class: nil)
+    def initialize(rows:, caption:, row_href: nil, empty_title: "Nothing here yet", empty_body: nil, empty_icon: :inbox, row_class: nil, class: nil,
+                   sort: nil, sort_url: nil)
       @rows = rows.to_a
       @caption = caption
       @row_href = row_href
@@ -21,12 +26,14 @@ module AdminKit
       @empty_icon = empty_icon
       @row_class = row_class
       @class = binding.local_variable_get(:class)
+      @sort = sort
+      @sort_url = sort_url
       @columns = []
     end
 
-    def column(header, align: :left, phone: :hidden, phone_label: nil, class: nil, &block)
+    def column(header, align: :left, phone: :hidden, phone_label: nil, class: nil, sort: nil, &block)
       @columns << Column.new(header: header, align: align, phone: phone, phone_label: phone_label,
-                             css: binding.local_variable_get(:class), block: block)
+                             css: binding.local_variable_get(:class), sort: sort, block: block)
       nil
     end
 
@@ -47,6 +54,21 @@ module AdminKit
         helpers.capture { value = column.block.call(row) }.presence || ERB::Util.html_escape(value.to_s)
       end
 
+      def header_cell(column)
+        on = @sort && column.sort && @sort[:key].to_s == column.sort.to_s
+        sort = (on ? (@sort[:dir].to_s == "asc" ? "ascending" : "descending") : nil)
+        label = if column.sort && @sort_url
+          dir = on && @sort[:dir].to_s == "desc" ? "asc" : "desc"
+          arrow = on ? (@sort[:dir].to_s == "asc" ? :arrow_up : :arrow_down) : :chevron_up_down
+          link_to(@sort_url.call(column.sort, dir), class: class_names("ak-table__sort", "ak-table__sort--on": on)) do
+            safe_join([ column.header, icon(arrow, size: 12) ])
+          end
+        else
+          column.header
+        end
+        tag.th(label, scope: "col", aria: { sort: sort }, class: class_names("ak-label", column.css, "ak-right": column.align == :right))
+      end
+
       def href_for(row)
         @row_href&.call(row)
       end
@@ -57,7 +79,7 @@ module AdminKit
             safe_join([
               tag.caption(@caption, class: "ak-sr-only"),
               tag.thead(tag.tr(safe_join(
-                @columns.map { |column| tag.th(column.header, scope: "col", class: class_names("ak-label", column.css, "ak-right": column.align == :right)) } +
+                @columns.map { |column| header_cell(column) } +
                 [ (tag.th(tag.span("Open", class: "ak-sr-only"), class: "ak-table__go") if @row_href) ].compact
               ))),
               tag.tbody(safe_join(@rows.map { |row| desktop_row(row) }))
