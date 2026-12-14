@@ -17,7 +17,7 @@ class Api::V1::InviteMessagesTest < ActionDispatch::IntegrationTest
     assert_equal 5151, sent.first[:user_id]
     assert_equal "photo", result[:type]
     assert_equal "Join me ☕", result[:caption]
-    assert_match %r{\Ahttp://www\.example\.com/invite_cards/#{user.reload.invite_token}\.png\?lang=am&theme=light&v=\h{10}\z}, result[:photo_url], "the card follows the sender's theme and language"
+    assert_match %r{\Ahttp://www\.example\.com/invite_cards/#{user.reload.invite_token}\.jpg\?lang=am&theme=light&v=\h{10}\z}, result[:photo_url], "a JPEG, in the sender's theme and language"
     button = result.dig(:reply_markup, :inline_keyboard, 0, 0)
     assert_equal "Open Bunna", button[:text]
     assert_equal "https://t.me/bunna_bot?startapp=invite_#{user.reload.invite_token}", button[:url]
@@ -48,6 +48,11 @@ class Api::V1::InviteMessagesTest < ActionDispatch::IntegrationTest
       assert_response :success
       assert_equal "image/png", response.media_type
       assert response.body.start_with?("\x89PNG".b)
+
+      get invite_card_path(token, format: :jpg, theme: "light")
+      assert_response :success
+      assert_equal "image/jpeg", response.media_type
+      assert response.body.start_with?("\xFF\xD8\xFF".b)
     end
 
     user.rotate_invite_token!

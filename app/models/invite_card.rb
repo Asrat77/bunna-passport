@@ -13,7 +13,8 @@ class InviteCard
   # again (and Telegram fetches the new picture, see InvitesController).
   # 2: redraw cards cached while Amharic still drew as boxes.
   # 3: the ridge redesign, in two themes and two languages.
-  VERSION = 3
+  # 4: served to Telegram as a JPEG (iPhones drew the PNG half black).
+  VERSION = 4
 
   WIDTH = 1080
   HEIGHT = 1080
@@ -67,8 +68,19 @@ class InviteCard
     Rails.cache.fetch(card.cache_key, expires_in: 30.days) { card.to_png }
   end
 
+  # The same card as a JPEG, which is what Telegram fetches (see
+  # ShareCard.jpeg_from).
+  def self.jpeg_for(user, theme: "dark", language: nil)
+    card = new(user, theme:, language:)
+    Rails.cache.fetch([ *card.cache_key, "jpg" ], expires_in: 30.days) { card.to_jpeg }
+  end
+
   def cache_key
     [ "invite_card", VERSION, user.id, user.handle, user.avatar_digest, theme, language ]
+  end
+
+  def to_jpeg
+    ShareCard.jpeg_from(to_png, background: PALETTES.fetch(theme).fetch(:ground).delete("#").scan(/../).map(&:hex))
   end
 
   def self.ridge_data_uri

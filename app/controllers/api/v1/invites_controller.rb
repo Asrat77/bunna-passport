@@ -46,12 +46,13 @@ class Api::V1::InvitesController < Api::V1::BaseController
 
     # Public, keyed by the invite token. The version changes with the card,
     # so Telegram fetches a new picture instead of reusing its cached one.
+    # A JPEG, as Telegram asks for photo results (see ShareCard.jpeg_from).
     # PUBLIC_BASE_URL is the address Telegram can reach (see ShareCardsController).
     def card_link
       user = Current.user
       card = InviteCard.new(user, theme: params[:theme], language: params[:language])
       version = Digest::SHA256.hexdigest([ InviteCard::VERSION, user.handle, user.avatar_digest ].join(":")).first(10)
-      options = { format: :png, theme: card.theme, lang: card.language, v: version }
+      options = { format: :jpg, theme: card.theme, lang: card.language, v: version }
       if (base = ENV["PUBLIC_BASE_URL"].presence)
         uri = URI(base)
         options.merge!(protocol: uri.scheme, host: uri.host, port: uri.port)
