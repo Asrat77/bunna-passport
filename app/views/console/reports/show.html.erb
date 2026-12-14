@@ -1,35 +1,71 @@
-<p class="eyebrow">Report #<%= @report.id %></p>
-<h1><%= @report.reason.humanize %></h1>
-<p><span class="status status--<%= @report.status %>"><%= @report.status.humanize %></span>
-  · reported by @<%= @report.user.handle %></p>
-<section class="panel">
-  <p><strong>Target:</strong> <%= @report.reportable_type %> #<%= @report.reportable_id %></p>
-  <p><strong>Note:</strong> <%= @report.note.presence || "No note supplied." %></p>
-</section>
-<% if (review = @report.reportable).is_a?(CheckIn) %>
-  <section class="panel">
-    <p class="eyebrow">The review</p>
-    <p><strong>@<%= review.user.handle %></strong> at <%= review.shop.name %>, <%= review.occurred_at.to_date %></p>
-    <p><strong>Rating:</strong> <%= review.rating ? "#{review.rating}/5" : "none" %>
-      · <strong>Drink:</strong> <%= review.drink.presence || "—" %>
-      · <strong>Paid:</strong> <%= review.price_birr ? "#{review.price_birr} birr" : "—" %></p>
-    <p><strong>Tags:</strong> <%= review.tags.presence&.map(&:humanize)&.join(", ") || "none" %></p>
-    <p><strong>Note:</strong> <%= review.note.presence || "none" %></p>
-    <% if review.photo.attached? %>
-      <p><%= link_to "Open the photo", rails_blob_path(review.photo, disposition: "inline"), target: "_blank", rel: "noopener" %></p>
-    <% end %>
-    <p class="muted">Upholding hides this review from the café page. The visit and its stamp still count.
-      <%= "Hidden since #{review.review_hidden_at.to_date}." if review.review_hidden_at %></p>
-  </section>
-<% end %>
-<div class="actions">
-  <% if @report.pending? %>
-    <%= button_to "Uphold", console_report_upholding_path(@report),
-      class: "button--danger", form: { data: { turbo: false } } %>
-    <%= button_to "Dismiss", console_report_dismissal_path(@report),
-      class: "button button--secondary", form: { data: { turbo: false } } %>
-  <% else %>
-    <%= button_to "Reverse decision", console_report_reversal_path(@report),
-      class: "button--danger", form: { data: { turbo: false } } %>
+<% content_for :title, "Report ##{@report.id}" %>
+<% content_for :crumb, "##{@report.id} · #{@report.reason.humanize}" %>
+<%= render AdminKit::PageHeaderComponent.new(title: @report.reason.humanize, subtitle: "Report ##{@report.id} on a #{@report.reportable_type.demodulize.titleize.downcase}") do |header| %>
+  <%= render AdminKit::StatusPillComponent.new(status: @report.status) %>
+  <% header.with_actions do %>
+    <% if @next_pending %><%= render AdminKit::ButtonComponent.new(href: console_report_path(@next_pending), label: "Next waiting", icon: :chevron_right) %><% end %>
   <% end %>
+<% end %>
+
+<div class="ak-split">
+  <div class="ak-split__main">
+    <%= render AdminKit::CardComponent.new(title: "The report") do %>
+      <%= render AdminKit::FactsComponent.new(
+        "About" => report_target(@report),
+        "From" => link_to("#{@report.user.display_name} (@#{@report.user.handle})", console_user_path(@report.user)),
+        "Their note" => @report.note,
+        "Sent" => l(@report.created_at, format: :long),
+        "Decided" => (@report.reviewed_by && safe_join([ "by @#{@report.reviewed_by.handle} ", render(AdminKit::TimeAgoComponent.new(@report.reviewed_at, suffix: true)) ]))
+      ) %>
+    <% end %>
+
+    <% if (review = @report.reportable).is_a?(CheckIn) %>
+      <%= render AdminKit::CardComponent.new(title: "The review") do %>
+        <%= render AdminKit::FactsComponent.new(
+          "By" => link_to("@#{review.user.handle}", console_user_path(review.user)),
+          "At" => "#{review.shop.name}, #{l review.occurred_at.to_date, format: :long}",
+          "Rating" => (review.rating && "#{review.rating}/5"),
+          "Drink" => review.drink,
+          "Paid" => (review.price_birr && "#{review.price_birr} birr"),
+          "Tags" => review.tags.presence&.map(&:humanize)&.join(", "),
+          "Note" => review.note,
+          "Photo" => (review.photo.attached? && link_to("Open the photo", rails_blob_path(review.photo, disposition: "inline"), target: "_blank", rel: "noopener")),
+          "Hidden" => (review.review_hidden_at && "Since #{l review.review_hidden_at.to_date, format: :long}")
+        ) %>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "Other reports on the same thing", flush: true) do %>
+      <%= render AdminKit::DataTableComponent.new(rows: @earlier, caption: "Other reports", row_href: ->(report) { console_report_path(report) }, empty_title: "No other reports", empty_icon: :flag) do |table| %>
+        <% table.column("Reason", phone: :primary) { |report| report.reason.humanize } %>
+        <% table.column("From", phone: :secondary) { |report| "@#{report.user.handle}" } %>
+        <% table.column("Status", phone: :primary) { |report| render AdminKit::StatusPillComponent.new(status: report.status) } %>
+        <% table.column("Sent", align: :right) { |report| render AdminKit::TimeAgoComponent.new(report.created_at, suffix: true) } %>
+      <% end %>
+    <% end %>
+
+    <%= render AdminKit::CardComponent.new(title: "History", flush: true) do %>
+      <%= render "console/audit_events/list", events: @history, show_target: false %>
+    <% end %>
+  </div>
+
+  <aside class="ak-split__side">
+    <%= render AdminKit::CardComponent.new(title: "Decision") do %>
+      <% if @report.pending? %>
+        <p class="ak-hint">Upholding: <%= uphold_consequence(@report) %></p>
+        <div class="ak-actions">
+          <%= render AdminKit::ConfirmComponent.new(label: "Uphold", url: console_report_upholding_path(@report), tone: :danger,
+                title: "Uphold this report?", body: uphold_consequence(@report), reason: :optional) %>
+          <%= render AdminKit::ConfirmComponent.new(label: "Dismiss", url: console_report_dismissal_path(@report), trigger_variant: :secondary,
+                title: "Dismiss this report?", body: "Nothing changes for whoever was reported.", reason: :optional) %>
+        </div>
+      <% else %>
+        <p class="ak-hint">Reversing puts it back in the queue<%= " and restores the review" if @report.upheld? && @report.reportable.is_a?(CheckIn) %>. A trust level that dropped stays dropped; set it again on their page if needed.</p>
+        <div class="ak-actions">
+          <%= render AdminKit::ConfirmComponent.new(label: "Reverse decision", url: console_report_reversal_path(@report), tone: :danger,
+                title: "Reverse this decision?", body: "The report goes back in the queue.", reason: :required) %>
+        </div>
+      <% end %>
+    <% end %>
+  </aside>
 </div>

@@ -35,21 +35,21 @@ class ShopAccount < ApplicationRecord
     find_by!(shop: shop, user: user)
   end
 
-  def approve!(by:)
-    review!(:approved, by)
+  def approve!(by:, reason: nil)
+    review!(:approved, by, reason)
   end
 
-  def reject!(by:)
-    review!(:rejected, by)
+  def reject!(by:, reason: nil)
+    review!(:rejected, by, reason)
   end
 
   private
-    def review!(status, reviewer)
+    def review!(status, reviewer, reason = nil)
       raise NotAuthorized unless reviewer&.moderator?
 
       transaction do
         update!(status: status, reviewed_by: reviewer, reviewed_at: Time.current)
-        AuditEvent.record!("shop_account.#{status}", target: self, actor: reviewer)
+        AuditEvent.record!("shop_account.#{status}", target: self, actor: reviewer, reason: reason)
       end
       SendShopClaimDecisionJob.perform_later(self)
       self

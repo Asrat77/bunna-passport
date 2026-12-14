@@ -4,12 +4,13 @@ class Console::ContributionsController < Console::BaseController
   def index
     @filter = FILTERS.include?(params[:status]) ? params[:status] : "pending"
     @counts = Contribution.group(:status).count
-    @contributions = Contribution
+    contributions = Contribution
       .includes(:user, :reviewed_by, :confirmations, :contributable)
       .reverse_chronologically
-    @contributions = @contributions.where(status: @filter) unless @filter == "all"
+    contributions = contributions.where(status: @filter == "approved" ? %w[ approved auto_approved ] : @filter) unless @filter == "all"
     # The queue reads oldest first, since those have waited longest.
-    @contributions = @contributions.reorder(:created_at) if @filter == "pending"
+    contributions = contributions.reorder(:created_at) if @filter == "pending"
+    @contributions = paginate(contributions)
   end
 
   def show

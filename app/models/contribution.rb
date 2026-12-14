@@ -78,7 +78,7 @@ class Contribution < ApplicationRecord
     self
   end
 
-  def reverse!(by:)
+  def reverse!(by:, reason: nil)
     raise NotAuthorized unless by&.moderator?
     raise AlreadyPending if pending?
 
@@ -87,7 +87,7 @@ class Contribution < ApplicationRecord
       contributable.revert! if accepted?
       confirmations.destroy_all
       update!(status: :pending, reviewed_by: nil, reviewed_at: nil, rejection_reason: nil)
-      AuditEvent.record!("contribution.reversed", target: self, actor: by, before: { status: was }, after: { status: "pending" })
+      AuditEvent.record!("contribution.reversed", target: self, actor: by, before: { status: was }, after: { status: "pending" }, reason: reason)
     end
   end
 

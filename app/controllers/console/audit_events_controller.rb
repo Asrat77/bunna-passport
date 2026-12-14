@@ -10,10 +10,7 @@ class Console::AuditEventsController < Console::BaseController
     events = events.where(actor_id: params[:actor_id]) if params[:actor_id].present?
     events = events.where(target_type: params[:target_type], target_id: params[:target_id]) if params[:target_type].present? && params[:target_id].present?
 
-    @total = events.count
-    @pages = [ (@total / PER_PAGE.to_f).ceil, 1 ].max
-    @page = params[:page].to_i.clamp(1, @pages)
-    @events = events.offset((@page - 1) * PER_PAGE).limit(PER_PAGE)
+    @events = paginate(events, per_page: PER_PAGE)
     @actor = User.find_by(id: params[:actor_id]) if params[:actor_id].present?
   end
 end
