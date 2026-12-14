@@ -70,6 +70,9 @@ if [[ "$stored" != "$expected" ]]; then
   exit 1
 fi
 
+# The unpacked copy has served its purpose, and it is the unencrypted one.
+rm -rf "${staging:?}/$name"
+
 # 4. Prune, remotely and locally. Keep every recent run, then one per week for
 #    longer, so a corruption noticed late still has an older copy behind it.
 keep_after="$(date -u -d "$keep_daily days ago" +%Y%m%d)"
