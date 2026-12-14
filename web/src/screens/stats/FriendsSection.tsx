@@ -88,7 +88,10 @@ function InviteCard() {
   const queryClient = useQueryClient();
   const { data: passport } = usePassport();
   const invite = useInvite();
-  const inviteText = t("friends.inviteText");
+  // Says where the app lives, for a friend who follows the invite and then
+  // closes the Mini App: Telegram makes the @handle a tap away.
+  const bot = invite.data?.bot;
+  const inviteText = bot ? `${t("friends.inviteText")}\n\n${t("friends.inviteBot", { bot })}` : t("friends.inviteText");
   const inviteButton = t("friends.inviteButton");
   // Made ahead of the tap, like share cards, so the share sheet opens at once.
   // A prepared message carries a native "Open" button; without one the link

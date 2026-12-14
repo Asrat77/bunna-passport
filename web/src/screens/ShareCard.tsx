@@ -2,6 +2,7 @@ import { phDownloadSimple } from "@/ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, type ShareTarget } from "@/api/client";
+import { useInvite } from "@/data/queries";
 import { useI18n } from "@/i18n/context";
 import { canShareStory, saveStoryCard, shareCardToChat, shareCardToStory } from "@/lib/share";
 import { useNavigation } from "@/nav/Navigation";
@@ -23,10 +24,17 @@ export function ShareCard({ target, shopName }: { target: ShareTarget; shopName:
   const caption = t("share.caption", { shop: shopName });
   // A chat message can carry more than a story: say what the app is and
   // that the button is also a friend request, for someone who's never heard of it.
-  const message = `${caption}\n\n${t("share.inviteNote")}`;
+  // The bot's @handle is there for when they close the Mini App and want it back.
+  const invite = useInvite();
+  const bot = invite.data?.bot;
+  const message = [caption, t("share.inviteNote"), bot ? t("friends.inviteBot", { bot }) : null]
+    .filter(Boolean)
+    .join("\n\n");
   const cards = useQuery({
     queryKey: ["shareCards", target, !hideDoodle, message],
     queryFn: async () => (await api.createShareCards(target, { doodle: !hideDoodle, caption: message })).data,
+    // Waits for the handle so the cards aren't drawn twice.
+    enabled: !invite.isLoading,
     // A prepared Telegram message lasts a while; the image URLs don't change.
     staleTime: 10 * 60_000,
     retry: 1,

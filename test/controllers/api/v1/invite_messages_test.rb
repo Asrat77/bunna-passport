@@ -12,6 +12,7 @@ class Api::V1::InviteMessagesTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_equal "prepared-1", response_json.dig("data", "prepared_message_id")
+    assert_equal "@bunna_bot", response_json.dig("data", "bot")
     result = sent.first[:result]
     assert_equal 5151, sent.first[:user_id]
     assert_equal "photo", result[:type]
@@ -34,6 +35,7 @@ class Api::V1::InviteMessagesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_nil response_json.dig("data", "prepared_message_id")
     assert_match "startapp=invite_", response_json.dig("data", "url")
+    assert_equal "@bunna_bot", response_json.dig("data", "bot"), "the handle has no doubled @"
     assert_empty sent
   end
 
