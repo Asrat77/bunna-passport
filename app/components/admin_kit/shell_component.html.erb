@@ -1,0 +1,94 @@
+<div class="ak" data-controller="admin-kit--shell">
+  <a href="#ak-main" class="ak-skip">Skip to content</a>
+
+  <% sidebar = capture do %>
+    <div class="ak-sidebar__brand">
+      <%= link_to navigation.root, class: "ak-brand" do %>
+        <span class="ak-brand__mark"><%= icon(:cup, size: 18) %></span>
+        <span class="ak-brand__text"><strong><%= brand %></strong><small><%= subtitle %></small></span>
+      <% end %>
+      <button type="button" class="ak-icon-button ak-sidebar__close" data-action="admin-kit--shell#closeMenu" aria-label="Close menu"><%= icon(:close, size: 20) %></button>
+    </div>
+    <nav class="ak-nav" aria-label="Console">
+      <% navigation.groups.each do |group| %>
+        <div class="ak-nav__group">
+          <p class="ak-nav__label"><%= group.label %></p>
+          <ul>
+            <% group.items.each do |item| %>
+              <% on = current_item == item %>
+              <li>
+                <%= link_to item.href, class: class_names("ak-nav__item", "ak-nav__item--on": on), aria: { current: (on ? "page" : nil) } do %>
+                  <%= icon(item.icon) %>
+                  <span class="ak-nav__text"><%= item.label %></span>
+                  <% if item.badge %><span class="ak-badge ak-badge--<%= item.badge_tone %>" aria-label="<%= item.badge %> waiting"><%= item.badge %></span><% end %>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+    </nav>
+    <div class="ak-sidebar__foot">
+      <div class="ak-whoami">
+        <span class="ak-avatar" aria-hidden="true"><%= initial %></span>
+        <span class="ak-whoami__text"><strong><%= user_name %></strong><small>Signed in</small></span>
+        <%= button_to sign_out_path, method: :delete, class: "ak-icon-button", form_class: "ak-whoami__out", title: "Sign out", aria: { label: "Sign out" } do %><%= icon(:logout, size: 17) %><% end %>
+      </div>
+    </div>
+  <% end %>
+
+  <div class="ak-frame">
+    <aside class="ak-sidebar ak-sidebar--desktop"><%= sidebar %></aside>
+
+    <dialog class="ak-drawer" data-admin-kit--shell-target="menu" aria-label="Console menu" data-action="click->admin-kit--shell#backdropClose">
+      <div class="ak-sidebar"><%= sidebar %></div>
+    </dialog>
+
+    <div class="ak-page">
+      <header class="ak-topbar">
+        <button type="button" class="ak-icon-button ak-topbar__menu" data-action="admin-kit--shell#openMenu" aria-label="Open menu"><%= icon(:menu, size: 20) %></button>
+        <nav class="ak-crumbs" aria-label="Breadcrumb">
+          <ol>
+            <% crumbs.each_with_index do |crumb, index| %>
+              <% last = index == crumbs.size - 1 %>
+              <li>
+                <% if crumb.href && !last %>
+                  <%= link_to crumb.label, crumb.href %><%= icon(:chevron_right, size: 14) %>
+                <% else %>
+                  <span aria-current="<%= last ? "page" : nil %>"><%= crumb.label %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ol>
+        </nav>
+        <% if search_url %>
+          <button type="button" class="ak-search-trigger" data-action="admin-kit--shell#openSearch" aria-keyshortcuts="Control+K Meta+K">
+            <%= icon(:search, size: 16) %>
+            <span class="ak-search-trigger__text"><%= search_placeholder %></span>
+            <kbd>Ctrl K</kbd>
+          </button>
+        <% end %>
+      </header>
+
+      <main id="ak-main" class="ak-main" tabindex="-1">
+        <%= content %>
+      </main>
+    </div>
+  </div>
+
+  <% if toasts.any? %>
+    <div class="ak-toasts" role="status" aria-live="polite">
+      <% toasts.each do |toast| %>
+        <div class="ak-toast ak-toast--<%= toast[:tone] %>" data-controller="admin-kit--toast">
+          <%= icon(toast[:tone] == :success ? :check : :alert, size: 16) %>
+          <p><%= toast[:message] %></p>
+          <button type="button" class="ak-icon-button" data-action="admin-kit--toast#dismiss" aria-label="Dismiss"><%= icon(:close, size: 14) %></button>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+
+  <% if search_url %>
+    <%= render AdminKit::SearchDialogComponent.new(url: search_url, placeholder: search_placeholder) %>
+  <% end %>
+</div>
