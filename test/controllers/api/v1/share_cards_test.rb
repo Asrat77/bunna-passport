@@ -173,6 +173,27 @@ class Api::V1::ShareCardsTest < ActionDispatch::IntegrationTest
     assert_equal "image/png", response.media_type
   end
 
+  test "a card is served in pieces when Telegram asks for a range" do
+    user = create_user(created_at: 2.days.ago)
+    check_in = visit(user)
+    post api_v1_check_in_share_cards_path(check_in), headers: bearer_headers(user), as: :json
+    token = check_in.share_images.find_by!(format: "post").token
+    get share_image_path(token, format: :jpg)
+    whole = response.body
+    assert_equal "bytes", response.headers["Accept-Ranges"]
+
+    pieces = (0...whole.bytesize).step(1000).map do |offset|
+      get share_image_path(token, format: :jpg), headers: { "Range" => "bytes=#{offset}-#{offset + 999}" }
+      assert_response :partial_content
+      assert_equal "bytes #{offset}-#{[ offset + 999, whole.bytesize - 1 ].min}/#{whole.bytesize}", response.headers["Content-Range"]
+      response.body
+    end
+    assert_equal whole, pieces.join, "the pieces put back together are the whole card"
+
+    get share_image_path(token, format: :jpg), headers: { "Range" => "bytes=#{whole.bytesize}-" }
+    assert_response :range_not_satisfiable
+  end
+
   test "an unknown token is not found" do
     get share_image_path("nope", format: :png)
 

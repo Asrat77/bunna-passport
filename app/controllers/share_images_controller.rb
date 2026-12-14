@@ -3,15 +3,17 @@
 # under the same token, so caches catch up by the next day. The .jpg is what
 # Telegram gets in a chat; the .png is for saving and stories.
 class ShareImagesController < ActionController::API
+  include SendsCardImages
+
   def show
     image = ShareImage.find_by!(token: params[:token])
 
     response.headers["X-Robots-Tag"] = "noindex"
     expires_in 1.day, public: true
     if params[:format] == "jpg"
-      send_data jpeg_for(image), type: "image/jpeg", disposition: "inline", filename: image.png.filename.to_s.sub(/\.png\z/, ".jpg")
+      send_card_image jpeg_for(image), type: "image/jpeg", filename: image.png.filename.to_s.sub(/\.png\z/, ".jpg")
     else
-      send_data image.png.download, type: "image/png", disposition: "inline", filename: image.png.filename.to_s
+      send_card_image image.png.download, type: "image/png", filename: image.png.filename.to_s
     end
   rescue ActiveRecord::RecordNotFound
     head :not_found
