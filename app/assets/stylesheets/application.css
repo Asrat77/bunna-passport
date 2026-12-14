@@ -239,3 +239,10 @@ pre { background: #2b211d; border-radius: 8px; color: #f8eee7; overflow: auto; p
 .activity-section__head .shop-filters { margin-bottom: 0; }
 .activity-table td, .activity-table th { white-space: nowrap; }
 .activity-bar { background: #d9c3a5; border-radius: 3px; display: inline-block; height: .55rem; margin-right: .4rem; vertical-align: middle; width: calc(var(--share) * .8px + 2px); }
+
+.filter-chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1rem; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: .3rem .8rem; text-decoration: none; background: var(--surface); }
+.chip[aria-current="page"] { background: var(--coffee); border-color: var(--coffee); color: #fff; }
+.audit-changes { list-style: none; margin: 0; padding: 0; }
+.audit-changes li + li { margin-top: .2rem; }
+.audit-reason { font-style: italic; margin: .3rem 0 0; }

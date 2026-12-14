@@ -9,6 +9,8 @@
   <%= form_with model: [ :console, @user ], class: "stack", data: { turbo: false } do |form| %>
     <%= form.label :trust_level %>
     <%= form.select :trust_level, User.trust_levels.keys.map { |level| [ level.humanize, level ] } %>
+    <%= form.label :reason, "Why (kept in the audit log)" %>
+    <%= form.text_field :reason, placeholder: "e.g. Founding curator for Bole", maxlength: 300 %>
     <small class="muted">
       <% if @user.trust_granted_at %>
         Set by a moderator on <%= l @user.trust_granted_at.to_date, format: :long %>. Visits can raise it; only an upheld report lowers it.
@@ -18,4 +20,9 @@
     </small>
     <%= form.submit "Update trust" %>
   <% end %>
+</section>
+<section class="panel">
+  <h2>History</h2>
+  <%= render "console/audit_events/list", events: AuditEvent.about(@user).includes(:actor).newest_first.limit(20), show_target: false %>
+  <p><%= link_to "Everything they did as staff", console_audit_events_path(actor_id: @user.id) %></p>
 </section>

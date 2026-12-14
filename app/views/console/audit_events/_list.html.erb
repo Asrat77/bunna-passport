@@ -1,0 +1,42 @@
+<%# The audit trail as a table. Locals: events, show_target (default true). %>
+<% show_target = local_assigns.fetch(:show_target, true) %>
+<% if events.empty? %>
+  <p class="muted">Nothing recorded yet.</p>
+<% else %>
+  <div class="table-wrap">
+    <table class="audit-table">
+      <thead><tr><th>When</th><th>Who</th><th>What</th><% if show_target %><th>On</th><% end %><th>Change</th></tr></thead>
+      <tbody>
+        <% events.each do |event| %>
+          <tr>
+            <td><time datetime="<%= event.created_at.iso8601 %>" title="<%= l event.created_at, format: :long %>"><%= time_ago_in_words(event.created_at) %> ago</time></td>
+            <td>
+              <% if event.actor %>
+                <%= link_to event.actor.display_name, console_audit_events_path(actor_id: event.actor_id) %>
+              <% else %>
+                <span class="muted">System</span>
+              <% end %>
+              <% if event.source %><br><small class="muted">via <%= event.source %></small><% end %>
+            </td>
+            <td><%= audit_action_label(event.action) %></td>
+            <% if show_target %>
+              <td>
+                <% if (path = audit_target_path(event)) %><%= link_to event.target_label, path %><% else %><%= event.target_label || "—" %><% end %>
+              </td>
+            <% end %>
+            <td>
+              <% if event.changed_values.any? %>
+                <ul class="audit-changes">
+                  <% event.changed_values.each do |key, was, now| %>
+                    <li><strong><%= key.to_s.humanize %></strong> <span class="muted"><%= audit_value(was) %></span> → <%= audit_value(now) %></li>
+                  <% end %>
+                </ul>
+              <% end %>
+              <% if event.reason %><p class="audit-reason">“<%= event.reason %>”</p><% end %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+<% end %>
