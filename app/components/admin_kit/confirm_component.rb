@@ -1,7 +1,9 @@
 # A button that opens a confirm dialog before it submits. The dialog says what
 # will happen and can ask for a reason (optional or required, free text and/or
 # preset choices); the reason is sent as `reason_name`, so the controller can
-# put it in the audit log.
+# put it in the audit log. `confirm_word:` makes the moderator type a word
+# (a café's name, "DELETE") before the button works, for steps that can't
+# be undone.
 #
 #   <%= render AdminKit::ConfirmComponent.new(
 #         label: "Reject", url: console_check_in_rejection_path(check_in), tone: :danger,
@@ -10,7 +12,7 @@ module AdminKit
   class ConfirmComponent < BaseComponent
     def initialize(label:, url:, title:, body: nil, method: :post, tone: :primary, confirm_label: nil,
                    reason: false, reason_name: "reason", reason_label: "Reason (kept in the audit log)",
-                   reason_choices: [], params: {}, trigger_variant: nil, icon: nil, size: :md)
+                   reason_choices: [], params: {}, trigger_variant: nil, icon: nil, size: :md, confirm_word: nil)
       @label = label
       @url = url
       @title = title
@@ -26,6 +28,7 @@ module AdminKit
       @trigger_variant = trigger_variant || (tone == :danger ? :danger : :primary)
       @icon_name = icon
       @size = size
+      @confirm_word = confirm_word
     end
 
     def call
@@ -50,14 +53,28 @@ module AdminKit
               (tag.p(@body, class: "ak-confirm__body") if @body),
               *@params.map { |name, value| form.hidden_field(name, value: value, id: nil) },
               reason_fields(form),
+              confirm_field,
               tag.div(class: "ak-confirm__actions") do
                 safe_join([
                   tag.button("Cancel", type: "button", class: "ak-button ak-button--ghost", data: { action: "admin-kit--dialog#close" }),
-                  form.button(@confirm_label, type: "submit", class: "ak-button ak-button--#{@tone == :danger ? :danger : :primary}")
+                  form.button(@confirm_label, type: "submit", class: "ak-button ak-button--#{@tone == :danger ? :danger : :primary}",
+                              disabled: @confirm_word.present?, data: { admin_kit__dialog_target: "submit" })
                 ])
               end
             ].compact)
           end
+        end
+      end
+
+      def confirm_field
+        return unless @confirm_word
+
+        tag.label(class: "ak-field") do
+          safe_join([
+            tag.span(class: "ak-field__label") { safe_join([ "Type ", tag.b(@confirm_word), " to confirm" ]) },
+            tag.input(type: "text", name: "confirm_word", required: true, autocomplete: "off", spellcheck: false,
+                      data: { admin_kit__dialog_target: "word", word: @confirm_word, action: "input->admin-kit--dialog#checkWord" })
+          ])
         end
       end
 
