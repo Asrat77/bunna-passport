@@ -6,11 +6,11 @@ class Console::UsersControllerTest < ActionDispatch::IntegrationTest
   test "searches, filters by trust level and counts each level" do
     get console_users_path(q: "first")
     assert_response :success
-    assert_select ".ak-table td a", text: "First Drinker"
-    assert_select ".ak-table td a", text: "Second Drinker", count: 0
+    assert_select ".ak-table td .ak-person__name", text: "First Drinker"
+    assert_select ".ak-table td .ak-person__name", text: "Second Drinker", count: 0
 
     get console_users_path(trust_level: "moderator")
-    assert_select ".ak-table td a", text: "Second Drinker"
+    assert_select ".ak-table td .ak-person__name > span:first-child", text: "Second Drinker"
     assert_select ".ak-chip[aria-current=page]", text: /Moderator\s*1/
   end
 
