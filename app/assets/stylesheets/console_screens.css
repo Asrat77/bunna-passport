@@ -6,8 +6,8 @@
 .ak-main h1, .ak-main h2 { font-family: inherit; letter-spacing: -.02em; }
 .ak-main h1 { font-size: 22px; font-weight: 600; margin: 2px 0 0; }
 .ak-main h2 { font-size: 15px; font-weight: 600; }
-.ak-main a:not([class*="ak-"]):not(.button) { color: rgb(var(--ak-accent)); }
-.ak-main .muted, .ak-main small { color: rgb(var(--ak-ink2)); }
+.ak-main :where(a:not([class*="ak-"]):not(.button)) { color: rgb(var(--ak-accent)); }
+.ak-main :where(.muted, small) { color: rgb(var(--ak-ink2)); }
 .ak-main .eyebrow { color: rgb(var(--ak-ink2)); font-family: var(--ak-mono); font-size: 11px; font-weight: 500; letter-spacing: .08em; margin: 0; }
 .ak-main .page-heading { align-items: flex-end; display: flex; flex-wrap: wrap; gap: 12px 16px; justify-content: space-between; margin-bottom: 20px; }
 .ak-main .metric, .ak-main .panel, .ak-main .table-wrap, .ak-main .sticker-picker {
@@ -28,10 +28,10 @@
 .ak-main .button--secondary, .ak-main input[type="submit"].button--secondary { background: rgb(var(--ak-sf2)); border-color: rgb(var(--ak-line)); color: rgb(var(--ak-ink)); }
 .ak-main .button--danger, .ak-main input[type="submit"].button--danger { background: rgb(var(--ak-danger) / .14); border-color: rgb(var(--ak-danger) / .45); color: rgb(var(--ak-danger)); }
 .ak-main .link-button { background: transparent; color: rgb(var(--ak-accent)); padding: 0; }
-.ak-main input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), .ak-main select, .ak-main textarea {
+.ak-main :where(input:not([type="checkbox"]):not([type="radio"]):not([type="submit"]), select, textarea) {
   background: rgb(var(--ak-bg)); border: 1px solid rgb(var(--ak-line)); color: rgb(var(--ak-ink)); padding: 8px 10px;
 }
-.ak-main label { color: rgb(var(--ak-ink2)); font-size: 12.5px; font-weight: 500; }
+.ak-main :where(label) { color: rgb(var(--ak-ink2)); font-size: 12.5px; font-weight: 500; }
 
 .ak-main .status { background: rgb(var(--ak-sf2)); border: 1px solid rgb(var(--ak-line)); color: rgb(var(--ak-ink)); font-weight: 500; }
 .ak-main .status::before { background: rgb(var(--ak-ink3)); border-radius: 999px; content: ""; display: inline-block; height: 6px; margin-right: 6px; vertical-align: middle; width: 6px; }
@@ -61,4 +61,4 @@
 .ak-main .activity-bar { background: rgb(var(--ak-accent) / .6); }
 .ak-main .errors { color: rgb(var(--ak-danger)); }
 .ak-main .shop-filters select, .ak-main .shop-filters button, .ak-main .shop-filters input[type="submit"] { flex: 0 1 auto; width: auto; }
-.ak-main table a:not([class*="ak-"]) { text-decoration: none; }
+.ak-main :where(table a:not([class*="ak-"])) { text-decoration: none; }

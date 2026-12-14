@@ -1,22 +1,45 @@
-<div class="page-heading">
-  <div><p class="eyebrow">Community</p><h1>People</h1></div>
-  <div class="actions">
-    <% User.trust_levels.each_key do |level| %><%= link_to level.humanize, console_users_path(trust_level: level) %><% end %>
-  </div>
-</div>
-<div class="table-wrap">
-  <table>
-    <thead><tr><th>Person</th><th>Trust</th><th>Cups</th><th>Stamps</th><th>Joined</th></tr></thead>
-    <tbody>
-      <% @users.each do |user| %>
-        <tr>
-          <td><%= link_to user.display_name, console_user_path(user) %><br><small>@<%= user.handle %></small></td>
-          <td><%= user.trust_level.humanize %></td>
-          <td><%= user.verified_check_ins_count %></td>
-          <td><%= user.stamps_count %></td>
-          <td><%= user.created_at.to_date.to_fs(:long) %></td>
-        </tr>
-      <% end %>
-    </tbody>
-  </table>
-</div>
+<% content_for :title, "People" %>
+<%= render AdminKit::PageHeaderComponent.new(title: "People", subtitle: "Everyone who signed up. Open someone to see their visits, contributions, reports and trust history.") do |header| %>
+  <% header.with_actions do %>
+    <%= render AdminKit::ButtonComponent.new(href: console_users_path(request.query_parameters.except("page").merge(format: :csv)), label: "Export CSV", icon: :download) %>
+  <% end %>
+<% end %>
+
+<%= form_with url: console_users_path, method: :get, class: "ak-toolbar", data: { turbo_frame: "_top" } do |form| %>
+  <%= hidden_field_tag :trust_level, @level if @level %>
+  <label class="ak-toolbar__search">
+    <%= render AdminKit::IconComponent.new(:search, size: 16) %>
+    <span class="ak-sr-only">Search people</span>
+    <%= form.search_field :q, value: @query, placeholder: "Name, @handle, email or Telegram id", autocomplete: "off" %>
+  </label>
+  <label>
+    <span class="ak-sr-only">Sort</span>
+    <%= form.select :sort, [ [ "Newest first", "newest" ], [ "Oldest first", "oldest" ], [ "Most cups", "cups" ], [ "Most stamps", "stamps" ] ], selected: @sort %>
+  </label>
+  <%= form.button "Search", name: nil, class: "ak-button ak-button--secondary" %>
+  <% if @query.present? %><%= link_to "Clear", console_users_path(trust_level: @level), class: "ak-button ak-button--ghost" %><% end %>
+<% end %>
+
+<%= render AdminKit::FilterChipsComponent.new(label: "Trust level", chips: [
+  { label: "Everyone", href: console_users_path(q: @query.presence, sort: @sort), count: @level_counts.values.sum, current: @level.nil? },
+  *User.trust_levels.keys.map { |level| { label: level.humanize, href: console_users_path(q: @query.presence, sort: @sort, trust_level: level), count: @level_counts.fetch(level, 0), current: @level == level } }
+]) %>
+
+<%= render AdminKit::CardComponent.new(flush: true) do %>
+  <%= render AdminKit::DataTableComponent.new(rows: @users, caption: "People", row_href: ->(user) { console_user_path(user) },
+        empty_title: (@query.present? ? "No one matches “#{@query}”" : "No one here yet"), empty_icon: :people) do |table| %>
+    <% table.column("Person", phone: :primary) do |user| %>
+      <%= link_to user.display_name, console_user_path(user) %><small>@<%= user.handle %></small>
+    <% end %>
+    <% table.column("Trust", phone: :primary) do |user| %>
+      <%= render AdminKit::StatusPillComponent.new(tone: trust_tone(user), label: user.trust_level.humanize) %>
+      <% if user.trust_granted_at %><small>set by staff</small><% end %>
+    <% end %>
+    <% table.column("Cups", align: :right, phone: :secondary, phone_label: "cups") { |user| tag.span(number_with_delimiter(user.verified_check_ins_count), class: "ak-num") } %>
+    <% table.column("Stamps", align: :right, phone: :secondary, phone_label: "stamps") { |user| tag.span(number_with_delimiter(user.stamps_count), class: "ak-num") } %>
+    <% table.column("Signed up via") { |user| user.signup_source.presence || tag.span("—", class: "ak-muted") } %>
+    <% table.column("Joined", align: :right, phone: :secondary) { |user| render AdminKit::TimeAgoComponent.new(user.created_at, suffix: true) } %>
+  <% end %>
+  <%= render AdminKit::PagerComponent.new(page: @page, pages: @pages, total: @total, noun: "person",
+        url: ->(page) { console_users_path(request.query_parameters.merge(page: page)) }) %>
+<% end %>

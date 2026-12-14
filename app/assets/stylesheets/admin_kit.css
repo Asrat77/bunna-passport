@@ -271,3 +271,19 @@ html:has(.ak), html:has(.ak) body { background: rgb(12 10 9); }
 .ak .ak-page-header + .ak-section-label { margin-top: 0; }
 .ak-section { margin-top: 16px; }
 .ak-time { color: rgb(var(--ak-ink2)); font-family: var(--ak-mono); font-size: 12px; white-space: nowrap; }
+
+/* Toolbar: a search field and a few controls above a list */
+.ak-toolbar { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.ak-toolbar label { display: flex; }
+.ak-toolbar__search { align-items: center; background: rgb(var(--ak-sf)); border: 1px solid rgb(var(--ak-line)); border-radius: 8px; color: rgb(var(--ak-ink3)); flex: 1 1 18rem; gap: 8px; height: 36px; padding: 0 10px; }
+.ak .ak-toolbar__search input { background: transparent; border: 0; color: rgb(var(--ak-ink)); font: inherit; outline: none; padding: 0; width: 100%; }
+.ak .ak-toolbar select { background: rgb(var(--ak-sf)); border: 1px solid rgb(var(--ak-line)); border-radius: 8px; color: rgb(var(--ak-ink)); font: inherit; height: 36px; padding: 0 10px; width: auto; }
+
+/* Detail pages: a main column and a side column */
+.ak-split { align-items: start; display: grid; gap: 16px; }
+@media (min-width: 1100px) { .ak-split { grid-template-columns: minmax(0, 1fr) 340px; } .ak-split__side { position: sticky; top: 76px; } }
+.ak-split__main, .ak-split__side { display: grid; gap: 16px; min-width: 0; }
+.ak-form { display: grid; gap: 12px; }
+.ak .ak-form .ak-button { justify-self: start; }
+.ak-hint { color: rgb(var(--ak-ink3)); font-size: 12.5px; margin: 0; }
+.ak-page-header__text > .ak-pill { margin-top: 8px; }
