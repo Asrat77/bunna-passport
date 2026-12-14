@@ -167,6 +167,53 @@ class UserTest < ActiveSupport::TestCase
     assert user.reload.curator?
   end
 
+  test "a curator a moderator granted stays curator without the visits" do
+    user = create_user
+    user.grant_trust!(:curator)
+
+    user.evaluate_trust!
+
+    assert user.reload.curator?
+  end
+
+  test "an earned level without a grant still follows the visits" do
+    user = create_user(trust_level: :curator)
+
+    user.evaluate_trust!
+
+    assert user.reload.newcomer?
+  end
+
+  test "a granted level is a floor, not a ceiling" do
+    user = create_user
+    user.grant_trust!(:newcomer)
+    user.update_column(:verified_check_ins_count, 10)
+    5.times do |index|
+      shop = activity_shop(index)
+      CheckIn.create!(
+        user: user, shop: shop, idempotency_key: "floor-#{index}", occurred_at: Time.current,
+        latitude: shop.latitude, longitude: shop.longitude, accuracy_meters: 10, distance_meters: 0,
+        status: :verified, verified_at: Time.current, counted_at: Time.current
+      )
+    end
+
+    user.evaluate_trust!
+
+    assert user.reload.regular?
+  end
+
+  test "an upheld report takes a granted level away" do
+    responsible = create_user
+    responsible.grant_trust!(:curator)
+    report = Report.create!(user: users(:one), reportable: responsible, reason: :spam, note: "Fake cafés")
+
+    report.uphold!(by: users(:two))
+    responsible.evaluate_trust!
+
+    assert responsible.reload.newcomer?
+    assert_nil responsible.trust_granted_at
+  end
+
   test "only moderators resolve and reverse report decisions" do
     report = Report.create!(
       user: users(:one),
