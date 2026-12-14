@@ -7,19 +7,19 @@ class Console::ShopsControllerTest < ActionDispatch::IntegrationTest
     get console_shops_path(q: "ከተማ")
 
     assert_response :success
-    assert_select "td a", text: shops(:piassa).name
-    assert_select "td a", text: shops(:bole).name, count: 0
+    assert_select "td .ak-person__name", text: shops(:piassa).name
+    assert_select "td .ak-person__name", text: shops(:bole).name, count: 0
   end
 
   test "filters by area and by what's missing" do
     get console_shops_path(neighborhood_id: shops(:bole).neighborhood_id)
-    assert_select "td a", text: shops(:bole).name
-    assert_select "td a", text: shops(:piassa).name, count: 0
+    assert_select "td .ak-person__name", text: shops(:bole).name
+    assert_select "td .ak-person__name", text: shops(:piassa).name, count: 0
 
     shops(:piassa).update!(price_band: nil)
     get console_shops_path(missing: "price")
-    assert_select "td a", text: shops(:piassa).name
-    assert_select "td a", text: shops(:bole).name, count: 0
+    assert_select "td .ak-person__name", text: shops(:piassa).name
+    assert_select "td .ak-person__name", text: shops(:bole).name, count: 0
   end
 
   test "lists cafés with no hours or no price, and downloads them as a spreadsheet" do
@@ -27,8 +27,8 @@ class Console::ShopsControllerTest < ActionDispatch::IntegrationTest
     shops(:piassa).update!(price_band: nil)
 
     get console_shops_path(missing: "hours_or_price")
-    assert_select "td a", text: shops(:bole).name
-    assert_select "td a", text: shops(:piassa).name
+    assert_select "td .ak-person__name", text: shops(:bole).name
+    assert_select "td .ak-person__name", text: shops(:piassa).name
 
     get console_shops_path(missing: "hours_or_price", format: :csv)
     assert_response :success
@@ -45,7 +45,7 @@ class Console::ShopsControllerTest < ActionDispatch::IntegrationTest
     shops(:bole).hours.update!(confirmed_at: 2.months.ago)
 
     get console_shops_path(missing: "stale_hours", neighborhood_id: shops(:bole).neighborhood_id)
-    assert_select "td a", text: shops(:bole).name
+    assert_select "td .ak-person__name", text: shops(:bole).name
   end
 
   test "applies a bulk edit to the ticked cafés and returns to the same filter" do

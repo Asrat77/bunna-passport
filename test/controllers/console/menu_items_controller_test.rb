@@ -41,7 +41,7 @@ class Console::MenuItemsControllerTest < ActionDispatch::IntegrationTest
     post console_shop_menu_items_path(@shop), params: { shop_menu_item: { name: "Buna", price_birr: 0, category: "coffee" } }
 
     assert_response :unprocessable_entity
-    assert_select ".flash--alert", text: /Price birr/
+    assert_select ".ak-errors", text: /Price birr/
   end
 
   test "is for moderators only" do

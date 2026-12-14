@@ -1,18 +1,35 @@
-<p class="eyebrow">Duplicate resolution</p>
-<h1>Merge <%= @shop.name %></h1>
-<p class="muted">The current shop remains as a merged tombstone. Check-ins, photos, and the earliest user stamps move to the canonical shop.</p>
-<% if @nearby.any? %>
-  <section class="panel">
-    <h2>Likely the same place</h2>
-    <ul class="record-list">
-      <% @nearby.each do |shop| %>
-        <li><%= shop.name %> <small><%= shop.neighborhood.name %> · <%= @shop.distance_from(latitude: shop.latitude, longitude: shop.longitude) %> m away · <%= shop.landmark %></small></li>
+<% content_for(:title) { "Merge #{@shop.name}" } %>
+<% content_for :crumb, @shop.name %>
+<%= render AdminKit::PageHeaderComponent.new(title: "Merge #{@shop.name}", eyebrow: "Duplicate",
+      subtitle: "Pick the entry to keep. This one stays as a merged record; its check-ins, photos and people's earliest stamps move to the one you keep. It can't be undone.") %>
+
+<div class="ak-split">
+  <div class="ak-split__main">
+    <%= render AdminKit::CardComponent.new(title: (@chosen ? "Keep this one?" : "Likely the same place"), flush: true) do %>
+      <%= render AdminKit::DataTableComponent.new(rows: @options, caption: "Cafés to merge into", empty_title: "No likely twin nearby",
+            empty_body: "Pick any live café on the right.", empty_icon: :pin) do |table| %>
+        <% table.column("Café", phone: :primary) do |shop| %>
+          <%= render AdminKit::PersonComponent.new(name: shop.name, id: "shop-#{shop.id}", sub: shop.landmark, href: console_shop_path(shop)) %>
+        <% end %>
+        <% table.column("Distance", align: :right, phone: :secondary) { |shop| tag.span("#{number_with_delimiter(@shop.distance_from(latitude: shop.latitude, longitude: shop.longitude))} m", class: "ak-num") } %>
+        <% table.column("Cups", align: :right, phone: :secondary, phone_label: "cups") { |shop| tag.span(shop.check_ins_count, class: "ak-num") } %>
+        <% table.column("", align: :right, phone: :primary) do |shop| %>
+          <%= render AdminKit::ConfirmComponent.new(label: "Merge into this", url: console_shop_merge_path(@shop), tone: :danger, size: :sm,
+                params: { winner_id: shop.id }, title: "Merge #{@shop.name} into #{shop.name}?",
+                body: "#{@shop.name} disappears from the Mini App and its visits count at #{shop.name}. This can't be undone.",
+                confirm_word: @shop.name, confirm_label: "Merge") %>
+        <% end %>
       <% end %>
-    </ul>
-  </section>
-<% end %>
-<%= form_with url: console_shop_merge_path(@shop), class: "stack", data: { turbo: false } do |form| %>
-  <%= form.label :winner_id, "Canonical shop" %>
-  <%= form.collection_select :winner_id, @nearby + (@candidates - @nearby), :id, ->(shop) { "#{shop.name} · #{shop.neighborhood.name}" }, selected: params[:winner_id].to_i %>
-  <%= form.submit "Merge duplicate", class: "button--danger" %>
-<% end %>
+    <% end %>
+  </div>
+  <div class="ak-split__side">
+    <%= render AdminKit::CardComponent.new(title: "Another café") do %>
+      <%= form_with url: new_console_shop_merge_path(@shop), method: :get, class: "ak-fields", data: { turbo: false } do |form| %>
+        <%= render AdminKit::FieldComponent.new(label: "Keep", hint: "Any live café. You confirm on the next step.") do %>
+          <%= form.collection_select :winner_id, @candidates, :id, ->(shop) { "#{shop.name} · #{shop.neighborhood.name}" }, selected: params[:winner_id].to_i %>
+        <% end %>
+        <div><%= form.button "Choose", name: nil, class: "ak-button ak-button--secondary" %></div>
+      <% end %>
+    <% end %>
+  </div>
+</div>

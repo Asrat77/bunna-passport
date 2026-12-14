@@ -1,0 +1,11 @@
+<%# A café page's title row and actions. Locals: shop. %>
+<% content_for :crumb, shop.name %>
+<%= render AdminKit::PageHeaderComponent.new(title: shop.name, eyebrow: "#{shop.neighborhood.name} · #{shop.landmark}") do |header| %>
+  <span lang="am" class="ak-muted"><%= shop.name_am %></span>
+  <%= render AdminKit::StatusPillComponent.new(status: shop.status) %>
+  <% header.with_actions do %>
+    <% if shop.live? %><%= render AdminKit::ButtonComponent.new(href: console_stickers_path(neighborhood_id: shop.neighborhood_id, shop_ids: [ shop.id ]), label: "QR sticker", icon: :qr) %><% end %>
+    <% unless shop.merged? %><%= render AdminKit::ButtonComponent.new(href: new_console_shop_merge_path(shop), label: "Merge", icon: :merge, variant: :danger) %><% end %>
+    <%= render AdminKit::ButtonComponent.new(href: edit_console_shop_path(shop), label: "Edit café", icon: :edit, variant: :primary) %>
+  <% end %>
+<% end %>

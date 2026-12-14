@@ -1,30 +1,69 @@
-<% if shop.errors.any? %>
-  <div class="errors"><%= shop.errors.full_messages.to_sentence %></div>
-<% end %>
-<%= form_with model: [ :console, shop ], class: "stack", data: { turbo: false } do |form| %>
-  <div class="form-grid">
-    <div><%= form.label :name, "Latin name" %><%= form.text_field :name, required: true %></div>
-    <div><%= form.label :name_am, "Amharic name" %><%= form.text_field :name_am, required: true %></div>
-    <div><%= form.label :neighborhood_id %><%= form.collection_select :neighborhood_id, Neighborhood.alphabetically, :id, :name %></div>
-    <div><%= form.label :landmark %><%= form.text_field :landmark, required: true %></div>
-    <div><%= form.label :latitude %><%= form.number_field :latitude, step: :any, required: true %></div>
-    <div><%= form.label :longitude %><%= form.number_field :longitude, step: :any, required: true %></div>
-    <div><%= form.label :status %><%= form.select :status, Shop.statuses.keys.map { |value| [ value.humanize, value ] } %></div>
-    <div><%= form.label :price_band %><%= form.select :price_band, Shop.price_bands.keys.map { |value| [ value.humanize, value ] }, include_blank: true %></div>
-  </div>
-  <fieldset>
-    <legend>Amenities</legend>
-    <div class="checkboxes">
-      <% Shop::AMENITIES.each do |amenity| %>
-        <%= label_tag "shop_amenities_#{amenity}" do %>
-          <%= hidden_field_tag "shop[amenities][#{amenity}]", "0" %>
-          <%= check_box_tag "shop[amenities][#{amenity}]", "1", shop.amenities[amenity], id: "shop_amenities_#{amenity}" %>
-          <%= amenity.humanize %>
-        <% end %>
+<%# The café form, for new and edit. Locals: shop. %>
+<%= form_with model: [ :console, shop ], data: { turbo: false } do |form| %>
+  <% if shop.errors.any? %>
+    <div class="ak-errors" role="alert">
+      <strong>The café wasn't saved.</strong>
+      <ul><% shop.errors.full_messages.each do |message| %><li><%= message %></li><% end %></ul>
+    </div>
+  <% end %>
+
+  <div class="ak-split">
+    <div class="ak-split__main">
+      <%= render AdminKit::CardComponent.new(title: "Name and place") do %>
+        <div class="ak-fields ak-fields--2">
+          <%= render AdminKit::FieldComponent.new(label: "Name", hint: "As on the sign, in Latin letters.", error: shop.errors[:name].first) do %>
+            <%= form.text_field :name, required: true %>
+          <% end %>
+          <%= render AdminKit::FieldComponent.new(label: "Amharic name", error: shop.errors[:name_am].first) do %>
+            <%= form.text_field :name_am, required: true, lang: "am" %>
+          <% end %>
+          <%= render AdminKit::FieldComponent.new(label: "Neighbourhood", error: shop.errors[:neighborhood].first) do %>
+            <%= form.collection_select :neighborhood_id, Neighborhood.alphabetically, :id, :name %>
+          <% end %>
+          <%= render AdminKit::FieldComponent.new(label: "Landmark", hint: "Somewhere people can walk to: “Cameroon St, 200 m from Edna Mall”.", error: shop.errors[:landmark].first) do %>
+            <%= form.text_field :landmark, required: true %>
+          <% end %>
+          <%= render AdminKit::FieldComponent.new(label: "Latitude", error: shop.errors[:latitude].first) do %>
+            <%= form.number_field :latitude, step: :any, required: true, class: "ak-mono" %>
+          <% end %>
+          <%= render AdminKit::FieldComponent.new(label: "Longitude", error: shop.errors[:longitude].first) do %>
+            <%= form.number_field :longitude, step: :any, required: true, class: "ak-mono" %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <%= render AdminKit::CardComponent.new(title: "Opening hours", info: "Days left off read as closed or unknown in the Mini App.") do %>
+        <%= render "console/shops/hours_editor", shop: shop %>
       <% end %>
     </div>
-  </fieldset>
-  <%= label_tag "shop_hours_json", "Weekly hours JSON" %>
-  <%= text_area_tag "shop[hours_json]", (shop.hours&.schedule&.to_json || ""), id: "shop_hours_json", placeholder: '{"monday":[{"opens":"07:00","closes":"18:00"}]}' %>
-  <%= form.submit %>
+
+    <div class="ak-split__side">
+      <%= render AdminKit::CardComponent.new(title: "Listing") do %>
+        <div class="ak-fields">
+          <%= render AdminKit::FieldComponent.new(label: "Status", hint: "Only live cafés show in the Mini App.") do %>
+            <%= form.select :status, Shop.statuses.keys.map { |value| [ value.humanize, value ] } %>
+          <% end %>
+          <%= render AdminKit::FieldComponent.new(label: "Price", optional: true, hint: "Left blank, people's reported prices set it.") do %>
+            <%= form.select :price_band, Shop.price_bands.keys.map { |value| [ value.humanize, value ] }, include_blank: "Not set" %>
+          <% end %>
+        </div>
+      <% end %>
+      <%= render AdminKit::CardComponent.new(title: "Amenities") do %>
+        <fieldset class="ak-checks">
+          <legend class="ak-sr-only">Amenities</legend>
+          <% Shop::AMENITIES.each do |amenity| %>
+            <label class="ak-check">
+              <%= hidden_field_tag "shop[amenities][#{amenity}]", "0", id: nil %>
+              <%= check_box_tag "shop[amenities][#{amenity}]", "1", shop.amenities[amenity], id: "shop_amenities_#{amenity}" %>
+              <%= amenity.humanize %>
+            </label>
+          <% end %>
+        </fieldset>
+      <% end %>
+      <div class="ak-actions" style="margin-top: 0;">
+        <%= form.button (shop.new_record? ? "Add café" : "Save changes"), class: "ak-button ak-button--primary" %>
+        <%= link_to "Cancel", (shop.new_record? ? console_shops_path : console_shop_path(shop)), class: "ak-button ak-button--ghost" %>
+      </div>
+    </div>
+  </div>
 <% end %>

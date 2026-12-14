@@ -1,3 +1,4 @@
-<p class="eyebrow">Catalog</p>
-<h1>Edit <%= @shop.name %></h1>
+<% content_for :title, "Edit #{@shop.name}" %>
+<% content_for :crumb, @shop.name %>
+<%= render AdminKit::PageHeaderComponent.new(title: "Edit #{@shop.name}", subtitle: "Changes are kept in the café's history.") %>
 <%= render "form", shop: @shop %>

@@ -75,13 +75,18 @@ class ModerationConsoleTest < ApplicationSystemTestCase
         longitude: 38.791
       }
     ].to_json
-    click_on "Create batch"
+    click_on "Add these cafés"
     assert_text "1 shops created."
 
     loser = Shop.find_by!(name: "Batch Coffee")
     visit new_console_shop_merge_path(loser)
     select "#{shops(:bole).name} · #{shops(:bole).neighborhood.name}", from: "winner_id"
-    click_on "Merge duplicate"
+    click_on "Choose"
+    # The chosen café is the first row; its dialog asks for the duplicate's name.
+    first("input[name=confirm_word]", visible: :all).set(loser.name)
+    within(first("form:has(input[name=confirm_word])", visible: :all)) do
+      find(:button, "Merge", visible: :all, disabled: :all).click
+    end
 
     assert_text "was merged into"
     assert loser.reload.merged?
