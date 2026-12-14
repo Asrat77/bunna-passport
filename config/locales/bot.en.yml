@@ -31,6 +31,10 @@ en:
         For the latest news, here's our channel: %{channel}
       nudges_on: "If it's still asleep in the afternoon, I'll send you one nudge. /nudges_off stops it."
       nudges_off: "Daily nudges are off; /nudges_on brings them back."
+    channel_announcement: |-
+      📣 Bunna Passport has a news channel now.
+
+      For the latest news, here's our channel: %{channel}
     first_stamp_nudge: |-
       Your passport is still empty ☕
 

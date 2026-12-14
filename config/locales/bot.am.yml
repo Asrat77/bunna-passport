@@ -30,6 +30,10 @@ am:
         ለአዳዲስ ዜናዎች ቻናላችን ይኸው፦ %{channel}
       nudges_on: "ከሰዓት በኋላም ተኝቶ ከሆነ አንድ ጊዜ አስታውስዎታለሁ። /nudges_off ይህን ያቆማል።"
       nudges_off: "የዕለት ማስታወሻዎች ጠፍተዋል፤ /nudges_on መልሶ ያበራቸዋል።"
+    channel_announcement: |-
+      📣 ቡና ፓስፖርት አሁን የዜና ቻናል አለው።
+
+      ለአዳዲስ ዜናዎች ቻናላችን ይኸው፦ %{channel}
     first_stamp_nudge: |-
       ፓስፖርትዎ አሁንም ባዶ ነው ☕
 

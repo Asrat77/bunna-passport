@@ -70,6 +70,23 @@ namespace :bunna do
       puts "Nudged #{sent} #{sent == 1 ? 'person' : 'people'}."
     end
 
+    desc "Tell everyone who started the bot about the news channel, once (DRY_RUN=1 to count, HANDLE=someone to test, FROM_ID=n to resume)"
+    task announce_channel: :environment do
+      abort "Set TELEGRAM_BOT_TOKEN" unless Telegram::Bot.configured? || ENV["DRY_RUN"].present?
+
+      users = Telegram::ChannelAnnouncement.recipients(from_id: ENV["FROM_ID"].presence&.to_i)
+      users = users.where(handle: ENV["HANDLE"].delete_prefix("@").downcase) if ENV["HANDLE"].present?
+
+      if ENV["DRY_RUN"].present?
+        puts "Would send to #{users.count} people (#{users.where(language: 'am').count} in Amharic)."
+        puts Telegram::Messages.channel_announcement(nil)[:text]
+        next
+      end
+
+      result = Telegram::ChannelAnnouncement.new(users, log: ->(line) { warn line }).deliver
+      puts "Sent #{result.sent}, #{result.blocked} had blocked the bot, #{result.failed} failed. Last user id: #{result.last_user_id.inspect}."
+    end
+
     desc "Send last week's numbers to the ops chat now"
     task weekly_report: :environment do
       abort "Set TELEGRAM_BOT_TOKEN" unless Telegram::Bot.configured?

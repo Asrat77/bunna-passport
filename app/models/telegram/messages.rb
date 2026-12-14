@@ -73,7 +73,14 @@ module Telegram::Messages
   def welcome(user)
     in_language_of(user) do
       text = t("welcome.body", name: h(user.display_name), nudge_line: t(user.daily_nudges? ? "welcome.nudges_on" : "welcome.nudges_off"), channel: NEWS_CHANNEL)
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ], [ { text: t("buttons.news_channel"), url: NEWS_CHANNEL_URL } ]) }
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ], [ channel_button ]) }
+    end
+  end
+
+  # A one-time note to people who started the bot before the channel existed.
+  def channel_announcement(user)
+    in_language_of(user) do
+      { text: t("channel_announcement", channel: NEWS_CHANNEL), reply_markup: keyboard([ channel_button ]) }
     end
   end
 
@@ -331,6 +338,10 @@ module Telegram::Messages
     def keyboard(*rows)
       rows = rows.map(&:compact).reject(&:empty?)
       rows.any? ? { inline_keyboard: rows } : nil
+    end
+
+    def channel_button
+      { text: t("buttons.news_channel"), url: NEWS_CHANNEL_URL }
     end
 
     def app_button(text)
