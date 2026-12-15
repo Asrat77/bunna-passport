@@ -142,6 +142,27 @@ module Telegram::Messages
     end
   end
 
+  # A moderator moved someone's trust level by hand in the console. Says
+  # which way it went, what the new level lets them do, and the moderator's
+  # reason as written.
+  def trust_change(user, was:, reason: nil)
+    in_language_of(user) do
+      raised = User.trust_rank(user.trust_level) > User.trust_rank(was)
+      text = if raised
+        t("trust.raised", level: trust_level_name(user.trust_level))
+      else
+        t("trust.lowered", level: trust_level_name(user.trust_level), was: trust_level_name(was))
+      end
+      text += " #{t("trust.perks.#{user.trust_level}")}"
+
+      reason = reason.to_s.strip
+      text += "\n\n#{t('contribution.reason', reason: h(reason))}" if reason.present?
+      text += "\n\n#{t('trust.appeal')}" unless raised
+
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+    end
+  end
+
   # A friend the inviter brought in just got their first stamp.
   def referral_reward(inviter, friend)
     in_language_of(inviter) do
@@ -320,6 +341,10 @@ module Telegram::Messages
 
     def level_name(level)
       t("levels.#{level}")
+    end
+
+    def trust_level_name(level)
+      t("trust.levels.#{level}")
     end
 
     def next_level_line(cups)

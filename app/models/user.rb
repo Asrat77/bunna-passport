@@ -272,14 +272,22 @@ class User < ApplicationRecord
     update!(trust_level: next_level) unless trust_level == next_level.to_s
   end
 
-  # A moderator sets someone's level by hand, and it sticks.
+  # A moderator sets someone's level by hand, and it sticks. When a moderator
+  # actually moves the level, the person hears about it in Telegram, with the
+  # reason the moderator gave.
   def grant_trust!(level, by: nil, reason: nil)
+    was = trust_level
     transaction do
-      was = trust_level
       update!(trust_level: level, trust_granted_at: Time.current)
       AuditEvent.record!("user.trust_changed", target: self, actor: by, reason: reason,
         before: { trust_level: was }, after: { trust_level: trust_level })
     end
+    SendTrustChangeJob.perform_later(self, was: was, reason: reason) if by && was != trust_level
+  end
+
+  # Where a level sits among the others, lowest first.
+  def self.trust_rank(level)
+    trust_levels.keys.index(level.to_s)
   end
 
   private
@@ -296,7 +304,7 @@ class User < ApplicationRecord
     end
 
     def trust_rank(level)
-      User.trust_levels.keys.index(level.to_s)
+      User.trust_rank(level)
     end
 
     # A face saved with a retired option (pencil-only hair) keeps saving.

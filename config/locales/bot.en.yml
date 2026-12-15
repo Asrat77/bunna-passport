@@ -75,6 +75,20 @@ en:
         photo_submission: "Your photo of <b>%{shop}</b> wasn't approved."
         thanks: "Thanks for sending it anyway. If you can fix what's missing, you're welcome to send it again."
       reason: "Moderator's note: %{reason}"
+    trust:
+      raised: "⬆️ Your level on Bunna Passport is now <b>%{level}</b>."
+      lowered: "Your level on Bunna Passport changed from %{was} to <b>%{level}</b>."
+      perks:
+        newcomer: "New cafés, edits and photos you send will go to a moderator first."
+        regular: "Your edits to cafés now go live straight away."
+        curator: "Cafés, edits and photos you send now go live straight away, and you can help review what others send in."
+        moderator: "You can now review and settle what people send in, from the console."
+      appeal: "If you think this is a mistake, reply here."
+      levels:
+        newcomer: "Newcomer"
+        regular: "Regular"
+        curator: "Curator"
+        moderator: "Moderator"
     referral:
       rewarded: "🎉 <b>%{name}</b>, who joined from your invite, just got their first stamp."
       count:

@@ -74,6 +74,21 @@ am:
         photo_submission: "ያቀረቡት የ<b>%{shop}</b> ፎቶ አልጸደቀም።"
         thanks: "ስለላኩልን እናመሰግናለን። የጎደለውን ማስተካከል ከቻሉ እንደገና መላክ ይችላሉ።"
       reason: "የአወያዩ ማስታወሻ፦ %{reason}"
+    # Machine-drafted 2026-12-15; needs a native speaker's check.
+    trust:
+      raised: "⬆️ በቡና ፓስፖርት ላይ ደረጃዎ አሁን <b>%{level}</b> ሆኗል።"
+      lowered: "በቡና ፓስፖርት ላይ ደረጃዎ ከ%{was} ወደ <b>%{level}</b> ተቀይሯል።"
+      perks:
+        newcomer: "የሚልኩት አዲስ ካፌ፣ ማስተካከያ እና ፎቶ መጀመሪያ በአወያይ ይታያል።"
+        regular: "በካፌዎች ላይ የሚያደርጉት ማስተካከያ ከአሁን ጀምሮ ወዲያውኑ ይታያል።"
+        curator: "የሚልኩት ካፌ፣ ማስተካከያ እና ፎቶ ከአሁን ጀምሮ ወዲያውኑ ይታያል፤ ሌሎች የሚልኩትንም መገምገም ይችላሉ።"
+        moderator: "ሰዎች የሚልኩትን ከኮንሶሉ መገምገም እና መወሰን ይችላሉ።"
+      appeal: "ስህተት ነው ብለው ካሰቡ እዚህ ይመልሱልን።"
+      levels:
+        newcomer: "አዲስ"
+        regular: "ቋሚ"
+        curator: "አዘጋጅ"
+        moderator: "ተቆጣጣሪ"
     # Machine-drafted 2026-11-25; needs a native speaker's check.
     referral:
       rewarded: "🎉 በግብዣዎ የተቀላቀሉት <b>%{name}</b> የመጀመሪያ ማህተማቸውን አገኙ።"
