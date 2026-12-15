@@ -324,6 +324,8 @@ export const miniappEn = {
   "passport.friendUpdates": "Evening friends round-up",
   "passport.friendUpdatesHint": "One bot message when friends pressed new stamps or reacted to your visits.",
   "profile.open": "Profile and settings",
+  "profile.usageData": "Share usage data",
+  "profile.usageDataHint": "To make Bunna better, we may record how you use the app: the screens you open, what you tap, and where it goes wrong. What you type is hidden, and your exact location is never sent.",
 
   "boards.thisWeekIn": "This week in",
   "boards.place": "{place}.",
@@ -1205,6 +1207,8 @@ export const miniappAm: Record<MiniappKey, string> = {
   "passport.friendUpdates": "የምሽት የጓደኞች ማጠቃለያ",
   "passport.friendUpdatesHint": "ጓደኞች አዲስ ማህተም ሲያገኙ ወይም ለጉብኝቶችዎ ምላሽ ሲሰጡ ከቦቱ አንድ መልዕክት።",
   "profile.open": "መገለጫ እና ቅንብሮች",
+  "profile.usageData": "የአጠቃቀም መረጃ ማጋራት",
+  "profile.usageDataHint": "ቡናን ለማሻሻል መተግበሪያውን እንዴት እንደሚጠቀሙ ልንመዘግብ እንችላለን፦ የሚከፍቷቸውን ገጾች፣ የሚነኩትን እና ችግር የሚፈጠርበትን ቦታ። የሚጽፉት ነገር ይደበቃል፣ ትክክለኛ አካባቢዎም በፍጹም አይላክም።",
 
   "boards.thisWeekIn": "በዚህ ሳምንት",
   "boards.place": "በ{place}።",
