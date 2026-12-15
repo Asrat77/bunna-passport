@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { phArrowClockwise, phUserPlus } from "@/ui/icons";
 import { type InfiniteData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -249,7 +250,10 @@ function ReactionBar({ item }: { item: FeedItem }) {
     onError: (_error, _kind, context) => {
       if (context) setReactions(queryClient, item.id, context.previous);
     },
-    onSuccess: (reactions) => setReactions(queryClient, item.id, reactions),
+    onSuccess: (reactions, kind) => {
+      track("friend_reacted", { kind: kind ?? "removed" });
+      setReactions(queryClient, item.id, reactions);
+    },
   });
   const counts = new Map(item.reactions.counts.map((row) => [row.kind, row.count]));
 

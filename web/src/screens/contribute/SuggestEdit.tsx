@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { api } from "@/api/client";
@@ -57,6 +58,7 @@ function EditBody({ shop }: { shop: ShopDetail }) {
   const send = useMutation({
     mutationFn: async () => (await api.suggestEdit(shop.id, changes)).data,
     onSuccess: (contribution) => {
+      track("cafe_contributed", { kind: "edit", status: contribution.status });
       if (contribution.status !== "pending") {
         void queryClient.invalidateQueries({ queryKey: ["shop", shop.id] });
         void queryClient.invalidateQueries({ queryKey: ["catalog"] });

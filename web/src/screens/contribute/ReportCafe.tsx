@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "@/api/client";
@@ -37,6 +38,7 @@ export function ReportCafe({ shopId }: { shopId: OpaqueId }) {
           note: note.trim() || undefined,
         })
       ).data,
+    onSuccess: () => track("cafe_contributed", { kind: "report", reason: reason ?? undefined }),
     onError: hapticError,
   });
 

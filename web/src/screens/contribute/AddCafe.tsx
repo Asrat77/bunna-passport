@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/api/client";
@@ -90,6 +91,7 @@ export function AddCafe({ cafeName: initialName = "" }: { cafeName?: string }) {
       return (await api.submitShop(submissionFor({ name, nameAm, landmark, neighborhoodId, priceBand, hours, pin }, override), photo)).data;
     },
     onSuccess: (contribution) => {
+      track("cafe_contributed", { kind: "add", status: contribution.status, has_photo: Boolean(photo) });
       if (contribution.status !== "pending") void queryClient.invalidateQueries({ queryKey: ["catalog"] });
     },
     onError: (error) => {

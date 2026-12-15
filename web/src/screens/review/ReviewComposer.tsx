@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { phCheck } from "@/ui/icons";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -30,7 +31,13 @@ export function ReviewComposer({ visit, onSaved }: { visit: Visit; onSaved?: () 
 
   const save = useMutation({
     mutationFn: async (saying: Saying) => (await api.updateCheckIn(visit.id, saying)).data,
-    onSuccess: () => {
+    onSuccess: (_data, saying) => {
+      track("review_saved", {
+        has_rating: saying.rating != null,
+        has_note: Boolean(saying.note?.trim()),
+        has_price: saying.price_birr != null,
+        tags_count: saying.tags?.length ?? 0,
+      });
       void queryClient.invalidateQueries({ queryKey: ["reviews", visit.shop.id] });
       void queryClient.invalidateQueries({ queryKey: ["checkIns"] });
       void queryClient.invalidateQueries({ queryKey: ["stats", "me"] });
