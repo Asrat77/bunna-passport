@@ -1,6 +1,6 @@
 import { phPencilSimple } from "@/ui/icons";
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@/api/client";
 import type { User } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
@@ -9,6 +9,7 @@ import { useProfile } from "@/data/queries";
 import { Doodle } from "@/design/doodle/Doodle";
 import { useI18n } from "@/i18n/context";
 import { languageNames } from "@/i18n/strings";
+import { analyticsEnabled, isAnalyticsOn, setAnalyticsOn } from "@/lib/analytics";
 import { useNavigation } from "@/nav/Navigation";
 import { BackControl } from "@/telegram/buttons";
 import { writeFlag } from "@/telegram/storage";
@@ -157,6 +158,7 @@ function Settings({ profile }: { profile: User | undefined }) {
           />
         </label>
       ) : null}
+      <UsageDataRow />
       <div className="settings__row">
         <span className="settings__text">
           {t("tour.replayLabel")}
@@ -176,5 +178,40 @@ function Settings({ profile }: { profile: User | undefined }) {
         </button>
       )}
     </section>
+  );
+}
+
+/** The privacy notice for analytics, and the switch that turns it off. */
+function UsageDataRow() {
+  const { t } = useI18n();
+  const [on, setOn] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    void isAnalyticsOn().then((value) => live && setOn(value));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!analyticsEnabled()) return null;
+  return (
+    <label className="settings__row settings__toggle">
+      <span className="settings__text">
+        {t("profile.usageData")}
+        <span className="muted">{t("profile.usageDataHint")}</span>
+      </span>
+      <input
+        type="checkbox"
+        role="switch"
+        checked={on ?? true}
+        disabled={on === null}
+        onChange={(event) => {
+          const next = event.target.checked;
+          setOn(next);
+          void setAnalyticsOn(next);
+        }}
+      />
+    </label>
   );
 }

@@ -1,11 +1,14 @@
 import type { PostHog } from "posthog-js";
 import type { User } from "@/api/types";
+import { readFlag, writeFlag } from "@/telegram/storage";
 
 /**
  * Product analytics through PostHog. Off unless VITE_POSTHOG_KEY is set, and
  * then posthog-js loads in its own chunk, so a build without a key ships none
- * of it. Events are named explicitly here rather than autocaptured, and never
- * carry coordinates, notes, emails or Telegram names.
+ * of it. Named events below plus autocapture, heatmaps, errors and session
+ * replay (inputs masked), as the Profile privacy notice says. Named events
+ * never carry coordinates, notes, emails or Telegram names. Anyone can turn
+ * it all off with "Share usage data" in Profile.
  */
 const KEY: string | undefined = import.meta.env.VITE_POSTHOG_KEY || undefined;
 const HOST: string = import.meta.env.VITE_POSTHOG_HOST || "https://eu.i.posthog.com";
@@ -37,10 +40,23 @@ const queue: Array<(posthog: PostHog) => void> = [];
 
 export const analyticsEnabled = (): boolean => Boolean(KEY);
 
+/** "1" once someone turns off "Share usage data" in Profile; synced by Telegram. */
+export const ANALYTICS_OFF = "analytics_off";
+
+let optedOut = false;
+let launchProperties: Properties = {};
+
 export function initAnalytics(context: Properties = {}): void {
   if (!KEY || loading) return;
-  loading = import("posthog-js")
-    .then(({ default: posthog }) => {
+  launchProperties = context;
+  loading = readFlag(ANALYTICS_OFF)
+    .then(async (off) => {
+      if (off === "1") {
+        optedOut = true;
+        queue.length = 0;
+        return null;
+      }
+      const { default: posthog } = await import("posthog-js");
       posthog.init(KEY, {
         api_host: HOST,
         person_profiles: "identified_only",
@@ -48,8 +64,21 @@ export function initAnalytics(context: Properties = {}): void {
         // reported as screen_viewed instead of pageviews.
         capture_pageview: false,
         capture_pageleave: false,
-        autocapture: false,
-        disable_session_recording: true,
+        // Usage data as the Profile notice describes it: taps, heatmaps, dead
+        // clicks, web vitals, errors and session replay. Whatever anyone types
+        // is masked in replays.
+        autocapture: true,
+        capture_heatmaps: true,
+        capture_dead_clicks: true,
+        capture_performance: { web_vitals: true, network_timing: false },
+        capture_exceptions: true,
+        session_recording: { maskAllInputs: true },
+        // Nothing that pops up in front of people.
+        disable_surveys: true,
+        disable_product_tours: true,
+        disable_conversations: true,
+        disable_web_experiments: true,
+        advanced_disable_feature_flags: true,
         // Telegram's webview may drop cookies between launches.
         persistence: "localStorage+cookie",
       });
@@ -61,8 +90,31 @@ export function initAnalytics(context: Properties = {}): void {
     .catch(() => null);
 }
 
+export async function isAnalyticsOn(): Promise<boolean> {
+  return (await readFlag(ANALYTICS_OFF)) !== "1";
+}
+
+/** The Profile switch. Turning it on starts analytics without a relaunch. */
+export async function setAnalyticsOn(on: boolean): Promise<void> {
+  await writeFlag(ANALYTICS_OFF, on ? "0" : "1");
+  optedOut = !on;
+  if (on) {
+    if (client) client.opt_in_capturing();
+    else {
+      loading = null;
+      initAnalytics(launchProperties);
+    }
+  } else {
+    queue.length = 0;
+    if (client) {
+      client.stopSessionRecording();
+      client.opt_out_capturing();
+    }
+  }
+}
+
 function withClient(call: (posthog: PostHog) => void): void {
-  if (!KEY) return;
+  if (!KEY || optedOut) return;
   if (client) call(client);
   else if (queue.length < 100) queue.push(call);
 }
