@@ -1,8 +1,14 @@
 import { retrieveLaunchParams } from "@telegram-apps/sdk-react";
+import { type LaunchSource, launchSourceFrom } from "@/lib/launchSource";
 import { inTelegram } from "./sdk";
 
 /** Where this launch came from, for analytics. Never carries the invite token itself. */
-export function launchContext(): { in_telegram: boolean; platform: string; launch_source: string } {
+export function launchContext(): {
+  in_telegram: boolean;
+  platform: string;
+  launch_source: LaunchSource;
+  launch_tag: string | null;
+} {
   let platform = "web";
   let startParam: string | undefined;
   if (inTelegram) {
@@ -14,10 +20,5 @@ export function launchContext(): { in_telegram: boolean; platform: string; launc
       platform = "unknown";
     }
   }
-  const invited = startParam?.startsWith("invite_") || new URLSearchParams(window.location.search).has("invite");
-  return {
-    in_telegram: inTelegram,
-    platform,
-    launch_source: invited ? "invite" : startParam ? "start_param" : "direct",
-  };
+  return { in_telegram: inTelegram, platform, ...launchSourceFrom(startParam, window.location.search) };
 }

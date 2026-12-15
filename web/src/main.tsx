@@ -14,7 +14,10 @@ installErrorReporting();
 startTelegram();
 
 const launch = launchContext();
-initAnalytics({ in_telegram: launch.in_telegram, platform: launch.platform });
+initAnalytics(
+  { in_telegram: launch.in_telegram, platform: launch.platform },
+  { launch_source: launch.launch_source, launch_tag: launch.launch_tag },
+);
 track("app_opened", launch);
 
 createRoot(document.getElementById("root")!).render(
