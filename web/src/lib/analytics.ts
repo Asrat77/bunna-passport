@@ -50,6 +50,17 @@ export function initAnalytics(context: Properties = {}): void {
         capture_pageleave: false,
         autocapture: false,
         disable_session_recording: true,
+        // Stay with the named events above even when the project's
+        // settings switch these on: each would load extra code from PostHog.
+        capture_dead_clicks: false,
+        capture_heatmaps: false,
+        capture_performance: false,
+        capture_exceptions: false,
+        disable_surveys: true,
+        disable_product_tours: true,
+        disable_conversations: true,
+        disable_web_experiments: true,
+        advanced_disable_feature_flags: true,
         // Telegram's webview may drop cookies between launches.
         persistence: "localStorage+cookie",
       });
