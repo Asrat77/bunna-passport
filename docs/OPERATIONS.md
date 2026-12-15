@@ -74,7 +74,8 @@ before applying and stop if it says "must be replaced".
 
 On a rebuilt host the backup job has to be installed again: `age` and
 `rclone`, the `r2backup` rclone remote, `/etc/bunna-backup.env`,
-`/usr/local/bin/bunna-backup-offsite` and the 00:15 UTC cron (see Off-host
+`/usr/local/bin/bunna-backup-offsite`, `/usr/local/bin/bunna-backup-scheduled`,
+`/data/photo-backup` (owned by `ubuntu`) and the six-hourly cron (see Off-host
 backup).
 
 Deployment values live in the gitignored `.env.deploy`. The registry password is
@@ -233,8 +234,10 @@ credit: if it runs out, a backup living in the same account disappears on the
 same day as the machine it was protecting. The same thing happened to the
 earlier Azure deployment.
 
-Installed on the application host as `/usr/local/bin/bunna-backup-offsite`,
-scheduled nightly at 00:15 UTC, and configured from `/etc/bunna-backup.env`.
+Installed on the application host as `/usr/local/bin/bunna-backup-offsite` and
+configured from `/etc/bunna-backup.env`. It runs before every deploy, and every
+six hours (00:15, 06:15, 12:15 and 18:15 UTC) as part of the scheduled backup
+below.
 Retention keeps every run for 14 days, then Mondays only for 12 weeks — about
 two dozen copies.
 
@@ -274,6 +277,38 @@ Two values have to be supplied before the schedule does anything:
 
 Check the schedule with `crontab -l` and the last run in
 `/var/log/bunna/backup.log`.
+
+### Scheduled backup and alerts
+
+`script/backup_scheduled`, installed as `/usr/local/bin/bunna-backup-scheduled`,
+is what cron runs. It takes the off-host database backup, copies new photos,
+and sends one Telegram message, whether it worked or failed, to
+`BUNNA_BACKUP_ALERT_CHAT_IDS` in `/etc/bunna-backup.env`. A server that is down
+sends nothing, so a missing message also means a missing backup.
+
+Photos are copied from the `bunna-photos` bucket to `/data/photo-backup` on the
+AWS data volume, which the nightly disk snapshots cover. The copy never
+overwrites or deletes: a photo deleted in the app stays there until someone
+removes it by hand, including one a user asked to have erased. It stops, and
+alerts, when the data disk has under 2 GB free.
+
+Reinstall after changing either script, from the repository root:
+
+```sh
+for s in offsite scheduled; do
+  scp script/backup_$s ubuntu@100.85.9.76:/tmp/bunna-backup-$s
+  ssh ubuntu@100.85.9.76 "sudo install -m 755 /tmp/bunna-backup-$s /usr/local/bin/"
+done
+```
+
+Crontab line, for the `ubuntu` user:
+
+```
+15 */6 * * * set -a; . /etc/bunna-backup.env; set +a; /usr/local/bin/bunna-backup-scheduled >> /var/log/bunna/backup.log 2>&1
+```
+
+To restore photos, `rclone copy /data/photo-backup` back into the bucket. File
+names are the blob keys, so nothing in the database changes.
 
 ### Backing up a laptop
 
@@ -340,8 +375,7 @@ automatically) and set `ACTIVE_STORAGE_SERVICE=r2` there too. Once any blobs
 have been moved to R2, development needs those variables to show them.
 
 `script/backup` archives only the local volume, so photos in R2 are not in the
-nightly backup. Scraped catalog photos can be re-imported; user uploads cannot,
-so revisit this before photo uploads open to the public.
+database archives. `script/backup_scheduled` copies them separately.
 
 ## Restore drill
 

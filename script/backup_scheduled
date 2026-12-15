@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+#
+# The scheduled production backup: database off-host, photos onto the server's
+# data disk, then one Telegram message saying how it went. Cron runs this every
+# six hours on the application host. Deploys call script/backup_offsite
+# directly, because the deploy already reports its own result.
+#
+# Photos live in Cloudflare R2, so their copy goes to the AWS data volume, which
+# is snapshotted nightly: losing either company's account leaves one copy. Keys
+# are never reused, so existing files are never rewritten, and nothing is ever
+# deleted here: a photo removed from R2 by mistake stays in the copy.
+#
+# Usage: script/backup_scheduled
+#
+# Required environment (see /etc/bunna-backup.env), besides what
+# script/backup_offsite needs:
+#   BUNNA_BACKUP_ALERT_CHAT_IDS  Telegram ids to notify, comma separated
+#
+# Optional:
+#   BUNNA_BACKUP_ENV_FILE      env file with the R2 and Telegram credentials
+#   BUNNA_BACKUP_OFFSITE       path of the installed backup_offsite
+#   BUNNA_PHOTO_BACKUP_DIR     where photo copies go
+#   BUNNA_PHOTO_MIN_FREE_MB    refuse to copy below this much free disk
+set -uo pipefail
+
+env_file="${BUNNA_BACKUP_ENV_FILE:-$HOME/.kamal/apps/bunna_passport/env/roles/web.env}"
+offsite="${BUNNA_BACKUP_OFFSITE:-/usr/local/bin/bunna-backup-offsite}"
+photo_dir="${BUNNA_PHOTO_BACKUP_DIR:-/data/photo-backup}"
+min_free_mb="${BUNNA_PHOTO_MIN_FREE_MB:-2048}"
+
+# The env file is in Docker's format, not shell, so read it without running it.
+secret() { sed -n "s/^$1=//p" "$env_file" | head -1; }
+
+log="$(mktemp)"
+trap 'rm -f "$log"' EXIT
+
+notify() {
+  local token chat failed=0
+  token="$(secret TELEGRAM_BOT_TOKEN)"
+  IFS=',' read -ra chats <<< "${BUNNA_BACKUP_ALERT_CHAT_IDS:-}"
+  if [[ -z "$token" || "${#chats[@]}" -eq 0 ]]; then
+    echo "Cannot notify: no Telegram token or chat id" >&2
+    return 1
+  fi
+  for chat in "${chats[@]}"; do
+    # The URL carries the token, so it goes through stdin, not the process list.
+    printf 'url = "https://api.telegram.org/bot%s/sendMessage"\n' "$token" |
+      curl -fsS --retry 3 --max-time 30 --config - \
+        --data-urlencode "chat_id=${chat// /}" \
+        --data-urlencode "text=$1" > /dev/null || failed=1
+  done
+  return "$failed"
+}
+
+backup_photos() {
+  local bucket free_mb
+  bucket="$(secret R2_BUCKET)"
+  [[ -n "$bucket" ]] || { echo "R2_BUCKET is missing from $env_file"; return 1; }
+  [[ -d "$photo_dir" ]] || { echo "$photo_dir does not exist"; return 1; }
+
+  free_mb="$(df -Pm "$photo_dir" | awk 'NR==2 {print $4}')"
+  # The live database shares this disk; a backup must never fill it.
+  if (( free_mb < min_free_mb )); then
+    echo "Only ${free_mb} MB free on the data disk, photos not copied"
+    return 1
+  fi
+
+  (
+    export RCLONE_CONFIG_PHOTOS_TYPE=s3 RCLONE_CONFIG_PHOTOS_PROVIDER=Cloudflare
+    export RCLONE_CONFIG_PHOTOS_REGION=auto
+    RCLONE_CONFIG_PHOTOS_ENDPOINT="https://$(secret R2_ACCOUNT_ID).r2.cloudflarestorage.com"
+    RCLONE_CONFIG_PHOTOS_ACCESS_KEY_ID="$(secret R2_ACCESS_KEY_ID)"
+    RCLONE_CONFIG_PHOTOS_SECRET_ACCESS_KEY="$(secret R2_SECRET_ACCESS_KEY)"
+    export RCLONE_CONFIG_PHOTOS_ENDPOINT RCLONE_CONFIG_PHOTOS_ACCESS_KEY_ID
+    export RCLONE_CONFIG_PHOTOS_SECRET_ACCESS_KEY
+
+    rclone copy "photos:$bucket" "$photo_dir" --ignore-existing --transfers 4 &&
+      rclone check "photos:$bucket" "$photo_dir" --one-way --size-only
+  )
+}
+
+failures=()
+echo "== $(date -u +%FT%TZ) scheduled backup"
+
+if "$offsite" > "$log" 2>&1; then
+  cat "$log"
+  archive="$(tail -1 "$log" | sed 's/ -> .*//')"
+  db_size="$(du -h "$archive" | cut -f1)"
+else
+  cat "$log"
+  failures+=("Database: $(tail -1 "$log" | cut -c1-300)")
+fi
+
+if backup_photos > "$log" 2>&1; then
+  cat "$log"
+  photo_count="$(find "$photo_dir" -type f | wc -l)"
+else
+  cat "$log"
+  failures+=("Photos: $(tail -1 "$log" | cut -c1-300)")
+fi
+
+if (( ${#failures[@]} )); then
+  text="❌ Bunna backup FAILED at $(date -u '+%b %-d %H:%M UTC')"
+  for failure in "${failures[@]}"; do text+=$'\n'"$failure"; done
+  text+=$'\n'"Log on the server: /var/log/bunna/backup.log"
+  notify "$text" || echo "Telegram alert was not delivered" >&2
+  exit 1
+fi
+
+notify "✅ Bunna backup done at $(date -u '+%b %-d %H:%M UTC'): database ${db_size}, ${photo_count// /} photo files." ||
+  { echo "Telegram alert was not delivered" >&2; exit 1; }
