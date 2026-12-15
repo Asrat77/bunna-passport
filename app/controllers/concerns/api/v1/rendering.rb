@@ -31,7 +31,8 @@ module Api::V1::Rendering
         daily_nudges: user.daily_nudges,
         friend_updates: user.friend_updates,
         language: user.language,
-        joined_at: user.created_at.iso8601
+        joined_at: user.created_at.iso8601,
+        signup_source: user.signup_source
       }
     end
 

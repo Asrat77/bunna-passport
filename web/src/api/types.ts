@@ -42,6 +42,8 @@ export type User = {
   /** The language the bot writes in; the app reports what it shows. Null until known. */
   language: "en" | "am" | null;
   joined_at: Timestamp;
+  /** What brought them in: a link tag, "invite", a café sticker (qr-<id>) or "shop". Null for direct signups. */
+  signup_source: string | null;
 };
 
 export type Neighborhood = {

@@ -45,10 +45,14 @@ export const ANALYTICS_OFF = "analytics_off";
 
 let optedOut = false;
 let launchProperties: Properties = {};
+// How this launch began (launch_source, launch_tag), kept as the person's
+// first-touch source when they sign in.
+let launchSource: Properties = {};
 
-export function initAnalytics(context: Properties = {}): void {
+export function initAnalytics(context: Properties = {}, launch: Properties = launchSource): void {
   if (!KEY || loading) return;
   launchProperties = context;
+  launchSource = launch;
   loading = readFlag(ANALYTICS_OFF)
     .then(async (off) => {
       if (off === "1") {
@@ -126,12 +130,24 @@ export function track(event: AnalyticsEvent, properties?: Properties): void {
 /** Ties events to the Bunna user id; no name, handle or email leaves the app. */
 export function identifyUser(user: User): void {
   withClient((posthog) =>
-    posthog.identify(String(user.id), {
-      trust_level: user.trust_level,
-      stamps_count: user.stamps_count,
-      verified_check_ins_count: user.verified_check_ins_count,
-      has_home_neighborhood: user.home_neighborhood_id !== null,
-    }),
+    posthog.identify(
+      String(user.id),
+      {
+        trust_level: user.trust_level,
+        stamps_count: user.stamps_count,
+        verified_check_ins_count: user.verified_check_ins_count,
+        has_home_neighborhood: user.home_neighborhood_id !== null,
+        language: user.language,
+      },
+      {
+        // When the account was made and what brought them in, so launch
+        // gates and signups by source count real signups, not first opens.
+        joined_at: user.joined_at,
+        signup_source: user.signup_source ?? "direct",
+        first_launch_source: launchSource.launch_source,
+        first_launch_tag: launchSource.launch_tag,
+      },
+    ),
   );
 }
 
