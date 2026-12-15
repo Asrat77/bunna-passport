@@ -61,7 +61,7 @@
           <%= form.select :trust_level, User.trust_levels.keys.map { |level| [ level.humanize, level ] } %>
         </label>
         <label class="ak-field">
-          <span>Why (kept in the audit log)</span>
+          <span><%= @user.bot_chat? ? "Why (sent to them in Telegram and kept in the audit log)" : "Why (kept in the audit log)" %></span>
           <%= form.text_area :reason, rows: 2, required: true, maxlength: 300, placeholder: "e.g. Founding curator for Bole" %>
         </label>
         <p class="ak-hint">

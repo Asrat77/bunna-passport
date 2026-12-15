@@ -74,6 +74,30 @@ am:
         photo_submission: "ያቀረቡት የ<b>%{shop}</b> ፎቶ አልጸደቀም።"
         thanks: "ስለላኩልን እናመሰግናለን። የጎደለውን ማስተካከል ከቻሉ እንደገና መላክ ይችላሉ።"
       reason: "የአወያዩ ማስታወሻ፦ %{reason}"
+    # Machine-drafted 2026-12-15; needs a native speaker's check.
+    trust:
+      raised: "⬆️ በቡና ፓስፖርት ላይ ደረጃዎ አሁን <b>%{level}</b> ሆኗል።"
+      lowered: "በቡና ፓስፖርት ላይ ደረጃዎ ከ%{was} ወደ <b>%{level}</b> ተቀይሯል።"
+      cause:
+        visits_raised: "በተረጋገጡ ጉብኝቶችዎ አግኝተውታል። ☕"
+        visits_lowered: "አንዳንድ ጉብኝቶችዎ ከእንግዲህ ስለማይቆጠሩ የቀድሞ ደረጃዎ የሚጠይቀውን አያሟሉም።"
+        report: "አንድ አወያይ እርስዎ ስለለጠፉት ነገር የቀረበን ሪፖርት ተቀብሏል።"
+      now_you_can: "አሁን የሚችሉት፦"
+      no_longer: "እነዚህ ከእንግዲህ አይመለከቱዎትም፦"
+      unlocks:
+        regular: "በካፌዎች ላይ የሚያደርጉት ማስተካከያ አወያይ ሳይጠብቅ ወዲያውኑ ይታያል።"
+        curator: "የሚያክሏቸው አዲስ ካፌዎች እና ፎቶዎችም ወዲያውኑ ይታያሉ።"
+        moderator: "ሪፖርቶችን እና ሰዎች የሚልኩትን ከኮንሶሉ መገምገም ይችላሉ።"
+      still:
+        newcomer: "አሁንም ቼክ-ኢን ማድረግ፣ ማህተም መሰብሰብ እና ካፌ፣ ማስተካከያ እና ፎቶ መላክ ይችላሉ። እነዚህ ከመታየታቸው በፊት በአወያይ ይታያሉ።"
+        regular: "በካፌዎች ላይ የሚያደርጉት ማስተካከያ አሁንም ወዲያውኑ ይታያል። አዲስ ካፌዎች እና ፎቶዎች አወያይ ይጠብቃሉ።"
+        curator: "የሚልኩት አዲስ ካፌ፣ ማስተካከያ እና ፎቶ አሁንም ወዲያውኑ ይታያል።"
+      appeal: "ስህተት ነው ብለው ካሰቡ እዚህ ይመልሱልን።"
+      levels:
+        newcomer: "አዲስ"
+        regular: "ቋሚ"
+        curator: "አዘጋጅ"
+        moderator: "ተቆጣጣሪ"
     # Machine-drafted 2026-11-25; needs a native speaker's check.
     referral:
       rewarded: "🎉 በግብዣዎ የተቀላቀሉት <b>%{name}</b> የመጀመሪያ ማህተማቸውን አገኙ።"

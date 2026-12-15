@@ -142,6 +142,44 @@ module Telegram::Messages
     end
   end
 
+  # Someone's trust level moved: by a moderator's hand (cause "staff", with
+  # the reason as written), from their visits, or from an upheld report. Says
+  # which way it went, what the move unlocked or took away, and what they can
+  # still do.
+  def trust_change(user, was:, cause: "staff", reason: nil)
+    in_language_of(user) do
+      now_rank, was_rank = User.trust_rank(user.trust_level), User.trust_rank(was)
+      levels = User.trust_levels.keys
+      raised = now_rank > was_rank
+      lines = []
+
+      if raised
+        lines << t("trust.raised", level: trust_level_name(user.trust_level))
+      else
+        lines << t("trust.lowered", level: trust_level_name(user.trust_level), was: trust_level_name(was))
+      end
+
+      reason = reason.to_s.strip
+      case cause.to_s
+      when "staff" then lines << t("contribution.reason", reason: h(reason)) if reason.present?
+      when "report" then lines << t("trust.cause.report")
+      else lines << t(raised ? "trust.cause.visits_raised" : "trust.cause.visits_lowered")
+      end
+
+      if raised
+        gained = levels[(was_rank + 1)..now_rank].map { |level| "• #{t("trust.unlocks.#{level}")}" }
+        lines << ([ t("trust.now_you_can") ] + gained).join("\n")
+      else
+        lost = levels[(now_rank + 1)..was_rank].map { |level| "• #{t("trust.unlocks.#{level}")}" }
+        lines << ([ t("trust.no_longer") ] + lost).join("\n")
+        lines << t("trust.still.#{user.trust_level}")
+        lines << t("trust.appeal") unless cause.to_s == "visits"
+      end
+
+      { text: lines.join("\n\n"), reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+    end
+  end
+
   # A friend the inviter brought in just got their first stamp.
   def referral_reward(inviter, friend)
     in_language_of(inviter) do
@@ -320,6 +358,10 @@ module Telegram::Messages
 
     def level_name(level)
       t("levels.#{level}")
+    end
+
+    def trust_level_name(level)
+      t("trust.levels.#{level}")
     end
 
     def next_level_line(cups)
