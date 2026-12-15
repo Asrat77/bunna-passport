@@ -27,10 +27,10 @@ class Report < ApplicationRecord
     raise NotAuthorized unless by&.moderator?
     raise AlreadyReviewed unless pending?
 
+    reported = reported_user
+    level_was = reported&.trust_level
     transaction do
       update!(status: :upheld, reviewed_by: by, reviewed_at: Time.current)
-      reported = reported_user
-      level_was = reported&.trust_level
       reported&.update!(trust_level: :newcomer, trust_granted_at: nil)
       AuditEvent.record!("report.upheld", target: self, actor: by, reason: reason,
         before: reported && { reported_user_id: reported.id, trust_level: level_was },
@@ -38,6 +38,7 @@ class Report < ApplicationRecord
       # A reported review comes down; the visit and its stamp still count.
       reportable.update!(review_hidden_at: Time.current) if reportable.is_a?(CheckIn)
     end
+    reported&.notify_trust_change(level_was, cause: :report)
   end
 
   def dismiss!(by:, reason: nil)

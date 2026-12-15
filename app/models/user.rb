@@ -258,11 +258,16 @@ class User < ApplicationRecord
   # Trust is earned from verified visits and accepted contributions. A level a
   # moderator granted by hand (trust_granted_at) is a floor: visits can lift
   # it, but only an upheld report takes it away.
+  #
+  # Either way the person hears about a move in Telegram, since nothing in
+  # the app tells them it happened.
   def evaluate_trust!
     return if moderator?
 
+    was = trust_level
     if reports.where(status: :upheld).exists?
       update!(trust_level: :newcomer, trust_granted_at: nil) unless newcomer? && trust_granted_at.nil?
+      notify_trust_change(was, cause: :report)
       return
     end
 
@@ -270,11 +275,11 @@ class User < ApplicationRecord
     next_level = trust_level.to_sym if trust_granted_at && trust_rank(trust_level) > trust_rank(next_level)
 
     update!(trust_level: next_level) unless trust_level == next_level.to_s
+    notify_trust_change(was, cause: :visits)
   end
 
-  # A moderator sets someone's level by hand, and it sticks. When a moderator
-  # actually moves the level, the person hears about it in Telegram, with the
-  # reason the moderator gave.
+  # A moderator sets someone's level by hand, and it sticks. The person hears
+  # about it in Telegram, with the reason the moderator gave.
   def grant_trust!(level, by: nil, reason: nil)
     was = trust_level
     transaction do
@@ -282,7 +287,15 @@ class User < ApplicationRecord
       AuditEvent.record!("user.trust_changed", target: self, actor: by, reason: reason,
         before: { trust_level: was }, after: { trust_level: trust_level })
     end
-    SendTrustChangeJob.perform_later(self, was: was, reason: reason) if by && was != trust_level
+    notify_trust_change(was, cause: :staff, reason: reason) if by
+  end
+
+  # Queues the Telegram message about a level move, if there was one.
+  # cause is :staff (set by hand, with a reason), :visits or :report.
+  def notify_trust_change(was, cause:, reason: nil)
+    return if was.to_s == trust_level
+
+    SendTrustChangeJob.perform_later(self, was: was.to_s, cause: cause.to_s, reason: reason)
   end
 
   # Where a level sits among the others, lowest first.

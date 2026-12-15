@@ -78,11 +78,20 @@ en:
     trust:
       raised: "⬆️ Your level on Bunna Passport is now <b>%{level}</b>."
       lowered: "Your level on Bunna Passport changed from %{was} to <b>%{level}</b>."
-      perks:
-        newcomer: "New cafés, edits and photos you send will go to a moderator first."
-        regular: "Your edits to cafés now go live straight away."
-        curator: "Cafés, edits and photos you send now go live straight away, and you can help review what others send in."
-        moderator: "You can now review and settle what people send in, from the console."
+      cause:
+        visits_raised: "You earned it with your verified visits. ☕"
+        visits_lowered: "Some of your visits no longer count, so you're below what your old level needs."
+        report: "A moderator upheld a report about something you posted."
+      now_you_can: "Now you can:"
+      no_longer: "These no longer apply to you:"
+      unlocks:
+        regular: "Your edits to cafés go live straight away, without waiting for a moderator."
+        curator: "New cafés and photos you add go live straight away too."
+        moderator: "You can review reports and what people send in, from the console."
+      still:
+        newcomer: "You can still check in, collect stamps and send cafés, edits and photos. A moderator checks those before they go live."
+        regular: "Your edits to cafés still go live straight away. New cafés and photos wait for a moderator."
+        curator: "New cafés, edits and photos you send still go live straight away."
       appeal: "If you think this is a mistake, reply here."
       levels:
         newcomer: "Newcomer"

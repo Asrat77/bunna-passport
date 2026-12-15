@@ -142,24 +142,41 @@ module Telegram::Messages
     end
   end
 
-  # A moderator moved someone's trust level by hand in the console. Says
-  # which way it went, what the new level lets them do, and the moderator's
-  # reason as written.
-  def trust_change(user, was:, reason: nil)
+  # Someone's trust level moved: by a moderator's hand (cause "staff", with
+  # the reason as written), from their visits, or from an upheld report. Says
+  # which way it went, what the move unlocked or took away, and what they can
+  # still do.
+  def trust_change(user, was:, cause: "staff", reason: nil)
     in_language_of(user) do
-      raised = User.trust_rank(user.trust_level) > User.trust_rank(was)
-      text = if raised
-        t("trust.raised", level: trust_level_name(user.trust_level))
+      now_rank, was_rank = User.trust_rank(user.trust_level), User.trust_rank(was)
+      levels = User.trust_levels.keys
+      raised = now_rank > was_rank
+      lines = []
+
+      if raised
+        lines << t("trust.raised", level: trust_level_name(user.trust_level))
       else
-        t("trust.lowered", level: trust_level_name(user.trust_level), was: trust_level_name(was))
+        lines << t("trust.lowered", level: trust_level_name(user.trust_level), was: trust_level_name(was))
       end
-      text += " #{t("trust.perks.#{user.trust_level}")}"
 
       reason = reason.to_s.strip
-      text += "\n\n#{t('contribution.reason', reason: h(reason))}" if reason.present?
-      text += "\n\n#{t('trust.appeal')}" unless raised
+      case cause.to_s
+      when "staff" then lines << t("contribution.reason", reason: h(reason)) if reason.present?
+      when "report" then lines << t("trust.cause.report")
+      else lines << t(raised ? "trust.cause.visits_raised" : "trust.cause.visits_lowered")
+      end
 
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+      if raised
+        gained = levels[(was_rank + 1)..now_rank].map { |level| "• #{t("trust.unlocks.#{level}")}" }
+        lines << ([ t("trust.now_you_can") ] + gained).join("\n")
+      else
+        lost = levels[(now_rank + 1)..was_rank].map { |level| "• #{t("trust.unlocks.#{level}")}" }
+        lines << ([ t("trust.no_longer") ] + lost).join("\n")
+        lines << t("trust.still.#{user.trust_level}")
+        lines << t("trust.appeal") unless cause.to_s == "visits"
+      end
+
+      { text: lines.join("\n\n"), reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
     end
   end
 
