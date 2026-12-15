@@ -1,6 +1,7 @@
 import type { PostHog } from "posthog-js";
 import type { User } from "@/api/types";
 import { readFlag, writeFlag } from "@/telegram/storage";
+import { addressBarUrl, cleanUrlProperties } from "./cleanUrl";
 
 /**
  * Product analytics through PostHog. Off unless VITE_POSTHOG_KEY is set, and
@@ -61,8 +62,16 @@ export function initAnalytics(context: Properties = {}, launch: Properties = lau
         return null;
       }
       const { default: posthog } = await import("posthog-js");
+      // Telegram's signed launch data (id, name, username, the sign-in hash)
+      // rides in the URL. Take it out before PostHog or a replay sees it.
+      const bare = addressBarUrl(window.location.href);
+      if (bare !== window.location.href) window.history.replaceState(window.history.state, "", bare);
       posthog.init(KEY, {
         api_host: HOST,
+        before_send: (event) => {
+          if (event) cleanUrlProperties(event.properties, event.$set, event.$set_once);
+          return event;
+        },
         person_profiles: "identified_only",
         // The app is one URL with an in-memory screen stack, so screens are
         // reported as screen_viewed instead of pageviews.
