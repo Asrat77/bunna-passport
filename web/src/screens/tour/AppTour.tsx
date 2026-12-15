@@ -1,3 +1,4 @@
+import { track } from "@/lib/analytics";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n/context";
@@ -86,10 +87,11 @@ export function AppTour({ ready }: { ready: boolean }) {
   });
 
   const finish = useCallback(() => {
+    if (steps) track("tour_finished", { completed: index === steps.length - 1, last_step: index + 1, steps: steps.length });
     setSeen(true);
     setSteps(null);
     void writeFlag(TOUR_SEEN, "1");
-  }, []);
+  }, [steps, index]);
 
   useEffect(() => {
     if (!step) return;

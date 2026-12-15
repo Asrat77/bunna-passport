@@ -57,6 +57,9 @@ jobs:
       VITE_MAP_STYLE_URL: https://pub-e8a0121d48fb442685afedd622217253.r2.dev/style-light.json
       VITE_MAP_STYLE_DARK_URL: https://pub-e8a0121d48fb442685afedd622217253.r2.dev/style-dark.json
       VITE_SHARE_URL: https://t.me/bunnapassbot
+      # Public phc_ key, kept as a repository variable. Unset = no analytics.
+      VITE_POSTHOG_KEY: ${{ vars.POSTHOG_KEY }}
+      VITE_POSTHOG_HOST: https://eu.i.posthog.com
       # The runner is amd64, so build here instead of on the server.
       BUNNA_BUILD_LOCAL: "1"
       BUNNA_SKIP_PREDEPLOY_BACKUP: ${{ inputs.skip_backup && '1' || '' }}

@@ -22,7 +22,11 @@ export type AnalyticsEvent =
   | "check_in_failed"
   | "stamp_earned"
   | "share_card_shared"
-  | "invite_accepted";
+  | "invite_accepted"
+  | "review_saved"
+  | "friend_reacted"
+  | "cafe_contributed"
+  | "tour_finished";
 
 type Properties = Record<string, string | number | boolean | null | undefined>;
 
