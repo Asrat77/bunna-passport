@@ -136,12 +136,18 @@ export function track(event: AnalyticsEvent, properties?: Properties): void {
   withClient((posthog) => posthog.capture(event, properties));
 }
 
-/** Ties events to the Bunna user id; no name, handle or email leaves the app. */
+/**
+ * Ties events to the Bunna user id. The Bunna display name and handle go on
+ * the profile so people are recognisable in PostHog; emails and Telegram
+ * launch data never do.
+ */
 export function identifyUser(user: User): void {
   withClient((posthog) =>
     posthog.identify(
       String(user.id),
       {
+        name: user.display_name,
+        handle: user.handle,
         trust_level: user.trust_level,
         stamps_count: user.stamps_count,
         verified_check_ins_count: user.verified_check_ins_count,
