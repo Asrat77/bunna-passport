@@ -223,3 +223,9 @@ html.mocha-page body,
 .explore > .shop-list {
   margin-top: 0;
 }
+
+/* The list's title opens the whole list, like See all beside it. */
+.section-title__link {
+  font: inherit;
+  text-align: left;
+}

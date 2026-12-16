@@ -126,7 +126,15 @@ export function Explore() {
       <CafeFilterChips count={(next) => rank(next).length} />
 
       <div className="section-head">
-        <h2 className="section-title">{title}</h2>
+        <h2 className="section-title">
+          {ranked.length > PREVIEW_COUNT ? (
+            <button type="button" className="section-title__link" onClick={() => push({ name: "cafes", query, filter })}>
+              {title}
+            </button>
+          ) : (
+            title
+          )}
+        </h2>
         {ranked.length > PREVIEW_COUNT ? (
           <button type="button" className="see-all" onClick={() => push({ name: "cafes", query, filter })}>
             {t("explore.seeAll", { count: ranked.length.toLocaleString() })}

@@ -301,6 +301,7 @@ function setReactions(queryClient: ReturnType<typeof useQueryClient>, id: FeedIt
 /** Friends' reactions to your own visits, newest first. */
 function ReceivedReactions() {
   const { t, language } = useI18n();
+  const { push } = useNavigation();
   const received = useReceivedReactions();
   const [expanded, setExpanded] = useState(false);
   const list = received.data ?? [];
@@ -314,17 +315,19 @@ function ReceivedReactions() {
       </h2>
       <ul className="card feed-rows">
         {shown.map((reaction: ReceivedReaction) => (
-          <li key={reaction.id} className="feed-row feed-row--static">
-            <FriendDoodle friend={reaction.user} size={32} />
-            <span className="feed-row__text">
-              <span className="feed-row__line">
-                <strong>@{reaction.user.handle}</strong>{" "}
-                {t("friends.reactedTo", {
-                  emoji: REACTION_EMOJI[reaction.kind],
-                  shop: language === "am" ? reaction.check_in.shop.name_am : reaction.check_in.shop.name,
-                })}
+          <li key={reaction.id}>
+            <button type="button" className="feed-row feed-row--static" onClick={() => push({ name: "shop", id: reaction.check_in.shop.id })}>
+              <FriendDoodle friend={reaction.user} size={32} />
+              <span className="feed-row__text">
+                <span className="feed-row__line">
+                  <strong>@{reaction.user.handle}</strong>{" "}
+                  {t("friends.reactedTo", {
+                    emoji: REACTION_EMOJI[reaction.kind],
+                    shop: language === "am" ? reaction.check_in.shop.name_am : reaction.check_in.shop.name,
+                  })}
+                </span>
               </span>
-            </span>
+            </button>
           </li>
         ))}
       </ul>
