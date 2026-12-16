@@ -50,10 +50,36 @@ let launchProperties: Properties = {};
 // first-touch source when they sign in.
 let launchSource: Properties = {};
 
-export function initAnalytics(context: Properties = {}, launch: Properties = launchSource): void {
+/**
+ * How long after the page's load event posthog-js waits before it downloads.
+ * It is as big as the app itself (about 120 kB gzipped, plus the replay and
+ * web vitals scripts it fetches next), and on a slow Addis connection that
+ * download ran alongside the app's own first load and slowed it by seconds.
+ * Calls made meanwhile wait in the queue with their own timestamps, and web
+ * vitals are read from the browser's buffered entries, so nothing is lost.
+ */
+const AFTER_LOAD_MS = 3000;
+
+function quietMoment(): Promise<void> {
+  return new Promise((resolve) => {
+    const idle = () => {
+      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(() => resolve(), { timeout: 2000 });
+      else resolve();
+    };
+    const later = () => window.setTimeout(idle, AFTER_LOAD_MS);
+    if (document.readyState === "complete") later();
+    else window.addEventListener("load", later, { once: true });
+  });
+}
+
+let starts = 0;
+
+export function initAnalytics(context: Properties = {}, launch: Properties = launchSource, wait = true): void {
   if (!KEY || loading) return;
   launchProperties = context;
   launchSource = launch;
+  // A later start (the Profile switch turned back on) replaces one still waiting.
+  const run = ++starts;
   loading = readFlag(ANALYTICS_OFF)
     .then(async (off) => {
       if (off === "1") {
@@ -61,6 +87,8 @@ export function initAnalytics(context: Properties = {}, launch: Properties = lau
         queue.length = 0;
         return null;
       }
+      if (wait) await quietMoment();
+      if (optedOut || run !== starts) return null;
       const { default: posthog } = await import("posthog-js");
       // Telegram's signed launch data (id, name, username, the sign-in hash)
       // rides in the URL. Take it out before PostHog or a replay sees it.
@@ -115,7 +143,7 @@ export async function setAnalyticsOn(on: boolean): Promise<void> {
     if (client) client.opt_in_capturing();
     else {
       loading = null;
-      initAnalytics(launchProperties);
+      initAnalytics(launchProperties, launchSource, false);
     }
   } else {
     queue.length = 0;
@@ -133,7 +161,9 @@ function withClient(call: (posthog: PostHog) => void): void {
 }
 
 export function track(event: AnalyticsEvent, properties?: Properties): void {
-  withClient((posthog) => posthog.capture(event, properties));
+  // Stamped now, so an event queued while posthog-js loads keeps its real time.
+  const timestamp = new Date();
+  withClient((posthog) => posthog.capture(event, properties, { timestamp }));
 }
 
 /**
