@@ -54,11 +54,15 @@
   color: var(--primary);
 }
 
+/* Plainly a button, so leaving is never a hunt. */
 .tour__skip {
   min-height: var(--touch);
-  padding: 0 8px;
-  color: var(--muted);
+  padding: 0 12px;
+  color: var(--ink);
   font-size: var(--text-ui);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .tour__title {

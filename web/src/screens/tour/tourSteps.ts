@@ -5,17 +5,19 @@ import type { MiniappKey } from "@/i18n/miniapp";
  * marked with data-tour="<id>". A stop whose element isn't on screen (the
  * first-stamp card once you have a stamp, say) is left out.
  */
-export type TourStepId = "picture" | "search" | "map" | "checkIn" | "passport" | "stats" | "firstStamp";
+export type TourStepId = "search" | "checkIn" | "passport" | "firstStamp";
 
 export type TourStep = { id: TourStepId; title: MiniappKey; body: MiniappKey };
 
+/**
+ * Kept to the path to a first stamp (find a café, check in, see the stamp
+ * land), because replays showed people rage-clicking and bailing out of the
+ * old seven-stop tour. Profile, the map and Stats explain themselves.
+ */
 export const TOUR_STEPS: TourStep[] = [
-  { id: "picture", title: "tour.picture.title", body: "tour.picture.body" },
   { id: "search", title: "tour.search.title", body: "tour.search.body" },
-  { id: "map", title: "tour.map.title", body: "tour.map.body" },
   { id: "checkIn", title: "tour.checkIn.title", body: "tour.checkIn.body" },
   { id: "passport", title: "tour.passport.title", body: "tour.passport.body" },
-  { id: "stats", title: "tour.stats.title", body: "tour.stats.body" },
   // Last, so the tour hands a new person straight to the first-stamp guide.
   { id: "firstStamp", title: "tour.firstStamp.title", body: "tour.firstStamp.body" },
 ];
