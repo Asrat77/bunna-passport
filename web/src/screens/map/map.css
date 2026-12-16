@@ -172,3 +172,10 @@
   box-shadow: 0 2px 8px var(--shadow);
   pointer-events: none;
 }
+
+/* Telegram Desktop can't locate: a calm note at the top, not over the pins. */
+.map-none--phone {
+  top: 12px;
+  translate: -50% 0;
+  border-radius: var(--radius-card);
+}

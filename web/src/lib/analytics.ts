@@ -20,6 +20,7 @@ export type AnalyticsEvent =
   | "screen_viewed"
   | "location_granted"
   | "location_failed"
+  | "location_needs_phone"
   | "check_in_submitted"
   | "check_in_succeeded"
   | "check_in_rejected"

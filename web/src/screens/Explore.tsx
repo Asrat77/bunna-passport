@@ -135,7 +135,9 @@ export function Explore() {
         ) : null}
       </div>
 
-      {location.status === "denied" || location.status === "unavailable" ? (
+      {location.status === "desktop" ? (
+        <p className="notice">{t("location.needsPhone")}</p>
+      ) : location.status === "denied" || location.status === "unavailable" ? (
         <p className="notice">{t("explore.noLocation")}</p>
       ) : null}
 

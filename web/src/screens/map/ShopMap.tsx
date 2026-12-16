@@ -181,7 +181,11 @@ export default function ShopMap({ styleUrl }: { styleUrl: string }) {
   return (
     <div className="map-screen__frame">
       <div ref={container} className="map-screen__map" />
-      {catalog.data && catalog.data.length > 0 && shown.length === 0 ? (
+      {status === "desktop" ? (
+        <p className="map-none map-none--phone" role="status">
+          {t("location.needsPhone")}
+        </p>
+      ) : catalog.data && catalog.data.length > 0 && shown.length === 0 ? (
         <p className="map-none" role="status">
           {t("map.noneMatch")}
         </p>

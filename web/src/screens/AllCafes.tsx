@@ -226,8 +226,8 @@ export function AllCafes({ route }: { route: CafesRoute }) {
         ) : null}
       </div>
 
-      {filters.sort === "nearest" && (location.status === "denied" || location.status === "unavailable") ? (
-        <p className="notice">{t("explore.noLocation")}</p>
+      {filters.sort === "nearest" && (location.status === "desktop" || location.status === "denied" || location.status === "unavailable") ? (
+        <p className="notice">{t(location.status === "desktop" ? "location.needsPhone" : "explore.noLocation")}</p>
       ) : null}
 
       {catalog.isPending ? (

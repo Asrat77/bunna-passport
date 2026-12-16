@@ -148,7 +148,8 @@
 }
 
 .pin-field--vague,
-.pin-field--failed {
+.pin-field--failed,
+.pin-field--phone {
   border-color: var(--caution);
 }
 
