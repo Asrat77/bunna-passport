@@ -575,3 +575,11 @@
   line-height: 1.6;
   letter-spacing: 0;
 }
+
+.chip--tappable {
+  color: var(--ink);
+}
+
+.chip--tappable:active {
+  background: var(--sunken);
+}

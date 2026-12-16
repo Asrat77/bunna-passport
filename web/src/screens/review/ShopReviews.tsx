@@ -2,13 +2,15 @@ import { phCoffeeFill, phDotsThreeVertical } from "@/ui/icons";
 import { useMutation } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { api } from "@/api/client";
-import type { CheckIn, Review, ReviewFilter, ReviewSummary } from "@/api/types";
+import type { CheckIn, Review, ReviewFilter, ReviewSummary, ReviewTag } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
+import { filterByTag } from "@/data/cafeFilters";
 import { doodleSeedFor, doodleTraitsFor } from "@/data/me";
 import { useRecentCheckIns, useReviewSummary, useReviews } from "@/data/queries";
 import { drinkLabel, reviewDate } from "@/data/reviews";
 import { Doodle } from "@/design/doodle/Doodle";
 import { useI18n } from "@/i18n/context";
+import { useNavigation } from "@/nav/Navigation";
 import { hapticError, hapticSuccess } from "@/telegram/haptics";
 import { FilterChip, TagChip } from "@/ui/Chip";
 import { Icon } from "@/ui/Icon";
@@ -58,10 +60,20 @@ export function ScoreLine({ shopId, onOpen }: { shopId: number; onOpen: () => vo
   );
 }
 
+/** A tapped review tag opens All cafés filtered to cafés with that tag. */
+function useFindByTag(): (tag: ReviewTag) => void {
+  const { push } = useNavigation();
+  return (tag) => {
+    filterByTag(tag);
+    push({ name: "cafes" });
+  };
+}
+
 /** What people paid and the tags they pick most, for the Overview tab. */
 export function ReviewHighlights({ shopId }: { shopId: number }) {
   const { t } = useI18n();
   const { data: summary } = useReviewSummary(shopId);
+  const findByTag = useFindByTag();
   if (!summary || (summary.typical_prices.length === 0 && summary.top_tags.length === 0)) return null;
   return (
     <section className="card highlights">
@@ -84,7 +96,7 @@ export function ReviewHighlights({ shopId }: { shopId: number }) {
           <h2 className="eyebrow">{t("review.mentionedTitle")}</h2>
           <div className="chip-wrap">
             {summary.top_tags.map(({ tag, count }) => (
-              <TagChip key={tag}>
+              <TagChip key={tag} onClick={() => findByTag(tag)} label={t("review.tagFind", { tag: t(`tag.${tag}`) })}>
                 {t(`tag.${tag}`)} <span className="mono muted">{count}</span>
               </TagChip>
             ))}
@@ -192,6 +204,7 @@ function ScoreCard({ summary }: { summary: ReviewSummary }) {
 
 function ReviewCard({ review }: { review: Review }) {
   const { t, language } = useI18n();
+  const findByTag = useFindByTag();
   const { user } = review;
   return (
     <li className="card review">
@@ -216,9 +229,15 @@ function ReviewCard({ review }: { review: Review }) {
             </span>
           ) : null}
           {review.tags.map((tag) => (
-            <span key={tag} className="review__tag">
+            <button
+              key={tag}
+              type="button"
+              className="review__tag"
+              onClick={() => findByTag(tag)}
+              aria-label={t("review.tagFind", { tag: t(`tag.${tag}`) })}
+            >
               {t(`tag.${tag}`)}
-            </span>
+            </button>
           ))}
         </div>
       ) : null}

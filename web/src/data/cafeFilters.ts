@@ -60,6 +60,15 @@ export function toggleIn<T>(list: readonly T[], item: T): T[] {
   return list.includes(item) ? list.filter((value) => value !== item) : [...list, item];
 }
 
+export function currentCafeFilters(): CafeFilters {
+  return current;
+}
+
 export function useCafeFilters(): CafeFilters {
   return useSyncExternalStore(subscribe, () => current);
+}
+
+/** Starts a fresh search for cafés with just this tag, as when a review tag is tapped. */
+export function filterByTag(tag: FeatureTag): void {
+  setCafeFilters({ ...NO_FILTERS, tags: [tag] });
 }
