@@ -59,7 +59,13 @@ describe("findShops", () => {
     expect(findShops(catalog, { ...query, neighborhoodId: 2 }).map((r) => r.shop.id)).toEqual([2, 3]);
     expect(findShops(catalog, { ...query, openNow: true }).map((r) => r.shop.id)).toEqual([1]);
     expect(findShops(catalog, { ...query, visited: true }).map((r) => r.shop.id)).toEqual([2]);
-    expect(findShops(catalog, { ...query, visited: false }).map((r) => r.shop.id)).toEqual([3, 1]);
+    expect(findShops(catalog, { ...query, visited: false }).map((r) => r.shop.id)).toEqual([1, 3]);
+  });
+
+  it("puts reviewed, then open, cafés first until there is a fix", () => {
+    const reviewed = [...catalog, shop(4, "Zebra Cafe", "ዜብራ", 9.01, { review_tags: { great_coffee: 3, cozy: 1 } })];
+    expect(findShops(reviewed, query).map((r) => r.shop.id)).toEqual([4, 1, 2, 3]);
+    expect(findShops(reviewed, { ...query, sort: "name" }).map((r) => r.shop.id)).toEqual([2, 3, 1, 4]);
   });
 
   it("sorts by neighbourhood, then name", () => {

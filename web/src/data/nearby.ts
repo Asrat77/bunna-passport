@@ -30,8 +30,9 @@ export type ShopQuery = {
 /**
  * Search, filter and sort the catalog. Search runs through the ported
  * searchKey, so "Tomoca", "To.Mo.Ca" and "ቶሞካ" all find the same shop, and
- * also matches the neighbourhood so "Bole" lists Bole's cafés. Nearest falls
- * back to A–Z until there is a fix.
+ * also matches the neighbourhood so "Bole" lists Bole's cafés. Until there is
+ * a fix, Nearest puts the most reviewed and the open cafés first: PostHog
+ * showed someone with no location paging an A–Z list of 1,500 cafés 80 times.
  */
 export function findShops(shops: Shop[], options: ShopQuery): ShopWithDistance[] {
   const needle = normalizeName(options.query.trim());
@@ -58,9 +59,21 @@ export function findShops(shops: Shop[], options: ShopQuery): ShopWithDistance[]
       if (sort === "neighborhood") {
         return a.shop.neighborhood.name.localeCompare(b.shop.neighborhood.name) || byName(a, b);
       }
-      if (sort === "nearest" && a.distance !== null && b.distance !== null) return a.distance - b.distance;
+      if (sort === "nearest") {
+        if (a.distance !== null && b.distance !== null) return a.distance - b.distance;
+        return (
+          reviewCount(b.shop) - reviewCount(a.shop) || Number(isOpen(b.shop, now)) - Number(isOpen(a.shop, now)) || byName(a, b)
+        );
+      }
       return byName(a, b);
     });
+}
+
+/** Quick-tag picks across public reviews: a rough "people talk about this one". */
+function reviewCount(shop: Shop): number {
+  let total = 0;
+  for (const n of Object.values(shop.review_tags ?? {})) total += n ?? 0;
+  return total;
 }
 
 /** The Explore tab's view: one quick filter at a time plus the shared filters, nearest first. */

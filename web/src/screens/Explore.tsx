@@ -1,5 +1,5 @@
 import { phCoffeeBean, phCrosshair, phMagnifyingGlass, phMapTrifold, phCaretRight, phPlusCircle } from "@/ui/icons";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useAuth } from "@/auth/AuthProvider";
 import { activeFilterCount, NO_FILTERS, setCafeFilters, useCafeFilters, type CafeFilters } from "@/data/cafeFilters";
 import { rankShops, type ShopFilter } from "@/data/nearby";
@@ -38,6 +38,7 @@ export function Explore() {
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<ShopFilter>("all");
   const filters = useCafeFilters();
+  const listHead = useRef<HTMLDivElement>(null);
   useMochaChrome();
 
   const stamped = useMemo(() => new Set(stamps.keys()), [stamps]);
@@ -59,6 +60,14 @@ export function Explore() {
           ? t("explore.closest")
           : t("explore.allShops");
   const toggle = (next: ShopFilter) => setFilter((current) => (current === next ? "all" : next));
+  // PostHog: someone tapped Near me thirteen times while Not yet was on and
+  // the list was already by distance, so nothing on screen moved. Now it
+  // drops the quick filter, takes a fresh fix and brings the list into view.
+  const nearMe = () => {
+    setFilter("all");
+    void location.refresh().then(() => listHead.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
+  };
+  const sortedNear = location.fix !== null && filter === "all" && !searching;
   const name = firstName ?? profile?.display_name ?? "";
 
   return (
@@ -104,7 +113,13 @@ export function Explore() {
       </label>
 
       <div className="pills" role="group" aria-label={t("explore.quickFilters")}>
-        <button type="button" className="pill" aria-busy={location.status === "locating" || undefined} onClick={() => void location.refresh()}>
+        <button
+          type="button"
+          className="pill"
+          aria-pressed={sortedNear}
+          aria-busy={location.status === "locating" || undefined}
+          onClick={nearMe}
+        >
           <Icon path={phCrosshair} size={16} />
           {t("explore.tileNearMe")}
         </button>
@@ -124,7 +139,7 @@ export function Explore() {
 
       <CafeFilterChips count={(next) => rank(next).length} />
 
-      <div className="section-head">
+      <div className="section-head" ref={listHead}>
         <h2 className="section-title">
           {ranked.length > PREVIEW_COUNT ? (
             <button type="button" className="section-title__link" onClick={() => push({ name: "cafes", query, filter })}>
@@ -148,7 +163,7 @@ export function Explore() {
         <p className="notice">{t("explore.noLocation")}</p>
       ) : locationFailed(location.status) && !location.fix ? (
         <p className="notice">
-          {t("explore.locationFailed")}{" "}
+          {t(location.status === "unavailable" ? "location.turnOn" : "explore.locationFailed")}{" "}
           <button type="button" className="link-button" onClick={() => void location.refresh()}>
             {t("common.retry")}
           </button>

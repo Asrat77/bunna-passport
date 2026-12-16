@@ -233,7 +233,9 @@ export function AllCafes({ route }: { route: CafesRoute }) {
               ? "location.needsPhone"
               : location.status === "denied"
                 ? "explore.noLocation"
-                : "explore.locationFailed",
+                : location.status === "unavailable"
+                  ? "location.turnOn"
+                  : "explore.locationFailed",
           )}
           {location.status === "timeout" || location.status === "unavailable" ? (
             <>
