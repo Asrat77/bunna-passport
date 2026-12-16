@@ -42,8 +42,30 @@ const TELEGRAM_MS = 20_000;
  */
 export async function locate(): Promise<Located> {
   await untilVisible();
-  if (await telegramLocationReady()) return viaTelegram();
+  if (await telegramLocationReady()) {
+    try {
+      return await viaTelegram();
+    } catch (error) {
+      if (!(error instanceof LocationError) || error.reason !== "unavailable") throw error;
+      return browserAfterTelegram();
+    }
+  }
   return viaBrowser();
+}
+
+/**
+ * Telegram on Android answers "no position" when it has permission but can't
+ * get one (PostHog: new people left a minute after that). The webview's own
+ * geolocation sometimes still can, from the network, so try it once.
+ */
+async function browserAfterTelegram(): Promise<Located> {
+  if (!("geolocation" in navigator)) throw new LocationError("unavailable", "telegram");
+  try {
+    const fix = await browserFix({ enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 });
+    return { ...fix, source: "browser", attempts: 2 };
+  } catch {
+    throw new LocationError("unavailable", "telegram", 2);
+  }
 }
 
 async function telegramLocationReady(): Promise<boolean> {
