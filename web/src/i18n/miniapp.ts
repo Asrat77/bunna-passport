@@ -827,6 +827,7 @@ export const miniappEn = {
   "streak.bestNow": "Your longest run yet.",
   "streak.keepGoing": "A cup by Sunday makes it {count} coffee weeks.",
   "streak.keepGoing.one": "A cup by Sunday makes it {count} coffee week.",
+  "streak.seeNumbers": "See your streaks in Stats",
   // Reviews
   "drink.macchiato": "Macchiato",
   "drink.buna": "Buna",
@@ -867,6 +868,7 @@ export const miniappEn = {
   "review.priceExact": "{price} birr",
   "review.paidFoot": "The usual price from visits in the last six months.",
   "review.mentionedTitle": "People mention",
+  "review.tagFind": "Cafés people call {tag}",
   "review.filter": "Show reviews",
   "review.filterAll": "All",
   "review.filterNotes": "With notes",
@@ -1703,6 +1705,7 @@ export const miniappAm: Record<MiniappKey, string> = {
   "streak.bestNow": "እስካሁን ረጅሙ ተከታታይዎ ነው።",
   "streak.keepGoing": "እስከ እሁድ አንድ ስኒ {count} የቡና ሳምንታት ያደርገዋል።",
   "streak.keepGoing.one": "እስከ እሁድ አንድ ስኒ {count} የቡና ሳምንት ያደርገዋል።",
+  "streak.seeNumbers": "ተከታታይነትዎን በቁጥሮች ይመልከቱ",
   // Reviews
   "drink.macchiato": "ማኪያቶ",
   "drink.buna": "ቡና",
@@ -1743,6 +1746,7 @@ export const miniappAm: Record<MiniappKey, string> = {
   "review.priceExact": "{price} ብር",
   "review.paidFoot": "ባለፉት ስድስት ወራት ከተደረጉ ጉብኝቶች የተለመደው ዋጋ።",
   "review.mentionedTitle": "ሰዎች የሚጠቅሱት",
+  "review.tagFind": "ሰዎች {tag} የሚሏቸው ካፌዎች",
   "review.filter": "አስተያየቶችን አሳይ",
   "review.filterAll": "ሁሉም",
   "review.filterNotes": "ማስታወሻ ያላቸው",

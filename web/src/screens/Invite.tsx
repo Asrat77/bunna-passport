@@ -10,7 +10,7 @@ import { rememberInviter } from "@/lib/invite";
 import { hapticSuccess } from "@/telegram/haptics";
 import { Headline } from "@/ui/Headline";
 import { FriendDoodle } from "./stats/FriendsSection";
-import { showFriendsNext } from "./Stats";
+import { showFriendsNext } from "./stats/nextSection";
 import "./invite.css";
 
 /**

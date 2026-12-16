@@ -424,3 +424,7 @@
 .review__reported {
   font-size: var(--text-meta);
 }
+
+button.review__tag:active {
+  color: var(--ink);
+}

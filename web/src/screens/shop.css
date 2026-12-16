@@ -571,3 +571,16 @@
 .challenge-note > svg {
   color: var(--muted);
 }
+
+.shop-section.is-revealed {
+  border-radius: var(--radius-card);
+}
+
+/* The stamped-passports fact jumps to where you stand here. */
+.fact__tap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding-right: 6px;
+}

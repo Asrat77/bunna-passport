@@ -24,7 +24,18 @@ import {
 type Stamp = ShopDetail["stamp"];
 
 /** Small facts in a row of pills: open or not and till when, how far, the price, how many passports it has stamped. */
-export function Facts({ shop, distance, rating }: { shop: ShopDetail; distance: string | null; rating: ReactNode }) {
+export function Facts({
+  shop,
+  distance,
+  rating,
+  onStamps,
+}: {
+  shop: ShopDetail;
+  distance: string | null;
+  rating: ReactNode;
+  /** A tap on the stamped-passports fact: jump to your own stamp here. */
+  onStamps?: () => void;
+}) {
   const { t } = useI18n();
   const status = openStatus(shop.hours.schedule);
   const change = nextChange(shop.hours.schedule);
@@ -56,9 +67,18 @@ export function Facts({ shop, distance, rating }: { shop: ShopDetail; distance: 
           {t(PRICE_LABEL_KEYS[shop.price_band])}
         </li>
       ) : null}
-      <li className="fact">
-        <Icon path={phStamp} size={16} />
-        {shop.stamps_count > 0 ? t("shop.passports", { count: shop.stamps_count }) : t("shop.passportsNone")}
+      <li className={onStamps ? "fact fact--button" : "fact"}>
+        {onStamps ? (
+          <button type="button" className="fact__tap" onClick={onStamps}>
+            <Icon path={phStamp} size={16} />
+            {shop.stamps_count > 0 ? t("shop.passports", { count: shop.stamps_count }) : t("shop.passportsNone")}
+          </button>
+        ) : (
+          <>
+            <Icon path={phStamp} size={16} />
+            {shop.stamps_count > 0 ? t("shop.passports", { count: shop.stamps_count }) : t("shop.passportsNone")}
+          </>
+        )}
       </li>
     </ul>
   );
@@ -73,7 +93,7 @@ export function StampBand({ stamp, onShare }: { stamp: Stamp; onShare: () => voi
   const { t } = useI18n();
   if (!stamp) {
     return (
-      <section className="stamp-band stamp-band--empty" aria-labelledby="stamp-band">
+      <section id="shop-stamp" className="stamp-band stamp-band--empty" aria-labelledby="stamp-band">
         <div className="stamp-band__text">
           <h2 id="stamp-band" className="stamp-band__title">
             {t("shop.firstStampTitle")}
@@ -90,7 +110,7 @@ export function StampBand({ stamp, onShare }: { stamp: Stamp; onShare: () => voi
   const target = next ? (LEVEL_THRESHOLDS.find(([level]) => level === next)?.[1] ?? cups) : cups;
   const metal = LEVEL_METAL[stamp.level];
   return (
-    <section className="stamp-band" aria-labelledby="stamp-band" style={{ ["--metal" as string]: metal.face, ["--metal-deep" as string]: metal.dark }}>
+    <section id="shop-stamp" className="stamp-band" aria-labelledby="stamp-band" style={{ ["--metal" as string]: metal.face, ["--metal-deep" as string]: metal.dark }}>
       <div className="stamp-band__text">
         <h2 id="stamp-band" className="stamp-band__title">
           <span className="stamp-band__medal" aria-hidden="true" />

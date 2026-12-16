@@ -13,6 +13,7 @@ import { FilterChip } from "@/ui/Chip";
 import { Dock } from "@/ui/Dock";
 import { Headline } from "@/ui/Headline";
 import { Icon } from "@/ui/Icon";
+import { showYouNext } from "../stats/nextSection";
 import { BadgeShelf } from "./BadgeShelf";
 import { ChallengeCards } from "./ChallengeCard";
 import { HolderPage } from "./HolderPage";
@@ -171,13 +172,21 @@ function StreakLine({ current_weeks, longest_weeks, this_week }: { current_weeks
   const { t } = useI18n();
   const record = longest_weeks < 2 ? "" : current_weeks >= longest_weeks ? t("streak.bestNow") : t("streak.best", { count: longest_weeks });
   const text = this_week ? `${t("streak.inThisWeek")} ${record}`.trim() : t("streak.keepGoing", { count: current_weeks + 1 });
+  const { switchTab } = useNavigation();
+  const open = () => {
+    showYouNext();
+    switchTab("stats");
+  };
   return (
-    <p className="streak-line">
+    <button type="button" className="streak-line" onClick={open} aria-label={`${text} ${t("streak.seeNumbers")}`}>
       <span aria-hidden="true">
         <Icon path={phFire} size={14} />
       </span>
       <span>{text}</span>
-    </p>
+      <span className="streak-line__go" aria-hidden="true">
+        <Icon path={phCaretRight} size={12} />
+      </span>
+    </button>
   );
 }
 
