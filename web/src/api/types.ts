@@ -457,6 +457,32 @@ export type Friend = {
   verified_check_ins_count: number;
 };
 
+/** One visit on someone's profile: the coffee day it happened on, never the time. */
+export type PersonActivity = {
+  id: OpaqueId;
+  shop: { id: OpaqueId; name: string; name_am: string | null; neighborhood: Neighborhood };
+  coffee_day: string;
+  stamp_earned: boolean;
+  drink: string | null;
+  rating: number | null;
+  note: string | null;
+  tags: string[];
+};
+
+/**
+ * GET /people/:id, the page a handle opens. Friends (and you) see the
+ * month's visits; anyone else sees reviews from before today; "hidden" when
+ * that person turned off visit sharing.
+ */
+export type Person = Friend & {
+  trust_level: TrustLevel;
+  /** The first day of the month they joined. */
+  joined_on: string;
+  relationship: "self" | "friend" | "none";
+  badges: Badge[];
+  activity: { kind: "visits" | "reviews" | "hidden"; items: PersonActivity[] };
+};
+
 /** GET /invite. bot is the bot's @handle, null without a bot. */
 export type Invite = { token: string; url: string; friends_count: number; bot: string | null };
 

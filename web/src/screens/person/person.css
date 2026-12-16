@@ -1,0 +1,132 @@
+.person {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.person__header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.person__name {
+  margin: 8px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.person__handle {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+
+.person__friend {
+  margin-top: 4px;
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--text-label);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.person__section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.person__section .section-title {
+  margin: 0;
+}
+
+.person__foot {
+  margin: 0;
+  font-size: var(--text-meta);
+}
+
+.person-badges {
+  display: flex;
+  gap: 10px;
+  margin: 0 calc(-1 * var(--gutter));
+  padding: 0 var(--gutter) 4px;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.person-badges__item {
+  flex: 0 0 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-align: center;
+}
+
+.person-badges__name {
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.person-activity {
+  margin: 0;
+  padding: 2px 6px;
+  list-style: none;
+}
+
+.person-activity li + li {
+  border-top: 1px solid var(--border);
+}
+
+.person-activity__row {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 8px;
+  text-align: left;
+}
+
+.person-activity__text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.person-activity__shop {
+  font-size: var(--text-body);
+  font-weight: 600;
+}
+
+.person-activity__meta,
+.person-activity__tags {
+  font-size: var(--text-meta);
+}
+
+.person-activity__note {
+  font-size: var(--text-small);
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.person-activity__stamp {
+  align-self: center;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--text-label);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}

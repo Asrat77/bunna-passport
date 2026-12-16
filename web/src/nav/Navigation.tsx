@@ -14,6 +14,7 @@ export type Route =
   | { name: "share"; target: ShareTarget; shopName: string }
   | { name: "studio" }
   | { name: "profile" }
+  | { name: "person"; id: OpaqueId }
   | { name: "invite"; token: string }
   | { name: "map" }
   | { name: "cafes"; query?: string; filter?: ShopFilter; neighborhoodId?: OpaqueId }

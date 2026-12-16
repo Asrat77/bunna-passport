@@ -888,6 +888,18 @@ export const miniappEn = {
   "review.reportLabel": "Report this review",
   "review.reportTitle": "What's wrong with it?",
   "review.reported": "Reported. Thanks.",
+
+  "person.open": "Open @{handle}'s profile",
+  "person.friend": "Friend",
+  "person.badges": "Badges",
+  "person.visitsTitle": "Recent visits",
+  "person.reviewsTitle": "Recent reviews",
+  "person.hidden": "@{handle} keeps their visits private.",
+  "person.noVisits": "No visits in the last month.",
+  "person.noReviews": "No reviews yet.",
+  "person.friendsSeeMore": "Friends also see visits from the last month.",
+  "person.newStamp": "New stamp",
+  "person.notFound": "This person isn't on Bunna anymore.",
 } as const;
 
 export type MiniappKey = keyof typeof miniappEn;
@@ -1768,4 +1780,16 @@ export const miniappAm: Record<MiniappKey, string> = {
   "review.reportLabel": "ይህን አስተያየት ሪፖርት ያድርጉ",
   "review.reportTitle": "ችግሩ ምንድነው?",
   "review.reported": "ሪፖርት ተደርጓል። እናመሰግናለን።",
+
+  "person.open": "የ@{handle}ን መገለጫ ይክፈቱ",
+  "person.friend": "ጓደኛ",
+  "person.badges": "ባጆች",
+  "person.visitsTitle": "የቅርብ ጊዜ ጉብኝቶች",
+  "person.reviewsTitle": "የቅርብ ጊዜ አስተያየቶች",
+  "person.hidden": "የ@{handle} ጉብኝቶች ግላዊ ናቸው።",
+  "person.noVisits": "ባለፈው ወር ምንም ጉብኝት የለም።",
+  "person.noReviews": "ገና አስተያየት የለም።",
+  "person.friendsSeeMore": "ጓደኞች ደግሞ ያለፈውን ወር ጉብኝቶች ያያሉ።",
+  "person.newStamp": "አዲስ ማህተም",
+  "person.notFound": "ይህ ሰው ከእንግዲህ በቡና ላይ የለም።",
 };

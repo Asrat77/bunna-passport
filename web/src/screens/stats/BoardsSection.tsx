@@ -2,6 +2,7 @@ import { phCaretDown } from "@/ui/icons";
 import { useMemo, useState } from "react";
 import type { LeaderboardEntry, LeaderboardMetric, LeaderboardPeriod, OpaqueId, PersonalStats } from "@/api/types";
 import { doodleSeedFor, doodleTraitsFor, useMyDoodle } from "@/data/me";
+import { useOpenPerson } from "@/data/people";
 import { useCatalog, useFriends, useLeaderboard, usePassport, usePersonalStats, useProfile } from "@/data/queries";
 import { Doodle } from "@/design/doodle/Doodle";
 import { Sheet } from "@/design/paper/Sheet";
@@ -26,6 +27,7 @@ type BoardPeriod = Extract<LeaderboardPeriod, "week" | "all_time">;
  */
 export function BoardsSection() {
   const { t, language } = useI18n();
+  const openPerson = useOpenPerson();
   const { data: profile } = useProfile();
   const { data: passport } = usePassport();
   const catalog = useCatalog();
@@ -125,8 +127,10 @@ export function BoardsSection() {
               const first = entry.rank === 1;
               return (
                 <li key={entry.user.id} className={first ? "podium__place podium__place--first" : "podium__place"} value={entry.rank}>
-                  <EntryDoodle entry={entry} size={first ? 66 : 56} />
-                  <span className="podium__handle">@{entry.user.handle}</span>
+                  <button type="button" className="podium__open" onClick={() => openPerson(entry.user)}>
+                    <EntryDoodle entry={entry} size={first ? 66 : 56} />
+                    <span className="podium__handle">@{entry.user.handle}</span>
+                  </button>
                   <span className="podium__value mono">{value(entry)}</span>
                   <div className={`podium__block podium__block--${entry.rank}`}>
                     <span className="mono">{entry.rank}</span>
@@ -142,11 +146,13 @@ export function BoardsSection() {
                 {rest.map((entry) => (
                   <li key={entry.user.id} className="board-row" value={entry.rank}>
                     <span className="board-row__rank mono">{entry.rank}</span>
-                    <EntryDoodle entry={entry} size={36} />
-                    <span className="board-row__who">
-                      <span className="board-row__handle">@{entry.user.handle}</span>
-                      <span className="board-row__note">{cupNote(entry, t)}</span>
-                    </span>
+                    <button type="button" className="board-row__open" onClick={() => openPerson(entry.user)}>
+                      <EntryDoodle entry={entry} size={36} />
+                      <span className="board-row__who">
+                        <span className="board-row__handle">@{entry.user.handle}</span>
+                        <span className="board-row__note">{cupNote(entry, t)}</span>
+                      </span>
+                    </button>
                     <span className="board-row__value mono">{entry.value}</span>
                   </li>
                 ))}

@@ -1169,6 +1169,35 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /people/{id}:
+    get:
+      tags: [Friends]
+      operationId: getPerson
+      summary: Someone's public profile
+      description: >
+        The page a handle opens: picture, name, standing, tallies and earned
+        badges, never an email, Telegram id, home area, time or coordinates.
+        Recent activity follows the feed's rules: friends (and the person
+        themselves) see the last 30 days of verified visits; anyone else sees
+        public reviews from before the current coffee day. Someone who turned
+        off visit sharing shows kind "hidden" to everyone but themselves.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Person" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /feed:
     get:
       tags: [Friends]
@@ -1683,6 +1712,49 @@ components:
             - type: "null"
         stamps_count: { type: integer, minimum: 0 }
         verified_check_ins_count: { type: integer, minimum: 0 }
+    Person:
+      allOf:
+        - $ref: "#/components/schemas/Friend"
+        - type: object
+          required: [trust_level, joined_on, relationship, badges, activity]
+          properties:
+            trust_level: { type: string, enum: [newcomer, regular, curator, moderator] }
+            joined_on: { type: string, format: date, description: The first day of the month they joined. }
+            relationship: { type: string, enum: [self, friend, none] }
+            badges:
+              type: array
+              description: Earned badges only, without a challenge's café list.
+              items: { $ref: "#/components/schemas/Badge" }
+            activity:
+              type: object
+              required: [kind, items]
+              properties:
+                kind: { type: string, enum: [visits, reviews, hidden] }
+                items:
+                  type: array
+                  maxItems: 10
+                  items: { $ref: "#/components/schemas/PersonActivity" }
+    PersonActivity:
+      type: object
+      required: [id, shop, coffee_day, stamp_earned, drink, rating, note, tags]
+      properties:
+        id: { $ref: "#/components/schemas/OpaqueId" }
+        shop:
+          type: object
+          required: [id, name, name_am, neighborhood]
+          properties:
+            id: { $ref: "#/components/schemas/OpaqueId" }
+            name: { type: string }
+            name_am: { type: [string, "null"] }
+            neighborhood: { $ref: "#/components/schemas/Neighborhood" }
+        coffee_day: { type: string, format: date }
+        stamp_earned: { type: boolean }
+        drink: { type: [string, "null"] }
+        rating: { type: [integer, "null"], minimum: 1, maximum: 5 }
+        note: { type: [string, "null"] }
+        tags:
+          type: array
+          items: { type: string }
     FeedItem:
       type: object
       required: [id, user, shop, coffee_day, stamp_earned, reactions]

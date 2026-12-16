@@ -40,6 +40,8 @@ Rails.application.routes.draw do
       patch "profile", to: "profiles#update"
       resources :badges, only: :index
       resources :friends, only: %i[ index create destroy ]
+      # Someone else's public page, opened from their handle.
+      resources :people, only: :show
       get "feed", to: "feeds#show", as: :feed
       # A friend's visit from the feed: one reaction each, set or taken back.
       put "feed/:check_in_id/reaction", to: "check_in_reactions#update", as: :feed_reaction

@@ -197,3 +197,28 @@
 .friends-reactions {
   margin-bottom: 20px;
 }
+
+/* The row opens the café through a cover button laid under the picture and
+   the handle, which sit above it and open the person. */
+.feed-row {
+  position: relative;
+}
+
+.feed-row__cover {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+}
+
+.feed-row__person {
+  position: relative;
+  z-index: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+
+.feed-row .handle-link {
+  position: relative;
+  z-index: 1;
+}
