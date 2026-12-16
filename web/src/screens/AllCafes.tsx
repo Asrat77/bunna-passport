@@ -6,7 +6,7 @@ import { catalogStats, filterOptions, findShops, type ShopSort } from "@/data/ne
 import { useCatalog } from "@/data/queries";
 import { useStampsByShop } from "@/data/stamps";
 import { useI18n } from "@/i18n/context";
-import { useLocation } from "@/location/LocationProvider";
+import { locationFailed, useLocation } from "@/location/LocationProvider";
 import { useNavigation, type Route } from "@/nav/Navigation";
 import { BackControl } from "@/telegram/buttons";
 import { CafeFilterChips } from "@/ui/CafeFilters";
@@ -226,8 +226,24 @@ export function AllCafes({ route }: { route: CafesRoute }) {
         ) : null}
       </div>
 
-      {filters.sort === "nearest" && (location.status === "desktop" || location.status === "denied" || location.status === "unavailable") ? (
-        <p className="notice">{t(location.status === "desktop" ? "location.needsPhone" : "explore.noLocation")}</p>
+      {filters.sort === "nearest" && (location.status === "desktop" || (locationFailed(location.status) && !location.fix)) ? (
+        <p className="notice">
+          {t(
+            location.status === "desktop"
+              ? "location.needsPhone"
+              : location.status === "denied"
+                ? "explore.noLocation"
+                : "explore.locationFailed",
+          )}
+          {location.status === "timeout" || location.status === "unavailable" ? (
+            <>
+              {" "}
+              <button type="button" className="link-button" onClick={() => void location.refresh()}>
+                {t("common.retry")}
+              </button>
+            </>
+          ) : null}
+        </p>
       ) : null}
 
       {catalog.isPending ? (

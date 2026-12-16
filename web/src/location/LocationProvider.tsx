@@ -43,21 +43,32 @@ export function LocationProvider({ children }: { children: ReactNode }) {
     }
     if (pending.current) return pending.current;
     setStatus("locating");
+    const started = performance.now();
     pending.current = locate()
-      .then((next) => {
+      .then(({ source, attempts, ...next }) => {
         setFix(next);
         setStatus("ready");
         if (!reported.current) {
           reported.current = true;
-          track("location_granted", { accuracy_meters: Math.round(next.accuracyMeters) });
+          track("location_granted", {
+            accuracy_meters: Math.round(next.accuracyMeters),
+            source,
+            attempts,
+            elapsed_ms: Math.round(performance.now() - started),
+          });
         }
         void writeFlag(GRANTED_KEY, "1");
         return next;
       })
       .catch((error: unknown) => {
-        const reason = error instanceof LocationError ? error.reason : "unavailable";
-        setStatus(reason);
-        track("location_failed", { reason });
+        const failure = error instanceof LocationError ? error : new LocationError("unavailable");
+        setStatus(failure.reason);
+        track("location_failed", {
+          reason: failure.reason,
+          source: failure.source,
+          attempts: failure.attempts,
+          elapsed_ms: Math.round(performance.now() - started),
+        });
         return null;
       })
       .finally(() => {
@@ -77,6 +88,11 @@ export function LocationProvider({ children }: { children: ReactNode }) {
 
   const value = useMemo(() => ({ fix, status, refresh }), [fix, status, refresh]);
   return <LocationContext value={value}>{children}</LocationContext>;
+}
+
+/** A lookup that ended without a position, for screens that say so. */
+export function locationFailed(status: Status): status is LocateError {
+  return status === "denied" || status === "unavailable" || status === "timeout";
 }
 
 export function useLocation(): LocationState {
