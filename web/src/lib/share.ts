@@ -1,4 +1,4 @@
-import { downloadFile, shareMessage, shareStory, shareURL } from "@telegram-apps/sdk-react";
+import { downloadFile, retrieveLaunchParams, shareMessage, shareStory, shareURL } from "@telegram-apps/sdk-react";
 
 /**
  * Where a shared stamp points. Set VITE_SHARE_URL to the bot's Mini App link
@@ -77,8 +77,24 @@ export async function shareCardToChat(
 /** Telegram stories need Bot API 7.8; the screen hides the button otherwise. */
 export const canShareStory = (): boolean => shareStory.isAvailable();
 
-export function shareCardToStory(storyUrl: string, text: string): boolean {
-  const [called] = shareStory.ifAvailable(storyUrl, { text });
+/** Telegram lets only Premium accounts put a link sticker on a story. */
+function isPremium(): boolean {
+  try {
+    return retrieveLaunchParams().tgWebAppData?.user?.is_premium === true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Posts the story card. With the bot's link, Premium accounts also get
+ * Telegram's tappable link sticker; everyone else posts without it, since
+ * Telegram only allows that sticker for Premium. The link stays printed on
+ * the card and in the caption either way.
+ */
+export function shareCardToStory(storyUrl: string, text: string, link?: { url: string; name: string }): boolean {
+  const widgetLink = link && isPremium() ? link : undefined;
+  const [called] = shareStory.ifAvailable(storyUrl, widgetLink ? { text, widgetLink } : { text });
   return called;
 }
 

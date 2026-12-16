@@ -19,13 +19,17 @@ class Api::V1::ShareCardsController < Api::V1::BaseController
     end
 
     doodle = ActiveModel::Type::Boolean.new.cast(params.fetch(:doodle, true))
-    images = ShareCard::FORMATS.keys.index_with { |format| ShareImage.for!(check_in, format: format, doodle: doodle) }
+    # The card's words follow the app's language, which the Mini App sends.
+    language = params[:language].presence || Current.user.language || "en"
+    images = ShareCard::FORMATS.keys.index_with { |format| ShareImage.for!(check_in, format: format, doodle: doodle, language: language) }
     post_url = card_url(images.fetch("post"))
     invite = invite_url(Current.user, source: "card")
 
     render_data({
       check_in_id: check_in.id,
       doodle: doodle,
+      stamp_number: ShareCard.new(check_in).stamp_number,
+      bot_url: bot_url,
       post_url: post_url,
       story_url: card_url(images.fetch("story")),
       invite_url: invite,
@@ -34,6 +38,12 @@ class Api::V1::ShareCardsController < Api::V1::BaseController
   end
 
   private
+    # The bot's t.me link, for the story's caption and its link sticker.
+    def bot_url
+      username = ENV["TELEGRAM_BOT_USERNAME"].presence
+      username && "https://t.me/#{username.delete_prefix('@')}"
+    end
+
     def find_check_in
       if params[:shop_id]
         Current.user.check_ins.verified.where(shop_id: params[:shop_id]).order(:occurred_at, :id).first!

@@ -428,9 +428,10 @@ export const api = {
 
   /**
    * Renders, or reuses, the share cards for a stamp: by the visit that earned
-   * it, or by its shop. `caption` goes on the Telegram message.
+   * it, or by its shop. `caption` goes on the Telegram message; `language`
+   * picks the card's own words.
    */
-  createShareCards(target: ShareTarget, options: { doodle: boolean; caption?: string }) {
+  createShareCards(target: ShareTarget, options: { doodle: boolean; caption?: string; language?: string }) {
     const path = "checkInId" in target ? `/check_ins/${target.checkInId}/share_cards` : `/shops/${target.shopId}/share_cards`;
     return request<ShareCards>(path, {
       method: "POST",

@@ -45,8 +45,38 @@ class Api::V1::ShareCardsTest < ActionDispatch::IntegrationTest
     post api_v1_check_in_share_cards_path(check_in), headers: bearer_headers(user), as: :json
 
     image = check_in.share_images.find_by!(format: "post")
-    assert_equal user.avatar_digest, image.avatar_digest
+    assert_equal ShareCard.new(check_in.reload).doodle_digest, image.avatar_digest
     assert_not_equal before, image.png.blob.checksum
+  end
+
+  test "an Amharic app draws the card again in Amharic" do
+    user = create_user(created_at: 2.days.ago)
+    check_in = visit(user)
+    post api_v1_check_in_share_cards_path(check_in), headers: bearer_headers(user), as: :json
+    before = check_in.share_images.find_by!(format: "post").png.blob.checksum
+
+    post api_v1_check_in_share_cards_path(check_in), params: { language: "am" }, headers: bearer_headers(user), as: :json
+
+    image = check_in.share_images.find_by!(format: "post")
+    assert_equal ShareCard.new(check_in, language: "am").doodle_digest, image.avatar_digest
+    assert_not_equal before, image.png.blob.checksum
+  end
+
+  test "returns the stamp number and the bot link for the story" do
+    user = create_user(created_at: 2.days.ago)
+    check_in = visit(user)
+
+    previous = ENV["TELEGRAM_BOT_USERNAME"]
+    ENV["TELEGRAM_BOT_USERNAME"] = "@bunnapassbot"
+    begin
+      post api_v1_check_in_share_cards_path(check_in), headers: bearer_headers(user), as: :json
+    ensure
+      ENV["TELEGRAM_BOT_USERNAME"] = previous
+    end
+
+    data = response_json["data"]
+    assert_equal 1, data["stamp_number"]
+    assert_equal "https://t.me/bunnapassbot", data["bot_url"]
   end
 
   test "hiding the doodle is a separate card" do

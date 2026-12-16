@@ -9,24 +9,29 @@ class ShareImage < ApplicationRecord
 
   validates :format, inclusion: { in: ShareCard::FORMATS.keys }
 
-  def self.for!(check_in, format:, doodle: true)
+  def self.for!(check_in, format:, doodle: true, language: "en")
     image = find_or_initialize_by(check_in: check_in, format: format.to_s, doodle: doodle)
-    image.render! if image.stale?
+    image.render!(language:) if image.stale?(language:)
     image
   rescue ActiveRecord::RecordNotUnique
     # Two taps raced to render the same card; the other one won.
     find_by!(check_in: check_in, format: format.to_s, doodle: doodle)
   end
 
-  def stale?
-    new_record? || version != ShareCard::VERSION || !png.attached? || (doodle? && avatar_digest != check_in.user.avatar_digest)
+  def stale?(language: "en")
+    new_record? || version != ShareCard::VERSION || !png.attached? || (doodle? && avatar_digest != card(language).doodle_digest)
   end
 
-  def render!
-    card = ShareCard.new(check_in, format: format, doodle: doodle)
+  def render!(language: "en")
+    card = card(language)
     self.version = ShareCard::VERSION
-    self.avatar_digest = check_in.user.avatar_digest if doodle?
+    self.avatar_digest = card.doodle_digest if doodle?
     png.attach(io: StringIO.new(card.to_png), filename: "bunna-passport-#{format}.png", content_type: "image/png")
     save!
   end
+
+  private
+    def card(language)
+      ShareCard.new(check_in, format: format, doodle: doodle, language: language)
+    end
 end

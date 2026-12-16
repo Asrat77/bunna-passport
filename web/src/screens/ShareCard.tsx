@@ -19,7 +19,7 @@ import "./sharecard.css";
  * The server draws the cards (app/models/share_card.rb).
  */
 export function ShareCard({ target, shopName }: { target: ShareTarget; shopName: string }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { back } = useNavigation();
   const [hideDoodle, setHideDoodle] = useState(false);
   const caption = t("share.caption", { shop: shopName });
@@ -32,8 +32,8 @@ export function ShareCard({ target, shopName }: { target: ShareTarget; shopName:
     .filter(Boolean)
     .join("\n\n");
   const cards = useQuery({
-    queryKey: ["shareCards", target, !hideDoodle, message],
-    queryFn: async () => (await api.createShareCards(target, { doodle: !hideDoodle, caption: message })).data,
+    queryKey: ["shareCards", target, !hideDoodle, message, language],
+    queryFn: async () => (await api.createShareCards(target, { doodle: !hideDoodle, caption: message, language })).data,
     // Waits for the handle so the cards aren't drawn twice.
     enabled: !invite.isLoading,
     // A prepared Telegram message lasts a while; the image URLs don't change.
@@ -41,6 +41,17 @@ export function ShareCard({ target, shopName }: { target: ShareTarget; shopName:
     retry: 1,
   });
   const card = cards.data;
+  // A story is seen by people who've never heard of the app, so its caption
+  // says which stamp this is and where to start their own.
+  const storyCaption = card
+    ? [
+        t("share.storyCaption", { ordinal: ordinal(card.stamp_number, language) }),
+        card.bot_url ? t("share.storyStart", { link: card.bot_url.replace(/^https:\/\//, "") }) : null,
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : caption;
+  const storyLink = card?.bot_url ? { url: card.bot_url, name: "Bunna Passport" } : undefined;
   const done = (target: "chat" | "story" | "save") => (shared: boolean) => {
     track("share_card_shared", { target, shared, doodle: !hideDoodle });
     if (shared) hapticSuccess();
@@ -76,7 +87,7 @@ export function ShareCard({ target, shopName }: { target: ShareTarget; shopName:
 
       <div className="share-card__more">
         {canShareStory() ? (
-          <button type="button" className="action action--secondary" disabled={!card} onClick={() => card && done("story")(shareCardToStory(card.story_url, caption))}>
+          <button type="button" className="action action--secondary" disabled={!card} onClick={() => card && done("story")(shareCardToStory(card.story_url, storyCaption, storyLink))}>
             {t("share.toStory")}
           </button>
         ) : null}
@@ -102,4 +113,12 @@ export function ShareCard({ target, shopName }: { target: ShareTarget; shopName:
       />
     </main>
   );
+}
+
+/** "3rd" in English, "3ኛ" in Amharic. */
+function ordinal(n: number, language: string): string {
+  if (language === "am") return `${n}ኛ`;
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen ? "th" : ({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th";
+  return `${n}${suffix}`;
 }
