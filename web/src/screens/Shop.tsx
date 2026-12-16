@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/context";
 import { usefulLandmark } from "@/lib/shopNames";
 import { distanceMeters, formatMeters } from "@/lib/distance";
 import { useLocation } from "@/location/LocationProvider";
+import { revealSection } from "@/lib/reveal";
 import { useNavigation } from "@/nav/Navigation";
 import { BackControl, PrimaryAction } from "@/telegram/buttons";
 import { AddChip } from "@/ui/Chip";
@@ -65,7 +66,8 @@ function ShopBody({ shop }: { shop: ShopDetail }) {
   const visitToReview = useVisitToReview(shop.id);
   const claim = useShopAccounts().data?.get(shop.id);
   const [allPhotos, setAllPhotos] = useState(false);
-  const toReviews = () => document.getElementById("shop-reviews")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const toReviews = () => revealSection("shop-reviews");
+  const toStamp = () => revealSection("shop-stamp");
 
   return (
     <>
@@ -75,6 +77,7 @@ function ShopBody({ shop }: { shop: ShopDetail }) {
         shop={shop}
         distance={distance !== null ? formatMeters(distance) : null}
         rating={<ScoreLine shopId={shop.id} onOpen={toReviews} />}
+        onStamps={toStamp}
       />
 
       <StampBand stamp={stamp} onShare={() => push({ name: "share", target: { shopId: shop.id }, shopName: shop.name })} />
