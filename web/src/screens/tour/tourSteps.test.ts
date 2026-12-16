@@ -9,7 +9,11 @@ describe("availableSteps", () => {
   it("drops the first-stamp stop once that card is gone", () => {
     const ids = availableSteps((id) => id !== "firstStamp").map((step) => step.id);
     expect(ids).not.toContain("firstStamp");
-    expect(ids[ids.length - 1]).toBe("stats");
+    expect(ids[ids.length - 1]).toBe("passport");
+  });
+
+  it("stays short: at most four stops", () => {
+    expect(TOUR_STEPS.length).toBeLessThanOrEqual(4);
   });
 
   it("ends on the first-stamp guide for a new person", () => {

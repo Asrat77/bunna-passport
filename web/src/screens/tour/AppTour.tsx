@@ -1,5 +1,5 @@
 import { track } from "@/lib/analytics";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { type MouseEvent, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useI18n } from "@/i18n/context";
 import { readFlag, writeFlag } from "@/telegram/storage";
@@ -19,10 +19,14 @@ function measure(element: HTMLElement): Rect {
   return { top: r.top, left: r.left, width: r.width, height: r.height };
 }
 
+type FinishHow = "done" | "skip" | "backdrop" | "target" | "escape";
+
 /**
- * A short coach-mark tour of Explore: it dims the screen, rings one control
- * at a time (your picture, search, the map, Check in, the Passport and Stats
- * tabs) and says what each is for. Shown once to everyone, new or not, and
+ * A short coach-mark tour of Explore, aimed at the first stamp: it dims the
+ * screen, rings one control at a time (search, Check in, the Passport tab,
+ * then the first-stamp card) and says what each is for. Tapping anywhere off
+ * the card ends it; tapping the ringed control ends it and does what the
+ * control does, so nobody is stuck tapping a dimmed screen. Shown once to everyone, new or not, and
  * replayable from Profile. For an empty passport it ends on the first-stamp
  * guide, so the two hand over instead of stacking.
  *
@@ -86,8 +90,9 @@ export function AppTour({ ready }: { ready: boolean }) {
     if (height && height !== cardHeight) setCardHeight(height);
   });
 
-  const finish = useCallback(() => {
-    if (steps) track("tour_finished", { completed: index === steps.length - 1, last_step: index + 1, steps: steps.length });
+  const finish = useCallback((how: FinishHow) => {
+    if (steps)
+      track("tour_finished", { completed: how === "done", how, last_step: index + 1, steps: steps.length });
     setSeen(true);
     setSteps(null);
     void writeFlag(TOUR_SEEN, "1");
@@ -96,7 +101,7 @@ export function AppTour({ ready }: { ready: boolean }) {
   useEffect(() => {
     if (!step) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") finish();
+      if (event.key === "Escape") finish("escape");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -105,10 +110,28 @@ export function AppTour({ ready }: { ready: boolean }) {
   if (!steps || !step) return null;
 
   const last = index === steps.length - 1;
+
+  // A tap off the card ends the tour. On the ringed control it also passes the
+  // tap through, so "Check in" or "Passport" does what the person expected.
+  const onBackdrop = (event: MouseEvent) => {
+    if (card.current?.contains(event.target as Node)) return;
+    const inRing =
+      rect !== null &&
+      event.clientX >= rect.left - SPOTLIGHT_PAD &&
+      event.clientX <= rect.left + rect.width + SPOTLIGHT_PAD &&
+      event.clientY >= rect.top - SPOTLIGHT_PAD &&
+      event.clientY <= rect.top + rect.height + SPOTLIGHT_PAD;
+    const target = inRing ? find(step.id) : null;
+    finish(target ? "target" : "backdrop");
+    if (!target) return;
+    const control = target.matches("input, button, a, label") ? target : target.querySelector<HTMLElement>("input, button, a");
+    if (control instanceof HTMLLabelElement) control.querySelector<HTMLElement>("input")?.focus();
+    else control?.click();
+  };
   const placement = rect ? placeCard(rect, window.innerHeight, cardHeight) : { bottom: 120 };
 
   return createPortal(
-    <div className="tour" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body">
+    <div className="tour" onClick={onBackdrop} role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-body">
       {rect ? (
         <div
           className="tour__ring"
@@ -126,7 +149,7 @@ export function AppTour({ ready }: { ready: boolean }) {
       <section ref={card} className="tour__card" style={placement}>
         <div className="tour__head">
           <span className="tour__count mono">{t("tour.count", { step: index + 1, count: steps.length })}</span>
-          <button type="button" className="tour__skip" onClick={finish}>
+          <button type="button" className="tour__skip" onClick={() => finish("skip")}>
             {t("tour.skip")}
           </button>
         </div>
@@ -146,7 +169,7 @@ export function AppTour({ ready }: { ready: boolean }) {
             ref={primary}
             type="button"
             className="tour__button tour__button--primary"
-            onClick={() => (last ? finish() : setIndex(index + 1))}
+            onClick={() => (last ? finish("done") : setIndex(index + 1))}
           >
             {last ? t("tour.done") : t("tour.next")}
           </button>

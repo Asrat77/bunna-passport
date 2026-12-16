@@ -69,7 +69,6 @@ export function Explore() {
         <button
           type="button"
           className="greeting__doodle"
-          data-tour="picture"
           aria-label={`${t(doodle.awake ? "doodle.mineAwake" : "doodle.mineSleepy")}. ${t("explore.openStudio")}`}
           onClick={() => push({ name: "studio" })}
         >
@@ -109,7 +108,7 @@ export function Explore() {
           <Icon path={phCrosshair} size={16} />
           {t("explore.tileNearMe")}
         </button>
-        <button type="button" className="pill" data-tour="map" onClick={() => push({ name: "map" })}>
+        <button type="button" className="pill" onClick={() => push({ name: "map" })}>
           <Icon path={phMapTrifold} size={16} />
           {t("explore.tileMap")}
         </button>
