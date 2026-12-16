@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { api } from "@/api/client";
+import { API_BASE_URL, api } from "@/api/client";
 import type { CatalogPage, LeaderboardMetric, LeaderboardPeriod, LeaderboardScope, OpaqueId, ReviewFilter, ReviewSummary, Shop } from "@/api/types";
 import { useAuth } from "@/auth/AuthProvider";
 
@@ -19,23 +19,42 @@ function cachedCatalog(): Shop[] | undefined {
  * request covers it; the last copy is kept so the list paints instantly on
  * the next launch and still works on a bad connection.
  */
+declare global {
+  interface Window {
+    /** The catalog request index.html starts before the scripts arrive. */
+    __bunnaCatalog?: Promise<{ data?: CatalogPage } | null>;
+  }
+}
+
+/** index.html's early catalog response, once; null when it failed or doesn't apply. */
+async function earlyCatalog(): Promise<CatalogPage | null> {
+  const early = window.__bunnaCatalog;
+  window.__bunnaCatalog = undefined;
+  if (!early || API_BASE_URL !== "/api/v1") return null;
+  // Same patience as any API call; a stuck request falls back to a fresh one.
+  const timeout = new Promise<null>((resolve) => window.setTimeout(() => resolve(null), 15_000));
+  return (await Promise.race([early, timeout]))?.data ?? null;
+}
+
+export const catalogQuery = {
+  queryKey: ["catalog"],
+  queryFn: async () => {
+    const data = (await earlyCatalog()) ?? (await api.listShops()).data;
+    const shops = (data as CatalogPage).shops.filter((shop) => shop.status === "live");
+    try {
+      window.localStorage.setItem(CATALOG_KEY, JSON.stringify(shops));
+    } catch {
+      // Too big or blocked: the network copy still works.
+    }
+    return shops;
+  },
+  initialData: cachedCatalog,
+  initialDataUpdatedAt: 0,
+  staleTime: 10 * 60_000,
+};
+
 export function useCatalog() {
-  return useQuery({
-    queryKey: ["catalog"],
-    queryFn: async () => {
-      const { data } = await api.listShops();
-      const shops = (data as CatalogPage).shops.filter((shop) => shop.status === "live");
-      try {
-        window.localStorage.setItem(CATALOG_KEY, JSON.stringify(shops));
-      } catch {
-        // Too big or blocked: the network copy still works.
-      }
-      return shops;
-    },
-    initialData: cachedCatalog,
-    initialDataUpdatedAt: 0,
-    staleTime: 10 * 60_000,
-  });
+  return useQuery(catalogQuery);
 }
 
 function useSignedIn() {
