@@ -10,6 +10,7 @@ import { Explore } from "./screens/Explore";
 import { SignIn } from "./screens/SignIn";
 import { Welcome } from "./screens/Welcome";
 import { setErrorScreen } from "./lib/errorReporting";
+import { hideSplash } from "./lib/splash";
 import { useSyncBotLanguage } from "./data/me";
 import { takeLaunchLink } from "./lib/invite";
 import { catalogQuery, useCatalog } from "./data/queries";
@@ -117,6 +118,11 @@ function Gate() {
     void readFlag(WELCOMED).then((value) => setWelcomed(value === "1"));
   }, []);
 
+  const starting = welcomed === null || (welcomed && status === "loading");
+  useEffect(() => {
+    if (!starting) hideSplash();
+  }, [starting]);
+
   if (welcomed === null) return <Launching />;
   if (!welcomed) {
     return (
@@ -165,7 +171,7 @@ function Screens() {
 
   useEffect(prefetchScreens, []);
 
-  return <Suspense fallback={<Launching />}>{current(route)}</Suspense>;
+  return <Suspense fallback={<ScreenSkeleton />}>{current(route)}</Suspense>;
 }
 
 function current(route: ReturnType<typeof useNavigation>["route"]) {
@@ -228,20 +234,31 @@ function useOpenLaunchSlug(launch: { slug: string; invite: string | null } | nul
   }, [launch, catalog.data, catalog.isFetched, catalog.isError, push, done]);
 }
 
+/** Under the opening stamp from index.html, which covers it until sign-in ends. */
 function Launching() {
   const { t } = useI18n();
   return (
-    <main className="screen screen--glow launch" aria-busy="true">
-      <div className="launch__doodle">
-        <Doodle seed="bunna" mood="sleepy" size={96} decorative />
-      </div>
-      <p className="launch__text mono">{t("launch.loading")}</p>
+    <main className="screen launch" aria-busy="true">
+      <span className="visually-hidden">{t("launch.loading")}</span>
+    </main>
+  );
+}
+
+/** While a screen's code arrives (rarely, since they are fetched ahead). */
+function ScreenSkeleton() {
+  return (
+    <main className="screen" aria-busy="true">
+      <div className="skeleton" style={{ height: 180 }} />
+      <div className="skeleton" style={{ height: 84 }} />
+      <div className="skeleton" style={{ height: 84 }} />
+      <div className="skeleton" style={{ height: 84 }} />
     </main>
   );
 }
 
 function LaunchFailed() {
   const { t } = useI18n();
+  useEffect(hideSplash, []);
   const { retry, telegramId } = useAuth();
   return (
     <main className="screen screen--glow launch">
@@ -258,6 +275,7 @@ function LaunchFailed() {
 /** What a render crash leaves on screen; reopening starts the app fresh. */
 function Crashed() {
   const { t } = useI18n();
+  useEffect(hideSplash, []);
   return (
     <main className="screen screen--glow launch">
       <div className="launch__doodle">
