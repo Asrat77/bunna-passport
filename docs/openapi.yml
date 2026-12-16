@@ -1169,6 +1169,35 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /people/{id}:
+    get:
+      tags: [Friends]
+      operationId: getPerson
+      summary: Someone's public profile
+      description: >
+        The page a handle opens: picture, name, standing, tallies and earned
+        badges, never an email, Telegram id, home area, time or coordinates.
+        Recent activity follows the feed's rules: friends (and the person
+        themselves) see the last 30 days of verified visits; anyone else sees
+        public reviews from before the current coffee day. Someone who turned
+        off visit sharing shows kind "hidden" to everyone but themselves.
+      parameters:
+        - $ref: "#/components/parameters/Id"
+      responses:
+        "200":
+          description: The profile
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: "#/components/schemas/Person" }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /feed:
     get:
       tags: [Friends]
@@ -1612,6 +1641,9 @@ components:
         shares_visits:
           type: boolean
           description: Whether friends see this user's verified visits in their feed
+        shares_highlights:
+          type: boolean
+          description: Whether other people see this user's coffee favorites on their profile page
         daily_nudges:
           type: boolean
           description: |
@@ -1658,6 +1690,7 @@ components:
             - type: "null"
         shares_cup_status: { type: boolean }
         shares_visits: { type: boolean }
+        shares_highlights: { type: boolean }
         daily_nudges: { type: boolean }
         friend_updates: { type: boolean }
     Friend:
@@ -1683,6 +1716,100 @@ components:
             - type: "null"
         stamps_count: { type: integer, minimum: 0 }
         verified_check_ins_count: { type: integer, minimum: 0 }
+    Person:
+      allOf:
+        - $ref: "#/components/schemas/Friend"
+        - type: object
+          required: [trust_level, joined_on, relationship, badges, highlights, activity]
+          properties:
+            trust_level: { type: string, enum: [newcomer, regular, curator, moderator] }
+            joined_on: { type: string, format: date, description: The first day of the month they joined. }
+            relationship: { type: string, enum: [self, friend, none] }
+            badges:
+              type: array
+              description: Earned badges only, without a challenge's café list.
+              items: { $ref: "#/components/schemas/Badge" }
+            highlights:
+              description: Coffee favorites, or null when this person turned them off. Always present on your own.
+              oneOf:
+                - $ref: "#/components/schemas/PersonHighlights"
+                - type: "null"
+            activity:
+              type: object
+              required: [kind, items]
+              properties:
+                kind: { type: string, enum: [visits, reviews, hidden] }
+                items:
+                  type: array
+                  maxItems: 10
+                  items: { $ref: "#/components/schemas/PersonActivity" }
+    PersonHighlights:
+      type: object
+      required: [favorite_cafe, favorite_drink, top_area, current_weeks, longest_weeks, coffee_days, areas, stamp_levels, average_rating, shared]
+      properties:
+        favorite_cafe:
+          oneOf:
+            - type: object
+              required: [shop, cups, level]
+              properties:
+                shop:
+                  type: object
+                  required: [id, name, name_am]
+                  properties:
+                    id: { $ref: "#/components/schemas/OpaqueId" }
+                    name: { type: string }
+                    name_am: { type: [string, "null"] }
+                cups: { type: integer, minimum: 1 }
+                level: { $ref: "#/components/schemas/StampLevel" }
+            - type: "null"
+        favorite_drink:
+          oneOf:
+            - type: object
+              required: [name, cups]
+              properties:
+                name: { type: string }
+                cups: { type: integer, minimum: 1 }
+            - type: "null"
+        top_area:
+          oneOf:
+            - type: object
+              required: [id, name, name_am, cups]
+              properties:
+                id: { $ref: "#/components/schemas/OpaqueId" }
+                name: { type: string }
+                name_am: { type: [string, "null"] }
+                cups: { type: integer, minimum: 1 }
+            - type: "null"
+        current_weeks: { type: integer, minimum: 0 }
+        longest_weeks: { type: integer, minimum: 0 }
+        coffee_days: { type: integer, minimum: 0 }
+        areas: { type: integer, minimum: 0 }
+        stamp_levels:
+          type: object
+          additionalProperties: { type: integer, minimum: 0 }
+        average_rating: { type: [number, "null"] }
+        shared: { type: boolean, description: Whether other people see these. }
+    PersonActivity:
+      type: object
+      required: [id, shop, coffee_day, stamp_earned, drink, rating, note, tags]
+      properties:
+        id: { $ref: "#/components/schemas/OpaqueId" }
+        shop:
+          type: object
+          required: [id, name, name_am, neighborhood]
+          properties:
+            id: { $ref: "#/components/schemas/OpaqueId" }
+            name: { type: string }
+            name_am: { type: [string, "null"] }
+            neighborhood: { $ref: "#/components/schemas/Neighborhood" }
+        coffee_day: { type: string, format: date }
+        stamp_earned: { type: boolean }
+        drink: { type: [string, "null"] }
+        rating: { type: [integer, "null"], minimum: 1, maximum: 5 }
+        note: { type: [string, "null"] }
+        tags:
+          type: array
+          items: { type: string }
     FeedItem:
       type: object
       required: [id, user, shop, coffee_day, stamp_earned, reactions]

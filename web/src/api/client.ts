@@ -2,6 +2,7 @@ import type { AvatarTraits } from "@/design/doodle/traits";
 import type { Language } from "@/i18n/strings";
 import { ApiRequestError, NetworkError } from "./errors";
 import type {
+  Person,
   ApiError,
   AuthenticatedPayload,
   CatalogPage,
@@ -290,6 +291,7 @@ export const api = {
     avatar_traits?: AvatarTraits | null;
     shares_cup_status?: boolean;
     shares_visits?: boolean;
+    shares_highlights?: boolean;
     daily_nudges?: boolean;
     friend_updates?: boolean;
     language?: Language;
@@ -330,6 +332,11 @@ export const api = {
   /** Accepting a link befriends both people at once. */
   acceptInvite(invite_token: string) {
     return request<Friend>("/friends", { method: "POST", body: { invite_token } });
+  },
+
+  /** Someone's public page, opened from their handle. */
+  getPerson(id: OpaqueId) {
+    return request<Person>(`/people/${id}`);
   },
 
   removeFriend(id: OpaqueId) {

@@ -29,7 +29,27 @@ class Stats::Personal
     }
   end
 
+  # What someone's profile page may show other people, when they share it:
+  # their habits in aggregate, never a time of day or a single visit.
+  def highlights
+    {
+      favorite_cafe: favorite_cafe,
+      favorite_drink: favorite_drink,
+      top_area: top_areas.first,
+      current_weeks: streaks[:current_weeks],
+      longest_weeks: streaks[:longest_weeks],
+      coffee_days: streaks[:coffee_days],
+      areas: totals_areas,
+      stamp_levels: stamp_levels,
+      average_rating: average_rating
+    }
+  end
+
   private
+    def totals_areas
+      stamps.map { |stamp| stamp.shop.neighborhood_id }.uniq.size
+    end
+
     def check_ins
       user.check_ins.verified
     end
@@ -46,7 +66,7 @@ class Stats::Personal
       {
         cups: times.size,
         cafes: stamps.size,
-        areas: stamps.map { |stamp| stamp.shop.neighborhood_id }.uniq.size,
+        areas: totals_areas,
         reviews: check_ins.where("rating IS NOT NULL OR (note IS NOT NULL AND TRIM(note) != '')").count,
         contributions: user.contributions.accepted.count,
         badges: user.awards.count,

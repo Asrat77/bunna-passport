@@ -37,6 +37,7 @@ const screenLoaders = {
   MapScreen: () => import("./screens/map/MapScreen").then((m) => ({ default: m.MapScreen })),
   Passport: () => import("./screens/passport/Passport").then((m) => ({ default: m.Passport })),
   Profile: () => import("./screens/profile/Profile").then((m) => ({ default: m.Profile })),
+  Person: () => import("./screens/person/Person").then((m) => ({ default: m.Person })),
   Shop: () => import("./screens/Shop").then((m) => ({ default: m.Shop })),
   Stats: () => import("./screens/Stats").then((m) => ({ default: m.Stats })),
   Studio: () => import("./screens/Studio").then((m) => ({ default: m.Studio })),
@@ -55,6 +56,7 @@ const Invite = lazy(screenLoaders.Invite);
 const MapScreen = lazy(screenLoaders.MapScreen);
 const Passport = lazy(screenLoaders.Passport);
 const Profile = lazy(screenLoaders.Profile);
+const Person = lazy(screenLoaders.Person);
 const Shop = lazy(screenLoaders.Shop);
 const Stats = lazy(screenLoaders.Stats);
 const Studio = lazy(screenLoaders.Studio);
@@ -184,6 +186,8 @@ function current(route: ReturnType<typeof useNavigation>["route"]) {
       return <ShareCard target={route.target} shopName={route.shopName} />;
     case "profile":
       return <Profile />;
+    case "person":
+      return <Person key={route.id} id={route.id} />;
     case "studio":
       return <Studio />;
     case "invite":

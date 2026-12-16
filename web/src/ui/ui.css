@@ -583,3 +583,12 @@
 .chip--tappable:active {
   background: var(--sunken);
 }
+
+/* An @handle that opens that person's page. */
+.handle-link {
+  display: inline;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 30%, transparent);
+  text-underline-offset: 2px;
+}

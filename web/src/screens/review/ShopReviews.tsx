@@ -6,6 +6,7 @@ import type { CheckIn, Review, ReviewFilter, ReviewSummary, ReviewTag } from "@/
 import { useAuth } from "@/auth/AuthProvider";
 import { filterByTag } from "@/data/cafeFilters";
 import { doodleSeedFor, doodleTraitsFor } from "@/data/me";
+import { useOpenPerson } from "@/data/people";
 import { useRecentCheckIns, useReviewSummary, useReviews } from "@/data/queries";
 import { drinkLabel, reviewDate } from "@/data/reviews";
 import { Doodle } from "@/design/doodle/Doodle";
@@ -204,16 +205,29 @@ function ScoreCard({ summary }: { summary: ReviewSummary }) {
 
 function ReviewCard({ review }: { review: Review }) {
   const { t, language } = useI18n();
+  const openPerson = useOpenPerson();
   const findByTag = useFindByTag();
   const { user } = review;
   return (
     <li className="card review">
       <div className="review__head">
-        <Doodle seed={doodleSeedFor(user)} traits={doodleTraitsFor(user)} mood="awake" size={36} crop="top" decorative />
+        <button
+          type="button"
+          className="review__person"
+          aria-label={t("person.open", { handle: user.handle })}
+          onClick={() => openPerson(user)}
+        >
+          <Doodle seed={doodleSeedFor(user)} traits={doodleTraitsFor(user)} mood="awake" size={36} crop="top" decorative />
+        </button>
         <div className="review__who">
-          <span className="review__name">{user.display_name || `@${user.handle}`}</span>
+          <button type="button" className="review__name" onClick={() => openPerson(user)}>
+            {user.display_name || `@${user.handle}`}
+          </button>
           <span className="muted review__meta">
-            @{user.handle} · {reviewDate(review.occurred_at, t, language)}
+            <button type="button" className="handle-link review__handle" onClick={() => openPerson(user)}>
+              @{user.handle}
+            </button>{" "}
+            · {reviewDate(review.occurred_at, t, language)}
           </span>
         </div>
         <ReportMenu review={review} />

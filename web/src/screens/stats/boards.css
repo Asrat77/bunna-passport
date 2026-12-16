@@ -164,3 +164,23 @@
   color: var(--muted);
   text-align: center;
 }
+
+/* A board row's picture and name, opening that person's page. */
+.board-row__open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  text-align: left;
+}
+
+.podium__open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}

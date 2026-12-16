@@ -5,12 +5,12 @@ import { useMemo, useState } from "react";
 import { api } from "@/api/client";
 import { REACTION_KINDS, type FeedItem, type Friend, type ReactionKind, type Reactions, type ReceivedReaction } from "@/api/types";
 import { doodleSeedFor, doodleTraitsFor } from "@/data/me";
+import { useCoffeeDayLabel, useOpenPerson } from "@/data/people";
 import { guessReactions } from "@/data/reactions";
 import { drinkLabel } from "@/data/reviews";
 import { useFeed, useFriends, useInvite, usePassport, useReceivedReactions } from "@/data/queries";
 import { Doodle } from "@/design/doodle/Doodle";
 import { useI18n } from "@/i18n/context";
-import { addisCoffeeDay, shiftDay } from "@/lib/coffeeDay";
 import { shareInviteLink } from "@/lib/invite";
 import { useNavigation } from "@/nav/Navigation";
 import { hapticSelection, hapticSuccess } from "@/telegram/haptics";
@@ -161,24 +161,8 @@ function InviteCard() {
   );
 }
 
-/** Day labels from the coffee day the server sends, in Addis time. */
-function useDayLabel() {
-  const { t, language } = useI18n();
-  return (day: string) => {
-    const today = addisCoffeeDay(new Date());
-    if (day === today) return t("friends.today");
-    if (day === shiftDay(today, -1)) return t("friends.yesterday");
-    return new Date(`${day}T12:00:00Z`).toLocaleDateString(language === "am" ? "am-ET" : "en-GB", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-      timeZone: "UTC",
-    });
-  };
-}
-
 function FeedDays({ items }: { items: FeedItem[] }) {
-  const label = useDayLabel();
+  const label = useCoffeeDayLabel();
   const days = useMemo(() => {
     const groups: { day: string; items: FeedItem[] }[] = [];
     for (const item of items) {
@@ -212,13 +196,16 @@ function FeedRow({ item }: { item: FeedItem }) {
   const area = language === "am" ? item.shop.neighborhood.name_am : item.shop.neighborhood.name;
   const extras = [item.drink ? drinkLabel(item.drink, t) : null, item.rating ? "★".repeat(item.rating) : null].filter(Boolean).join(" · ");
 
+  // The row opens the café; the picture and the handle sit above it and
+  // open the person, so neither button holds the other.
   return (
     <li className="feed-item">
-      <button type="button" className="feed-row" onClick={() => push({ name: "shop", id: item.shop.id })}>
-        <FriendDoodle friend={item.user} size={40} />
+      <div className="feed-row">
+        <button type="button" className="feed-row__cover" aria-label={shop} onClick={() => push({ name: "shop", id: item.shop.id })} />
+        <PersonButton friend={item.user} size={40} />
         <span className="feed-row__text">
           <span className="feed-row__line">
-            <strong>@{item.user.handle}</strong> {t(item.stamp_earned ? "friends.stamped" : "friends.visited", { shop })}
+            <HandleButton friend={item.user} /> {t(item.stamp_earned ? "friends.stamped" : "friends.visited", { shop })}
           </span>
           <span className="feed-row__meta muted">
             {area}
@@ -227,7 +214,7 @@ function FeedRow({ item }: { item: FeedItem }) {
           {item.note ? <span className="feed-row__note">“{item.note}”</span> : null}
         </span>
         {item.stamp_earned ? <span className="feed-row__badge mono">{t(`level.${item.stamp_level ?? "bronze"}`)}</span> : null}
-      </button>
+      </div>
       <ReactionBar item={item} />
     </li>
   );
@@ -316,18 +303,24 @@ function ReceivedReactions() {
       <ul className="card feed-rows">
         {shown.map((reaction: ReceivedReaction) => (
           <li key={reaction.id}>
-            <button type="button" className="feed-row feed-row--static" onClick={() => push({ name: "shop", id: reaction.check_in.shop.id })}>
-              <FriendDoodle friend={reaction.user} size={32} />
+            <div className="feed-row feed-row--static">
+              <button
+                type="button"
+                className="feed-row__cover"
+                aria-label={language === "am" ? reaction.check_in.shop.name_am : reaction.check_in.shop.name}
+                onClick={() => push({ name: "shop", id: reaction.check_in.shop.id })}
+              />
+              <PersonButton friend={reaction.user} size={32} />
               <span className="feed-row__text">
                 <span className="feed-row__line">
-                  <strong>@{reaction.user.handle}</strong>{" "}
+                  <HandleButton friend={reaction.user} />{" "}
                   {t("friends.reactedTo", {
                     emoji: REACTION_EMOJI[reaction.kind],
                     shop: language === "am" ? reaction.check_in.shop.name_am : reaction.check_in.shop.name,
                   })}
                 </span>
               </span>
-            </button>
+            </div>
           </li>
         ))}
       </ul>
@@ -342,6 +335,7 @@ function ReceivedReactions() {
 
 function FriendList({ friends }: { friends: Friend[] }) {
   const { t } = useI18n();
+  const openPerson = useOpenPerson();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState<number | null>(null);
   const remove = useMutation({
@@ -362,15 +356,17 @@ function FriendList({ friends }: { friends: Friend[] }) {
       <ul className="card board-rows">
         {friends.map((friend) => (
           <li key={friend.id} className="board-row">
-            <FriendDoodle friend={friend} size={36} />
-            <span className="board-row__who">
-              <span className="board-row__handle">@{friend.handle}</span>
-              <span className="board-row__note">
-                {confirming === friend.id
-                  ? t("friends.removeConfirm", { handle: friend.handle })
-                  : `${cupNote(friend, t)} · ${t("friends.stamps", { count: friend.stamps_count })}`}
+            <button type="button" className="board-row__open" onClick={() => openPerson(friend)}>
+              <FriendDoodle friend={friend} size={36} />
+              <span className="board-row__who">
+                <span className="board-row__handle">@{friend.handle}</span>
+                <span className="board-row__note">
+                  {confirming === friend.id
+                    ? t("friends.removeConfirm", { handle: friend.handle })
+                    : `${cupNote(friend, t)} · ${t("friends.stamps", { count: friend.stamps_count })}`}
+                </span>
               </span>
-            </span>
+            </button>
             {confirming === friend.id ? (
               <span className="friend-list__confirm">
                 <button type="button" className="pill-button" onClick={() => setConfirming(null)}>
@@ -409,4 +405,25 @@ export function FriendDoodle({ friend, size }: { friend: Friend; size: number })
   const label =
     friend.had_cup_today === null ? t("doodle.other", { handle }) : t(awake ? "doodle.otherAwake" : "doodle.otherSleepy", { handle });
   return <Doodle seed={doodleSeedFor(friend)} traits={doodleTraitsFor(friend)} mood={awake ? "awake" : "sleepy"} size={size} label={label} />;
+}
+
+/** A friend's picture that opens their page. */
+function PersonButton({ friend, size }: { friend: Friend; size: number }) {
+  const { t } = useI18n();
+  const openPerson = useOpenPerson();
+  return (
+    <button type="button" className="feed-row__person" aria-label={t("person.open", { handle: friend.handle })} onClick={() => openPerson(friend)}>
+      <FriendDoodle friend={friend} size={size} />
+    </button>
+  );
+}
+
+/** A friend's @handle that opens their page. */
+function HandleButton({ friend }: { friend: Friend }) {
+  const openPerson = useOpenPerson();
+  return (
+    <button type="button" className="handle-link" onClick={() => openPerson(friend)}>
+      @{friend.handle}
+    </button>
+  );
 }

@@ -428,3 +428,21 @@
 button.review__tag:active {
   color: var(--ink);
 }
+
+/* The reviewer's picture, name and handle open their page. */
+.review .review__person {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.review button.review__name {
+  display: block;
+  max-width: 100%;
+  text-align: left;
+}
+
+.review .review__handle {
+  font-weight: inherit;
+}
