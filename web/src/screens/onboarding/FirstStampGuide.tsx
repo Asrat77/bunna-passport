@@ -5,7 +5,7 @@ import { useCatalog, usePassport } from "@/data/queries";
 import { useI18n } from "@/i18n/context";
 import { formatMeters } from "@/lib/distance";
 import { readInviter } from "@/lib/invite";
-import { useLocation } from "@/location/LocationProvider";
+import { locationFailed, useLocation } from "@/location/LocationProvider";
 import { useNavigation } from "@/nav/Navigation";
 import { onDesktopTelegram } from "@/telegram/platform";
 import { readFlag, writeFlag } from "@/telegram/storage";
@@ -50,7 +50,7 @@ export function FirstStampGuide() {
     setHidden(true);
     void writeFlag(HIDDEN, "1");
   };
-  const blocked = location.status === "denied" || location.status === "unavailable";
+  const blocked = locationFailed(location.status);
 
   return (
     <section className="card first-stamp" data-tour="firstStamp" aria-labelledby="first-stamp-title">
@@ -86,7 +86,13 @@ export function FirstStampGuide() {
           {desktop ? (
             <p className="first-stamp__note">{t("checkin.needsPhone")}</p>
           ) : blocked ? (
-            <p className="first-stamp__note">{t(location.status === "denied" ? "checkin.locationDenied" : "checkin.locationUnavailable")}</p>
+            <p className="first-stamp__note">{t(
+                location.status === "denied"
+                  ? "checkin.locationDenied"
+                  : location.status === "timeout"
+                    ? "checkin.locationTimeout"
+                    : "checkin.locationUnavailable",
+              )}</p>
           ) : null}
           <div className="first-stamp__actions">
             <button
