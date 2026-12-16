@@ -25,7 +25,7 @@ import { Icon } from "@/ui/Icon";
 import { useObjectUrl } from "./checkin/CheckIn";
 import { ReviewComposer } from "./review/ReviewComposer";
 import { coordinates, visaNumber } from "./shop/VisaHero";
-import { showFriendsNext } from "./Stats";
+import { showFriendsNext } from "./stats/nextSection";
 import "./ceremony.css";
 
 /** Skippable from 0.8 s; everything has landed by about 1.6 s (DESIGN.md §6.2). */

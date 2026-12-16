@@ -833,6 +833,7 @@ export const miniappEn = {
   "streak.bestNow": "Your longest run yet.",
   "streak.keepGoing": "A cup by Sunday makes it {count} coffee weeks.",
   "streak.keepGoing.one": "A cup by Sunday makes it {count} coffee week.",
+  "streak.seeNumbers": "See your streaks in Stats",
   // Reviews
   "drink.macchiato": "Macchiato",
   "drink.buna": "Buna",
@@ -1716,6 +1717,7 @@ export const miniappAm: Record<MiniappKey, string> = {
   "streak.bestNow": "እስካሁን ረጅሙ ተከታታይዎ ነው።",
   "streak.keepGoing": "እስከ እሁድ አንድ ስኒ {count} የቡና ሳምንታት ያደርገዋል።",
   "streak.keepGoing.one": "እስከ እሁድ አንድ ስኒ {count} የቡና ሳምንት ያደርገዋል።",
+  "streak.seeNumbers": "ተከታታይነትዎን በቁጥሮች ይመልከቱ",
   // Reviews
   "drink.macchiato": "ማኪያቶ",
   "drink.buna": "ቡና",

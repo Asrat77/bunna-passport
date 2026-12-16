@@ -456,3 +456,14 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+/* The streak line opens your numbers in Stats. */
+button.streak-line {
+  min-height: 32px;
+  text-align: left;
+}
+
+.streak-line__go {
+  display: inline-flex;
+  color: var(--faint);
+}
