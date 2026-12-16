@@ -28,6 +28,7 @@ module Api::V1::Rendering
         had_cup_today: user.had_cup_today?,
         shares_cup_status: user.shares_cup_status,
         shares_visits: user.shares_visits,
+        shares_highlights: user.shares_highlights,
         daily_nudges: user.daily_nudges,
         friend_updates: user.friend_updates,
         language: user.language,

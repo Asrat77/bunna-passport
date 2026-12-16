@@ -291,6 +291,7 @@ export const api = {
     avatar_traits?: AvatarTraits | null;
     shares_cup_status?: boolean;
     shares_visits?: boolean;
+    shares_highlights?: boolean;
     daily_nudges?: boolean;
     friend_updates?: boolean;
     language?: Language;

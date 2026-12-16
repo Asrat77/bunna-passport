@@ -57,6 +57,28 @@ class Api::V1::PeopleTest < ActionDispatch::IntegrationTest
     assert_equal 1, response_json.dig("data", "activity", "items").size
   end
 
+  test "coffee favorites show until the person turns them off" do
+    CheckIn.record!(user: @person, shop: shops(:bole), idempotency_key: SecureRandom.uuid, drink: "Macchiato",
+      latitude: shops(:bole).latitude, longitude: shops(:bole).longitude, accuracy_meters: 10)
+
+    get api_v1_person_path(@person), headers: bearer_headers(@viewer), as: :json
+    highlights = response_json.dig("data", "highlights")
+    assert_equal shops(:bole).id, highlights.dig("favorite_cafe", "shop", "id")
+    assert_equal "Macchiato", highlights.dig("favorite_drink", "name")
+    assert_equal shops(:bole).neighborhood_id, highlights.dig("top_area", "id")
+    assert_equal 1, highlights["current_weeks"]
+    assert_equal true, highlights["shared"]
+
+    patch api_v1_profile_path, params: { profile: { shares_highlights: false } }, headers: bearer_headers(@person), as: :json
+    assert_equal false, response_json.dig("data", "shares_highlights")
+
+    get api_v1_person_path(@person), headers: bearer_headers(@viewer), as: :json
+    assert_nil response_json.dig("data", "highlights")
+
+    get api_v1_person_path(@person), headers: bearer_headers(@person), as: :json
+    assert_equal false, response_json.dig("data", "highlights", "shared")
+  end
+
   test "a hidden review says nothing on the profile" do
     check_in = visit(@person, at: 3.days.ago, rating: 1, note: "rude")
     check_in.update_columns(review_hidden_at: Time.current)

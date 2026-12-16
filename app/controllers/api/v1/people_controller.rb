@@ -9,7 +9,8 @@ class Api::V1::PeopleController < Api::V1::BaseController
   # Recent activity follows the feed's rules. Friends see the last month of
   # verified visits; anyone else sees only public reviews from before today's
   # coffee day, so a profile can't say where someone is right now. Someone who
-  # turned off visit sharing shows none to anyone but themselves.
+  # turned off visit sharing shows none to anyone but themselves, and the
+  # favorites card (shares_highlights) has its own switch.
   def show
     person = User.find(params[:id])
     relationship = relationship_to(person)
@@ -21,6 +22,7 @@ class Api::V1::PeopleController < Api::V1::BaseController
         joined_on: person.created_at.in_time_zone(User::COFFEE_DAY_ZONE).to_date.beginning_of_month.iso8601,
         relationship: relationship,
         badges: earned_badges(person),
+        highlights: highlights_json(person, relationship),
         activity: activity_json(person, relationship)
       )
     )
@@ -40,6 +42,14 @@ class Api::V1::PeopleController < Api::V1::BaseController
       Badge.where(id: awarded.keys).in_display_order.map do |badge|
         badge_json(badge, earned_at: awarded[badge.id].earned_at).except(:challenge)
       end
+    end
+
+    # Favorites and habits, or nil once someone has turned them off. You
+    # always see your own, with whether others do.
+    def highlights_json(person, relationship)
+      return nil if relationship != "self" && !person.shares_highlights?
+
+      Stats::Personal.new(person).highlights.merge(shared: person.shares_highlights?)
     end
 
     def activity_json(person, relationship)

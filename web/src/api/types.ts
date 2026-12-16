@@ -35,6 +35,8 @@ export type User = {
   shares_cup_status: boolean;
   /** Whether friends see this person's verified visits in their feed. */
   shares_visits: boolean;
+  /** Whether other people see your coffee favorites on your profile page. */
+  shares_highlights: boolean;
   /** Whether the bot sends the afternoon "had a cup?" nudge. */
   daily_nudges: boolean;
   /** Whether the bot sends the evening round-up of friends' stamps and reactions. */
@@ -469,6 +471,20 @@ export type PersonActivity = {
   tags: string[];
 };
 
+export type PersonHighlights = {
+  favorite_cafe: { shop: { id: OpaqueId; name: string; name_am: string | null }; cups: number; level: StampLevel } | null;
+  favorite_drink: { name: string; cups: number } | null;
+  top_area: { id: OpaqueId; name: string; name_am: string | null; cups: number } | null;
+  current_weeks: number;
+  longest_weeks: number;
+  coffee_days: number;
+  areas: number;
+  stamp_levels: Record<StampLevel, number>;
+  average_rating: number | null;
+  /** Whether other people see these; only matters on your own page. */
+  shared: boolean;
+};
+
 /**
  * GET /people/:id, the page a handle opens. Friends (and you) see the
  * month's visits; anyone else sees reviews from before today; "hidden" when
@@ -480,6 +496,8 @@ export type Person = Friend & {
   joined_on: string;
   relationship: "self" | "friend" | "none";
   badges: Badge[];
+  /** Coffee favorites, or null when they turned them off. */
+  highlights: PersonHighlights | null;
   activity: { kind: "visits" | "reviews" | "hidden"; items: PersonActivity[] };
 };
 

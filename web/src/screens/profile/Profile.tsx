@@ -47,6 +47,11 @@ export function Profile() {
           <Icon path={phPencilSimple} size={16} />
           {t("passport.editDoodle")}
         </button>
+        {profile ? (
+          <button type="button" className="link-button" onClick={() => push({ name: "person", id: profile.id })}>
+            {t("profile.viewPublic")}
+          </button>
+        ) : null}
       </header>
 
       <Settings profile={profile} />
@@ -62,12 +67,13 @@ function Settings({ profile }: { profile: User | undefined }) {
   const queryClient = useQueryClient();
   const [saving, setSaving] = useState(false);
 
-  async function toggleSharing(change: { shares_cup_status: boolean } | { shares_visits: boolean }) {
+  async function toggleSharing(change: { shares_cup_status: boolean } | { shares_visits: boolean } | { shares_highlights: boolean }) {
     setSaving(true);
     try {
       const { data } = await api.updateProfile(change);
       queryClient.setQueryData(["profile"], data);
       void queryClient.invalidateQueries({ queryKey: ["leaderboard"] });
+      void queryClient.invalidateQueries({ queryKey: ["person"] });
     } finally {
       setSaving(false);
     }
@@ -125,6 +131,21 @@ function Settings({ profile }: { profile: User | undefined }) {
             checked={profile.shares_visits}
             disabled={saving}
             onChange={(event) => void toggleSharing({ shares_visits: event.target.checked })}
+          />
+        </label>
+      ) : null}
+      {profile ? (
+        <label className="settings__row settings__toggle">
+          <span className="settings__text">
+            {t("passport.shareHighlights")}
+            <span className="muted">{t("passport.shareHighlightsHint")}</span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={profile.shares_highlights}
+            disabled={saving}
+            onChange={(event) => void toggleSharing({ shares_highlights: event.target.checked })}
           />
         </label>
       ) : null}

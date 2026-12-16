@@ -1,15 +1,20 @@
 import { ApiRequestError } from "@/api/errors";
 import type { Badge, OpaqueId, Person as PersonData, PersonActivity, ReviewTag } from "@/api/types";
+import type { StampLevel } from "@/design/seal/levels";
 import { badgeText } from "@/data/badges";
 import { doodleSeedFor, doodleTraitsFor } from "@/data/me";
 import { useCoffeeDayLabel, usePerson } from "@/data/people";
 import { drinkLabel } from "@/data/reviews";
 import { BadgeMark } from "@/design/badge/BadgeMark";
 import { Doodle } from "@/design/doodle/Doodle";
+import { Sheet } from "@/design/paper/Sheet";
+import { Seal } from "@/design/seal/Seal";
 import { useI18n } from "@/i18n/context";
 import { useNavigation } from "@/nav/Navigation";
 import { BackControl } from "@/telegram/buttons";
-import { StatStrip } from "@/ui/StatStrip";
+import { Icon } from "@/ui/Icon";
+import { phCaretRight, phCoffee, phCoffeeBean, phCompass, phFire, phMapPin } from "@/ui/icons";
+import "../passport/passport.css";
 import "./person.css";
 
 /**
@@ -45,6 +50,22 @@ export function Person({ id }: { id: OpaqueId }) {
 }
 
 function PersonBody({ person }: { person: PersonData }) {
+  return (
+    <>
+      <HolderSheet person={person} />
+      {person.relationship === "self" ? <SelfNote person={person} /> : null}
+      <Favorites person={person} />
+      {person.badges.length > 0 ? <Badges badges={person.badges} /> : null}
+      <Activity person={person} />
+    </>
+  );
+}
+
+/**
+ * Their passport's photo page, the same paper as your own: picture in the
+ * frame, details as printed fields, stamps and cups as two tallies.
+ */
+function HolderSheet({ person }: { person: PersonData }) {
   const { t, language } = useI18n();
   const handle = `@${person.handle}`;
   const awake = person.had_cup_today === true;
@@ -53,29 +74,188 @@ function PersonBody({ person }: { person: PersonData }) {
   const since = new Intl.DateTimeFormat(language === "am" ? "am-ET" : "en-GB", { month: "short", year: "numeric", timeZone: "UTC" }).format(
     new Date(`${person.joined_on}T12:00:00Z`),
   );
+  const number = String(person.id % 1_000_000).padStart(6, "0");
+  const favorite = person.highlights?.favorite_cafe ?? null;
+  const area = person.highlights?.top_area ?? null;
+  const weeks = person.highlights?.current_weeks ?? null;
 
   return (
-    <>
-      <header className="person__header">
-        <Doodle seed={doodleSeedFor(person)} traits={doodleTraitsFor(person)} mood={awake ? "awake" : "sleepy"} size={96} label={label} />
-        <h1 className="person__name">{person.display_name || handle}</h1>
-        <span className="person__handle">
-          {t("passport.handleLine", { handle: person.handle, trust: t(`trust.${person.trust_level}`), date: since })}
-        </span>
-        {person.relationship === "friend" ? <span className="person__friend">{t("person.friend")}</span> : null}
-      </header>
+    <Sheet
+      as="header"
+      className="holder person-holder"
+      seed={`holder:${person.id}`}
+      height={300}
+      label={t("person.holderLabel", { handle: person.handle })}
+      watermark={area?.name_am || "ቡና"}
+      rosette={{ x: 300, y: 104, radius: 40 }}
+      top={[t("passport.holderTitle"), `Nº ${number}`]}
+    >
+      <div className="holder__id">
+        <div className="holder__photo">
+          <span className="holder__frame">
+            <Doodle seed={doodleSeedFor(person)} traits={doodleTraitsFor(person)} mood={awake ? "awake" : "sleepy"} size={84} label={label} />
+          </span>
+          {person.relationship === "friend" ? <span className="person__friend">{t("person.friend")}</span> : null}
+        </div>
+        <dl className="fields holder__fields">
+          <div className="field holder__name">
+            <dt>{t("passport.holderName")}</dt>
+            <dd>{person.display_name || handle}</dd>
+          </div>
+          <div className="field">
+            <dt>{t("passport.holderHandle")}</dt>
+            <dd>{handle}</dd>
+          </div>
+          <div className="field">
+            <dt>{t("passport.holderStanding")}</dt>
+            <dd>{t(`trust.${person.trust_level}`)}</dd>
+          </div>
+          <div className="field">
+            <dt>{t("passport.holderSince")}</dt>
+            <dd className="mono">{since}</dd>
+          </div>
+        </dl>
+      </div>
 
-      <StatStrip
-        stats={[
-          { value: person.stamps_count, label: t("passport.stamps") },
-          { value: person.verified_check_ins_count, label: t("passport.cups") },
-          { value: person.badges.length, label: t("person.badges") },
-        ]}
-      />
+      <div className="holder__tallies">
+        <div className="tally tally--stamps">
+          <span className="tally__label">{t("passport.stamps")}</span>
+          <span className="tally__row">
+            <span className="tally__value mono">{person.stamps_count}</span>
+            {favorite ? (
+              <span className="seal-stack" aria-hidden="true">
+                <Seal name={favorite.shop.name} level={favorite.level} size={22} decorative />
+              </span>
+            ) : null}
+          </span>
+          <span className="tally__foot">{t("passport.differentCafes")}</span>
+        </div>
+        <div className="tally tally--cups">
+          <span className="tally__label">{t("passport.cups")}</span>
+          <span className="tally__row">
+            <span className="tally__value mono">{person.verified_check_ins_count}</span>
+            <span className="tally__flame" aria-hidden="true">
+              <Icon path={phFire} size={18} />
+            </span>
+          </span>
+          <span className="tally__foot">
+            {weeks === null
+              ? t("person.badgesCount", { count: person.badges.length })
+              : weeks === 0
+                ? t("passport.noStreak")
+                : weeks === 1
+                  ? t("passport.coffeeWeekOne")
+                  : t("passport.coffeeWeeks", { count: weeks })}
+          </span>
+        </div>
+      </div>
+    </Sheet>
+  );
+}
 
-      {person.badges.length > 0 ? <Badges badges={person.badges} /> : null}
-      <Activity person={person} />
-    </>
+/** Favorite café, usual order, favorite area and habits, when they share them. */
+function Favorites({ person }: { person: PersonData }) {
+  const { t, language } = useI18n();
+  const { push } = useNavigation();
+  const h = person.highlights;
+  const heading = (
+    <h2 id="person-favorites" className="section-title">
+      {t("person.favoritesTitle")}
+    </h2>
+  );
+
+  if (!h) {
+    return (
+      <section className="person__section" aria-labelledby="person-favorites">
+        {heading}
+        <p className="notice">{t("person.favoritesHidden", { handle: person.handle })}</p>
+      </section>
+    );
+  }
+
+  const name = (place: { name: string; name_am: string | null }) => (language === "am" && place.name_am ? place.name_am : place.name);
+  const levels = (Object.entries(h.stamp_levels) as [StampLevel, number][]).filter(([, count]) => count > 0).reverse();
+  const empty = !h.favorite_cafe && !h.favorite_drink && !h.top_area;
+
+  return (
+    <section className="person__section" aria-labelledby="person-favorites">
+      {heading}
+      {empty ? (
+        <p className="notice">{t("person.noFavorites")}</p>
+      ) : (
+        <>
+          {h.favorite_cafe ? (
+            <button type="button" className="card person-fav" onClick={() => push({ name: "shop", id: h.favorite_cafe!.shop.id })}>
+              <Seal name={h.favorite_cafe.shop.name} level={h.favorite_cafe.level} size={56} decorative />
+              <span className="person-fav__text">
+                <span className="eyebrow">{t("person.favCafe")}</span>
+                <span className="person-fav__name">{name(h.favorite_cafe.shop)}</span>
+                <span className="muted person-fav__note">
+                  {t("stats.regularNote", { count: h.favorite_cafe.cups, level: t(`level.${h.favorite_cafe.level}`) })}
+                </span>
+              </span>
+              <Icon path={phCaretRight} size={18} />
+            </button>
+          ) : null}
+          <ul className="card person-facts">
+            {h.favorite_drink ? (
+              <Fact icon={phCoffee} label={t("person.favDrink")} value={drinkLabel(h.favorite_drink.name, t)} note={t("stats.cupsCount", { count: h.favorite_drink.cups })} />
+            ) : null}
+            {h.top_area ? (
+              <Fact icon={phMapPin} label={t("person.topArea")} value={name(h.top_area)} note={t("stats.cupsCount", { count: h.top_area.cups })} />
+            ) : null}
+            <Fact
+              icon={phFire}
+              label={t("person.weeks")}
+              value={t("person.weeksValue", { current: h.current_weeks, best: h.longest_weeks })}
+            />
+            <Fact
+              icon={phCompass}
+              label={t("person.explored")}
+              value={t("person.exploredValue", { count: h.areas, days: h.coffee_days })}
+            />
+            {h.average_rating !== null ? (
+              <Fact icon={phCoffeeBean} label={t("person.rates")} value={t("person.ratesValue", { rating: h.average_rating.toFixed(1) })} />
+            ) : null}
+          </ul>
+          {levels.length > 0 ? (
+            <ul className="person-levels" aria-label={t("person.stampShelf")}>
+              {levels.map(([level, count]) => (
+                <li key={level} className={`person-levels__item person-levels__item--${level}`}>
+                  <span className="mono">{count}</span> {t(`level.${level}`)}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </>
+      )}
+    </section>
+  );
+}
+
+/** On your own public page: what it is, and whether others see your favorites. */
+function SelfNote({ person }: { person: PersonData }) {
+  const { t } = useI18n();
+  return (
+    <p className="notice person__self">
+      {t("person.selfNote")}
+      {person.highlights && !person.highlights.shared ? ` ${t("person.selfHidden")}` : ""}
+    </p>
+  );
+}
+
+function Fact({ icon, label, value, note }: { icon: string; label: string; value: string; note?: string }) {
+  return (
+    <li className="person-fact">
+      <span className="person-fact__icon" aria-hidden="true">
+        <Icon path={icon} size={18} />
+      </span>
+      <span className="person-fact__label muted">{label}</span>
+      <span className="person-fact__value">
+        {value}
+        {note ? <span className="muted person-fact__note"> · {note}</span> : null}
+      </span>
+    </li>
   );
 }
 
