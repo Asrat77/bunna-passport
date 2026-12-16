@@ -1,8 +1,9 @@
 require "open3"
 
 # The image a user shares after a check-in: their passport stamp for the shop
-# on cream passport paper, their profile picture "after coffee", and the wordmark. It
-# carries no name, handle, time of day or coordinates (see the share card plan).
+# on cream passport paper, their profile picture "after coffee" under their
+# first name, and the wordmark. It carries no time of day or coordinates (see
+# the share card plan), and with the picture hidden, no name either.
 #
 # Two sizes from one layout: a 4:5 post for chats and feeds, and a 9:16 story
 # for Telegram, Instagram and TikTok stories. Rendered by librsvg's
@@ -15,7 +16,9 @@ class ShareCard
   # Bump when the layout or the fonts change, so stored cards are drawn
   # again on their next share. 2: redraw cards stored while the fonts were
   # WOFF, which drew every Amharic letter as a box in production.
-  VERSION = 2
+  # 3: the picture's label names the person ("Fitsum, after coffee") in
+  # their app language instead of "You, after coffee".
+  VERSION = 3
 
   # Fingerprint of vendor/fonts/share_card. Cards are kept (ShareImage,
   # InviteCard's cache), so a font change only shows on old cards after a
@@ -35,14 +38,38 @@ class ShareCard
   INK = "#341B11".freeze
   MUTED = "#6B5A4C".freeze
 
-  attr_reader :check_in, :format
+  LANGUAGES = %w[en am].freeze
 
-  def initialize(check_in, format: "post", doodle: true)
+  # Longer first names are cut, so the label fits on the picture's card.
+  NAME_LIMIT = 14
+
+  attr_reader :check_in, :format, :language
+
+  def initialize(check_in, format: "post", doodle: true, language: "en")
     raise ArgumentError, "unknown share card format #{format.inspect}" unless FORMATS.key?(format.to_s)
 
     @check_in = check_in
     @format = format.to_s
     @doodle = doodle
+    @language = LANGUAGES.include?(language.to_s) ? language.to_s : "en"
+  end
+
+  # This stamp's place in the user's passport: 12 means their twelfth shop.
+  def stamp_number
+    earned = user.stamps.find_by(shop: shop)&.earned_at || check_in.occurred_at
+    user.stamps.where(earned_at: ..earned).count.clamp(1..)
+  end
+
+  # The label under the profile picture: "Fitsum, after coffee". Friends
+  # seeing a story know who it is, which "You" never told them.
+  def doodle_label
+    language == "am" ? "#{first_name}፣ ከቡና በኋላ" : "#{first_name}, after coffee"
+  end
+
+  # Changes whenever the picture on the card would: a new face, name or
+  # language. A stored card is drawn again when it does.
+  def doodle_digest
+    Digest::SHA256.hexdigest([ user.avatar_digest, doodle_label ].join(":"))[0, 16]
   end
 
   def width = layout[:width]
@@ -102,12 +129,6 @@ class ShareCard
       "#{shop.neighborhood.name.upcase} · #{shop.neighborhood.name_am}"
     end
 
-    # This stamp's place in the user's passport: 12 means their twelfth shop.
-    def stamp_number
-      earned = user.stamps.find_by(shop: shop)&.earned_at || check_in.occurred_at
-      user.stamps.where(earned_at: ..earned).count.clamp(1..)
-    end
-
     def stamp
       size = layout[:stamp_size]
       scale = size.fdiv(ShareCard::InkStamp::VIEWBOX)
@@ -124,7 +145,21 @@ class ShareCard
       SVG
     end
 
-    # The user's profile picture, awake, on a small tilted card: "You, after coffee".
+    # The first word of the display name ("Fitsum" from "Fitsum G/anania"),
+    # or the @handle when there's no name to use.
+    def first_name
+      name = user.display_name.to_s.split.first.to_s
+      name = "@#{user.handle}" if name.blank?
+      name.length > NAME_LIMIT ? "#{name.first(NAME_LIMIT - 1)}…" : name
+    end
+
+    # Bold 26px fits about 20 characters across the picture's card; longer
+    # labels get smaller type rather than running off its edges.
+    def doodle_label_size
+      [ 26, (26 * 20.0 / doodle_label.length).floor ].min.clamp(18..)
+    end
+
+    # The user's profile picture, awake, on a small tilted card: "Fitsum, after coffee".
     def doodle
       return "" unless @doodle
 
@@ -136,7 +171,7 @@ class ShareCard
           <g transform="translate(25 24) scale(2.3)">
             #{face.to_svg}
           </g>
-          <text x="140" y="306" text-anchor="middle" font-family="Geist, sans-serif" font-weight="700" font-size="26" fill="#{INK}">You, after coffee</text>
+          <text x="140" y="306" text-anchor="middle" font-family="Geist, Noto Sans Ethiopic, sans-serif" font-weight="700" font-size="#{doodle_label_size}" fill="#{INK}">#{escape(doodle_label)}</text>
         </g>
       SVG
     end

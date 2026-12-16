@@ -37,11 +37,50 @@ class ShareCardTest < ActiveSupport::TestCase
     assert_not_includes ShareCard.new(@check_in, doodle: false).to_svg, face[:head]
   end
 
-  test "never prints the user's name, handle or the time of day" do
+  test "names the person under their picture by first name only" do
+    @user.update!(display_name: "Fitsum G/anania")
+    svg = ShareCard.new(@check_in.reload, format: "story").to_svg
+
+    assert_includes svg, "Fitsum, after coffee"
+    assert_not_includes svg, "G/anania"
+    assert_not_includes svg, @user.handle
+    assert_not_includes svg, "You, after coffee"
+  end
+
+  test "writes the picture's label in Amharic for an Amharic app" do
+    @user.update!(display_name: "ፍጹም ገብረሐና")
+
+    assert_includes ShareCard.new(@check_in.reload, language: "am").to_svg, "ፍጹም፣ ከቡና በኋላ"
+    assert_includes ShareCard.new(@check_in, language: "fr").to_svg, "ፍጹም, after coffee"
+  end
+
+  test "cuts a long first name and shrinks the label to fit" do
+    @user.update!(display_name: "Wolderufaelmekonnen")
+    card = ShareCard.new(@check_in.reload)
+
+    assert_equal "Wolderufaelme…, after coffee", card.doodle_label
+    assert_includes card.to_svg, %(font-size="18")
+  end
+
+  test "a new name or language changes the picture's digest" do
+    english = ShareCard.new(@check_in).doodle_digest
+
+    assert_not_equal english, ShareCard.new(@check_in, language: "am").doodle_digest
+    @user.update!(display_name: "Meklit")
+    assert_not_equal english, ShareCard.new(@check_in.reload).doodle_digest
+  end
+
+  test "with the picture hidden, never prints the user's name, handle or the time of day" do
+    svg = ShareCard.new(@check_in, format: "story", doodle: false).to_svg
+
+    assert_not_includes svg, "Test"
+    assert_not_includes svg, @user.handle
+    assert_not_includes svg, @check_in.occurred_at.in_time_zone("Africa/Addis_Ababa").strftime("%H:%M")
+  end
+
+  test "never prints the time of day" do
     svg = ShareCard.new(@check_in, format: "story").to_svg
 
-    assert_not_includes svg, @user.display_name
-    assert_not_includes svg, @user.handle
     assert_not_includes svg, @check_in.occurred_at.in_time_zone("Africa/Addis_Ababa").strftime("%H:%M")
   end
 
