@@ -271,6 +271,10 @@ export type CheckInResult = CheckIn & {
 export type ShareCards = {
   check_in_id: OpaqueId;
   doodle: boolean;
+  /** This stamp's place in the passport: 3 for the third café. */
+  stamp_number: number;
+  /** https://t.me/<bot>, for the story caption and link; null without a bot. */
+  bot_url: string | null;
   /** 1080 × 1350, for chats and feeds. */
   post_url: string;
   /** 1080 × 1920, for Telegram, Instagram and TikTok stories. */
