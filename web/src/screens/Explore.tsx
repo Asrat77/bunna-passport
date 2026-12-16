@@ -9,7 +9,7 @@ import { useStampsByShop } from "@/data/stamps";
 import dither from "@/assets/dither-mocha-240.png";
 import { Doodle } from "@/design/doodle/Doodle";
 import { useI18n } from "@/i18n/context";
-import { useLocation } from "@/location/LocationProvider";
+import { locationFailed, useLocation } from "@/location/LocationProvider";
 import { useNavigation } from "@/nav/Navigation";
 import { useMochaChrome } from "@/telegram/mochaChrome";
 import { Dock } from "@/ui/Dock";
@@ -144,8 +144,15 @@ export function Explore() {
 
       {location.status === "desktop" ? (
         <p className="notice">{t("location.needsPhone")}</p>
-      ) : location.status === "denied" || location.status === "unavailable" ? (
+      ) : location.status === "denied" ? (
         <p className="notice">{t("explore.noLocation")}</p>
+      ) : locationFailed(location.status) && !location.fix ? (
+        <p className="notice">
+          {t("explore.locationFailed")}{" "}
+          <button type="button" className="link-button" onClick={() => void location.refresh()}>
+            {t("common.retry")}
+          </button>
+        </p>
       ) : null}
 
       {catalog.isPending ? (

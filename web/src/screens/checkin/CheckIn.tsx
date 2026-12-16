@@ -164,7 +164,13 @@ export function CheckIn({ shopId }: { shopId?: number }) {
           </div>
         ) : (
           <div className="notice notice--caution">
-            {t(location.status === "denied" ? "checkin.locationDenied" : "checkin.locationUnavailable")}
+            {t(
+              location.status === "denied"
+                ? "checkin.locationDenied"
+                : location.status === "timeout"
+                  ? "checkin.locationTimeout"
+                  : "checkin.locationUnavailable",
+            )}
             {location.status === "denied" ? (
               <button type="button" className="link-button" onClick={() => openLocationSettings()}>
                 {t("checkin.openSettings")}
