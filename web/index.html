@@ -5,9 +5,85 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <title>Bunna Passport</title>
+    <!--
+      A splash drawn from this file alone, so the screen shows Bunna the moment
+      the page arrives instead of staying blank while the app's scripts download
+      (seconds on a slow phone connection). React replaces it on its first render.
+      Colours are the light and Dark Roast surfaces from src/styles/tokens.css.
+    -->
+    <style>
+      html { background: #f6f0e6; }
+      body { margin: 0; }
+      .splash {
+        min-height: 100vh;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background: radial-gradient(140% 52% at 50% -6%, rgba(217, 154, 36, 0.42), rgba(217, 154, 36, 0) 72%), #f6f0e6;
+      }
+      .splash svg { stroke: #872f1d; }
+      .splash__dots { display: flex; gap: 10px; }
+      .splash i {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #872f1d;
+        opacity: 0.25;
+        animation: splash-pulse 1.2s ease-in-out infinite;
+      }
+      .splash i:nth-child(2) { animation-delay: 0.2s; }
+      .splash i:nth-child(3) { animation-delay: 0.4s; }
+      @keyframes splash-pulse { 50% { opacity: 1; } }
+      @media (prefers-color-scheme: dark) {
+        html { background: #0b0a09; }
+        .splash {
+          background: radial-gradient(140% 52% at 50% -6%, rgba(169, 80, 58, 0.34), rgba(169, 80, 58, 0) 72%), #0b0a09;
+        }
+        .splash svg { stroke: #a8a09a; }
+        .splash i { background: #a8a09a; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .splash i { animation: none; opacity: 0.6; }
+      }
+    </style>
+    <script>
+      // Telegram keeps its own blank placeholder up until the app says it is
+      // ready, which the SDK only does once the scripts have run. Saying so here
+      // shows the splash below straight away. Inside Telegram only; the SDK
+      // repeats it later, which Telegram ignores.
+      (function () {
+        try {
+          var inTelegram = /tgWebApp/.test(location.hash + location.search);
+          if (!inTelegram) return;
+          if (window.TelegramWebviewProxy) window.TelegramWebviewProxy.postEvent("web_app_ready", "{}");
+          else if (window.parent !== window)
+            window.parent.postMessage(JSON.stringify({ eventType: "web_app_ready", eventData: {} }), "*");
+        } catch (e) {}
+      })();
+      // The café catalog needs no sign-in, so its download starts now, while the
+      // app's scripts are still on the way. The app picks this response up
+      // (src/data/queries.ts) instead of asking again.
+      try {
+        window.__bunnaCatalog = fetch("/api/v1/shops", { headers: { Accept: "application/json" } })
+          .then(function (response) { return response.ok ? response.json() : null; })
+          .catch(function () { return null; });
+      } catch (e) {}
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="splash" aria-busy="true">
+        <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 20h26v8a13 13 0 0 1-26 0z" />
+          <path d="M35 23h3a5 5 0 0 1 0 10h-4" />
+          <path d="M17 6c-2 3 2 5 0 8M25 6c-2 3 2 5 0 8" />
+        </svg>
+        <div class="splash__dots"><i></i><i></i><i></i></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

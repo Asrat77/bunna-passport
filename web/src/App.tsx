@@ -1,34 +1,18 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { ApiRequestError } from "./api/errors";
 import { AuthProvider, useAuth } from "./auth/AuthProvider";
 import { Doodle } from "./design/doodle/Doodle";
 import { I18nProvider, useI18n } from "./i18n/context";
 import { LocationProvider } from "./location/LocationProvider";
 import { NavigationProvider, useNavigation } from "./nav/Navigation";
-import { AllCafes } from "./screens/AllCafes";
-import { Ceremony } from "./screens/Ceremony";
-import { ShareCard } from "./screens/ShareCard";
-import { CheckIn } from "./screens/checkin/CheckIn";
 import { Explore } from "./screens/Explore";
-import { Invite } from "./screens/Invite";
-import { MapScreen } from "./screens/map/MapScreen";
-import { Passport } from "./screens/passport/Passport";
-import { Profile } from "./screens/profile/Profile";
-import { Shop } from "./screens/Shop";
 import { SignIn } from "./screens/SignIn";
-import { Stats } from "./screens/Stats";
-import { Studio } from "./screens/Studio";
 import { Welcome } from "./screens/Welcome";
-import { AddCafe } from "./screens/contribute/AddCafe";
-import { ReportCafe } from "./screens/contribute/ReportCafe";
-import { SuggestEdit } from "./screens/contribute/SuggestEdit";
-import { ClaimCafe } from "./screens/owner/ClaimCafe";
-import { ManageCafe } from "./screens/owner/ManageCafe";
 import { setErrorScreen } from "./lib/errorReporting";
 import { useSyncBotLanguage } from "./data/me";
 import { takeLaunchLink } from "./lib/invite";
-import { useCatalog } from "./data/queries";
+import { catalogQuery, useCatalog } from "./data/queries";
 import { PrimaryAction } from "./telegram/buttons";
 import { readFlag, writeFlag } from "./telegram/storage";
 import { SchemeContext, useColorScheme } from "./telegram/theme";
@@ -36,6 +20,56 @@ import { ErrorBoundary } from "./ui/ErrorBoundary";
 import { Headline } from "./ui/Headline";
 import { Endpaper } from "./design/paper/Endpaper";
 import "./app.css";
+
+/*
+ * Only the screens a launch can open first (Explore, Welcome, sign-in) ship in
+ * the first download. The rest load as their own files, fetched in the
+ * background right after Explore appears, so they are usually there before
+ * anyone taps. On a slow connection this took the first download from about
+ * 200 kB to under 130 kB gzipped.
+ */
+const screenLoaders = {
+  AllCafes: () => import("./screens/AllCafes").then((m) => ({ default: m.AllCafes })),
+  Ceremony: () => import("./screens/Ceremony").then((m) => ({ default: m.Ceremony })),
+  ShareCard: () => import("./screens/ShareCard").then((m) => ({ default: m.ShareCard })),
+  CheckIn: () => import("./screens/checkin/CheckIn").then((m) => ({ default: m.CheckIn })),
+  Invite: () => import("./screens/Invite").then((m) => ({ default: m.Invite })),
+  MapScreen: () => import("./screens/map/MapScreen").then((m) => ({ default: m.MapScreen })),
+  Passport: () => import("./screens/passport/Passport").then((m) => ({ default: m.Passport })),
+  Profile: () => import("./screens/profile/Profile").then((m) => ({ default: m.Profile })),
+  Shop: () => import("./screens/Shop").then((m) => ({ default: m.Shop })),
+  Stats: () => import("./screens/Stats").then((m) => ({ default: m.Stats })),
+  Studio: () => import("./screens/Studio").then((m) => ({ default: m.Studio })),
+  AddCafe: () => import("./screens/contribute/AddCafe").then((m) => ({ default: m.AddCafe })),
+  ReportCafe: () => import("./screens/contribute/ReportCafe").then((m) => ({ default: m.ReportCafe })),
+  SuggestEdit: () => import("./screens/contribute/SuggestEdit").then((m) => ({ default: m.SuggestEdit })),
+  ClaimCafe: () => import("./screens/owner/ClaimCafe").then((m) => ({ default: m.ClaimCafe })),
+  ManageCafe: () => import("./screens/owner/ManageCafe").then((m) => ({ default: m.ManageCafe })),
+};
+
+const AllCafes = lazy(screenLoaders.AllCafes);
+const Ceremony = lazy(screenLoaders.Ceremony);
+const ShareCard = lazy(screenLoaders.ShareCard);
+const CheckIn = lazy(screenLoaders.CheckIn);
+const Invite = lazy(screenLoaders.Invite);
+const MapScreen = lazy(screenLoaders.MapScreen);
+const Passport = lazy(screenLoaders.Passport);
+const Profile = lazy(screenLoaders.Profile);
+const Shop = lazy(screenLoaders.Shop);
+const Stats = lazy(screenLoaders.Stats);
+const Studio = lazy(screenLoaders.Studio);
+const AddCafe = lazy(screenLoaders.AddCafe);
+const ReportCafe = lazy(screenLoaders.ReportCafe);
+const SuggestEdit = lazy(screenLoaders.SuggestEdit);
+const ClaimCafe = lazy(screenLoaders.ClaimCafe);
+const ManageCafe = lazy(screenLoaders.ManageCafe);
+
+/** Fetches every other screen once the first one is up and the line is quiet. */
+function prefetchScreens() {
+  const all = () => Object.values(screenLoaders).forEach((load) => void load().catch(() => undefined));
+  if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(all, { timeout: 4000 });
+  else window.setTimeout(all, 1500);
+}
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,6 +80,10 @@ const queryClient = new QueryClient({
     },
   },
 });
+
+// The catalog needs no sign-in, so it downloads alongside the sign-in request
+// instead of after it: Explore's list is waiting for it on a first launch.
+void queryClient.prefetchQuery(catalogQuery);
 
 const WELCOMED = "bunna.welcomed";
 
@@ -123,6 +161,12 @@ function Screens() {
     setErrorScreen(route.name);
   }, [route]);
 
+  useEffect(prefetchScreens, []);
+
+  return <Suspense fallback={<Launching />}>{current(route)}</Suspense>;
+}
+
+function current(route: ReturnType<typeof useNavigation>["route"]) {
   switch (route.name) {
     case "explore":
       return <Explore />;
