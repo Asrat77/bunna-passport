@@ -1,9 +1,11 @@
 import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { track } from "@/lib/analytics";
+import { onDesktopTelegram } from "@/telegram/platform";
 import { readFlag, writeFlag } from "@/telegram/storage";
 import { LocationError, locate, type Fix, type LocateError } from "./locate";
 
-type Status = "idle" | "locating" | "ready" | LocateError;
+/** "desktop": Telegram Desktop or Web, where asking for a position only fails. */
+type Status = "idle" | "locating" | "ready" | "desktop" | LocateError;
 
 type LocationState = {
   fix: Fix | null;
@@ -14,6 +16,7 @@ type LocationState = {
 
 const LocationContext = createContext<LocationState | null>(null);
 const GRANTED_KEY = "bunna.locationGranted";
+const DESKTOP = onDesktopTelegram();
 
 /**
  * Holds the last known position for sorting lists. Location is only asked
@@ -28,6 +31,16 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   const reported = useRef(false);
 
   const refresh = useCallback(() => {
+    // Telegram Desktop has no location to give (PostHog showed every lookup
+    // there failing), so don't ask: screens point people to their phone.
+    if (DESKTOP) {
+      setStatus("desktop");
+      if (!reported.current) {
+        reported.current = true;
+        track("location_needs_phone");
+      }
+      return Promise.resolve(null);
+    }
     if (pending.current) return pending.current;
     setStatus("locating");
     pending.current = locate()
@@ -54,6 +67,9 @@ export function LocationProvider({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // "Said yes before" syncs from the phone through Telegram's cloud storage;
+    // on a computer it would only start a lookup that can't succeed.
+    if (DESKTOP) return;
     void readFlag(GRANTED_KEY).then((granted) => {
       if (granted) void refresh();
     });

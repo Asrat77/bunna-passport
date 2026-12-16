@@ -5,6 +5,7 @@ import { useI18n, type Key } from "@/i18n/context";
 import type { Coordinate } from "@/lib/distance";
 import { PRICE_LABEL_KEYS } from "@/lib/price";
 import { useLocation } from "@/location/LocationProvider";
+import { onDesktopTelegram } from "@/telegram/platform";
 import { AddChip, FilterChip } from "@/ui/Chip";
 import { Icon } from "@/ui/Icon";
 import { phCamera, phCrosshair, phPlus, phX } from "@/ui/icons";
@@ -123,7 +124,7 @@ export function HoursField({ value, onChange }: { value: HoursForm; onChange: (n
   );
 }
 
-type PinState = "idle" | "locating" | "vague" | "failed" | "set";
+type PinState = "idle" | "locating" | "vague" | "failed" | "phone" | "set";
 
 /**
  * "The café is here": the person's own position becomes the pin. Nothing is
@@ -152,7 +153,7 @@ export function PinField({
     setState("locating");
     const fix = await refresh();
     if (!fix) {
-      setState("failed");
+      setState(onDesktopTelegram() ? "phone" : "failed");
       return;
     }
     setAccuracy(Math.round(fix.accuracyMeters));
@@ -172,6 +173,7 @@ export function PinField({
     locating: t("contribute.pinLocating"),
     vague: t("contribute.pinVague", { meters: accuracy ?? 0 }),
     failed: t("contribute.pinFailed"),
+    phone: t("location.pinNeedsPhone"),
     set: t("contribute.pinSet", { meters: accuracy ?? 0 }),
   };
 
