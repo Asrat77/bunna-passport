@@ -31,7 +31,9 @@ export type AnalyticsEvent =
   | "review_saved"
   | "friend_reacted"
   | "cafe_contributed"
-  | "tour_finished";
+  | "tour_finished"
+  | "first_cup_planned"
+  | "first_cup_dropped";
 
 type Properties = Record<string, string | number | boolean | null | undefined>;
 

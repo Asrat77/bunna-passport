@@ -133,3 +133,15 @@
 .first-stamp__button[aria-busy="true"] svg {
   animation: pulse 1.2s ease-in-out infinite;
 }
+
+/* "Plan my first cup here" on a café's page, for an empty passport. */
+.first-cup {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.first-cup h2 {
+  margin: 0;
+}

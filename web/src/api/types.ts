@@ -46,6 +46,10 @@ export type User = {
   joined_at: Timestamp;
   /** What brought them in: a link tag, "invite", a café sticker (qr-<id>) or "shop". Null for direct signups. */
   signup_source: string | null;
+  /** Whether the bot may message this person (they started it, or allowed it from the app). */
+  bot_chat: boolean;
+  /** The café picked for a first cup while away from one, and when the bot reminds them. */
+  first_cup: { shop_id: OpaqueId; remind_at: Timestamp | null } | null;
 };
 
 export type Neighborhood = {
