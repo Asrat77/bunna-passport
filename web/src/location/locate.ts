@@ -30,6 +30,17 @@ const MOUNT_WAIT_MS = 4_000;
 /** Telegram's own prompt, when it shows, needs time to be read and answered. */
 const TELEGRAM_FIRST_ASK_MS = 60_000;
 const TELEGRAM_MS = 20_000;
+/**
+ * Once location is allowed, the webview's network lookup starts this long
+ * after Telegram's, in case Telegram is slow. Most Telegram answers come
+ * well inside it, so they never start a second lookup.
+ */
+const BROWSER_HEAD_START_MS = 1_500;
+/**
+ * And the whole lookup gives up after this, not 20–30 s. PostHog saw new
+ * Android people stare at a spinner for 22 s and leave.
+ */
+const GIVE_UP_MS = 10_000;
 
 /**
  * One fresh position. Telegram's LocationManager (Bot API 8.0) is preferred
@@ -43,6 +54,11 @@ const TELEGRAM_MS = 20_000;
 export async function locate(): Promise<Located> {
   await untilVisible();
   if (await telegramLocationReady()) {
+    // Permission is settled, so no Telegram prompt is waiting on the person:
+    // race both lookups rather than run them one after the other.
+    if (locationManager.isAccessGranted()) {
+      return firstFix(viaTelegram(), browserAfterTelegram, { headStartMs: BROWSER_HEAD_START_MS, giveUpMs: GIVE_UP_MS });
+    }
     try {
       return await viaTelegram();
     } catch (error) {
@@ -66,6 +82,55 @@ async function browserAfterTelegram(): Promise<Located> {
   } catch {
     throw new LocationError("unavailable", "telegram", 2);
   }
+}
+
+/**
+ * The first position from Telegram or, once it's slow or fails, the webview.
+ * "denied" from Telegram ends it at once; otherwise it fails when both have
+ * failed or `giveUpMs` passes, reporting Telegram's reason.
+ */
+export function firstFix(
+  telegram: Promise<Located>,
+  browser: () => Promise<Located>,
+  { headStartMs, giveUpMs }: { headStartMs: number; giveUpMs: number },
+): Promise<Located> {
+  return new Promise<Located>((resolve, reject) => {
+    let done = false;
+    let telegramFailure: LocationError | null = null;
+    let browserState: "idle" | "running" | "failed" = "idle";
+    const timers: ReturnType<typeof setTimeout>[] = [];
+
+    const finish = (outcome: () => void) => {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      outcome();
+    };
+    const fail = () =>
+      finish(() => reject(new LocationError(telegramFailure?.reason ?? "timeout", "telegram", browserState === "idle" ? 1 : 2)));
+    const startBrowser = () => {
+      if (done || browserState !== "idle") return;
+      browserState = "running";
+      browser().then(
+        (fix) => finish(() => resolve(fix)),
+        () => {
+          browserState = "failed";
+          if (telegramFailure) fail();
+        },
+      );
+    };
+
+    timers.push(setTimeout(startBrowser, headStartMs), setTimeout(fail, giveUpMs));
+    telegram.then(
+      (fix) => finish(() => resolve(fix)),
+      (error: unknown) => {
+        telegramFailure = error instanceof LocationError ? error : new LocationError("unavailable", "telegram");
+        if (telegramFailure.reason === "denied") finish(() => reject(telegramFailure));
+        else if (browserState === "failed") fail();
+        else startBrowser();
+      },
+    );
+  });
 }
 
 async function telegramLocationReady(): Promise<boolean> {
