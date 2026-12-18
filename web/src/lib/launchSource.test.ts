@@ -25,4 +25,9 @@ describe("launchSourceFrom", () => {
   it("drops a malformed tag", () => {
     expect(launchSourceFrom("src_Not OK!", "")).toEqual({ launch_source: "direct", launch_tag: null });
   });
+
+  it("counts the bot's own buttons as bot opens, even when they open a café", () => {
+    expect(launchSourceFrom(undefined, "?src=bot-nudge")).toEqual({ launch_source: "bot", launch_tag: "bot-nudge" });
+    expect(launchSourceFrom(undefined, "?shop=12&src=bot-first-cup")).toEqual({ launch_source: "bot", launch_tag: "bot-first-cup" });
+  });
 });

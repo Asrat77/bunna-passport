@@ -7,7 +7,7 @@ namespace :bunna do
       Telegram::Messages::DESCRIPTIONS.each { |language, text| bot.set_my_description(text, language_code: language) }
       url = Telegram::Messages.mini_app_url
       if url&.start_with?("https://")
-        bot.set_chat_menu_button(text: "Open", url: url)
+        bot.set_chat_menu_button(text: "Open", url: Telegram::Messages.tagged_app_url("menu"))
       else
         puts "No HTTPS TELEGRAM_MINI_APP_URL or PUBLIC_BASE_URL, so messages go out without an Open button."
       end
