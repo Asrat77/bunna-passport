@@ -53,4 +53,20 @@ describe("firstStampPlan", () => {
     const plan = firstStampPlan([shop(1, 9.0305, { status: "closed" }), shop(2, 9.04)], here, now);
     expect(plan).toMatchObject({ step: "walk", target: { shop: { id: 2 } } });
   });
+
+  it("doesn't take a restaurant next door as where someone is, and walks them to a café", () => {
+    const plan = firstStampPlan([shop(1, 9.0302, { name: "Kaku Mame Restaurant", name_am: "ካኩ ማሜ ሬስቶራንት" }), shop(2, 9.036)], here, now);
+    expect(plan.step).toBe("walk");
+    expect(plan.target?.shop.id).toBe(2);
+  });
+
+  it("still sends people to a hotel when it's much nearer than any café", () => {
+    const plan = firstStampPlan([shop(1, 9.04, { name: "Ras Hotel", name_am: "ራስ ሆቴል" }), shop(2, 9.06)], here, now);
+    expect(plan.target?.shop.id).toBe(1);
+  });
+
+  it("offers the check-in only at a coffee place that isn't closed", () => {
+    const plan = firstStampPlan([shop(1, 9.0301, { hours: closedAllDay }), shop(2, 9.031)], here, now);
+    expect(plan).toMatchObject({ step: "checkIn", target: { shop: { id: 2 } } });
+  });
 });
