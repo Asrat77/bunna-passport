@@ -1,4 +1,6 @@
 class User < ApplicationRecord
+  include User::FirstCup
+
   # The doodle wakes with the first cup of a "coffee day", which starts at
   # 04:00 in Addis so a late night still counts toward the evening before.
   COFFEE_DAY_ZONE = "Africa/Addis_Ababa"

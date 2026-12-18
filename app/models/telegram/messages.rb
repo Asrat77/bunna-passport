@@ -96,6 +96,17 @@ module Telegram::Messages
     end
   end
 
+  # The morning reminder for the café someone picked for their first cup.
+  def first_cup(user)
+    in_language_of(user) do
+      shop = user.first_cup_shop
+      name = user.bot_locale == :am ? shop.name_am.presence || shop.name : shop.name
+      opens = user.first_cup_opens_at
+      text = opens ? t("first_cup.opens", shop: h(name), time: opens) : t("first_cup.today", shop: h(name))
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_first_cup", shop: name), from: "first-cup", shop: shop.id) ], [ callback_button(t("buttons.stop_nudges"), NUDGES_OFF) ]) }
+    end
+  end
+
   # Sent when a counted visit takes a stamp to a level, the first being the
   # new stamp itself. `cups` is the count that visit reached, since the
   # stamp may have moved on by the time this is sent.

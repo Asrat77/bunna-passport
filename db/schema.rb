@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_070000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_060000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.bigint "blob_id", null: false
     t.datetime "created_at", null: false
@@ -436,7 +436,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_070000) do
     t.datetime "referral_rewarded_at"
     t.datetime "trust_granted_at"
     t.boolean "shares_highlights", default: true, null: false
+    t.integer "first_cup_shop_id"
+    t.datetime "first_cup_remind_at"
+    t.datetime "first_cup_reminded_at"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
+    t.index ["first_cup_remind_at"], name: "index_users_on_first_cup_remind_at", where: "first_cup_reminded_at IS NULL"
+    t.index ["first_cup_shop_id"], name: "index_users_on_first_cup_shop_id"
     t.index ["handle"], name: "index_users_on_handle", unique: true
     t.index ["home_neighborhood_id"], name: "index_users_on_home_neighborhood_id"
     t.index ["invite_token"], name: "index_users_on_invite_token", unique: true
@@ -493,5 +498,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_070000) do
   add_foreign_key "stamps", "shops"
   add_foreign_key "stamps", "users"
   add_foreign_key "users", "neighborhoods", column: "home_neighborhood_id"
+  add_foreign_key "users", "shops", column: "first_cup_shop_id"
   add_foreign_key "users", "users", column: "referred_by_id"
 end

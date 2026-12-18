@@ -33,7 +33,12 @@ module Api::V1::Rendering
         friend_updates: user.friend_updates,
         language: user.language,
         joined_at: user.created_at.iso8601,
-        signup_source: user.signup_source
+        signup_source: user.signup_source,
+        bot_chat: user.bot_chat?,
+        first_cup: user.first_cup_shop_id && {
+          shop_id: user.first_cup_shop_id,
+          remind_at: user.first_cup_remind_at&.iso8601
+        }
       }
     end
 
