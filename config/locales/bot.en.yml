@@ -19,6 +19,7 @@ en:
       add_note: "Add a note or a photo"
       see_feed: "See the feed"
       stop_friend_updates: "Stop friend updates"
+      open_first_cup: "Open %{shop}"
       news_channel: "📣 News channel"
     welcome:
       body: |-
@@ -35,6 +36,15 @@ en:
       📣 Bunna Passport has a news channel now.
 
       For the latest news, here's our channel: %{channel}
+    first_cup:
+      opens: |-
+        Today's the day for your first cup ☕
+
+        <b>%{shop}</b> opens at %{time}. Check in when you're there and your passport gets its first stamp.
+      today: |-
+        Today's the day for your first cup ☕
+
+        Stop by <b>%{shop}</b> and check in when you're there. Your passport gets its first stamp.
     first_stamp_nudge: |-
       Your passport is still empty ☕
 

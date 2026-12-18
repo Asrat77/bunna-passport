@@ -15,7 +15,7 @@ class Telegram::UpdateTest < ActiveSupport::TestCase
     welcome = @bot.sent.sole
     assert_equal 4242, welcome[:chat_id]
     assert_match "Selam Selam", welcome[:text]
-    assert_equal({ text: "Open Bunna Passport", web_app: { url: "https://bunna.example" } }, welcome[:reply_markup][:inline_keyboard].dig(0, 0))
+    assert_equal({ text: "Open Bunna Passport", web_app: { url: "https://bunna.example?src=bot-welcome" } }, welcome[:reply_markup][:inline_keyboard].dig(0, 0))
     assert_match "here's our channel: @bunnapasschannel", welcome[:text]
     assert_equal({ text: "📣 News channel", url: "https://t.me/bunnapasschannel" }, welcome[:reply_markup][:inline_keyboard].dig(1, 0))
   end

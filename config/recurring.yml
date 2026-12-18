@@ -25,6 +25,11 @@ production:
     class: SendDailyNudgesJob
     schedule: "0 15 * * * Africa/Addis_Ababa"
 
+  # Morning reminder for the café someone picked for their first cup.
+  send_first_cup_reminders:
+    class: SendFirstCupRemindersJob
+    schedule: every 15 minutes
+
   # Evening round-up of friends' new stamps and reactions, once a day at most.
   send_friend_digests:
     class: SendFriendDigestsJob

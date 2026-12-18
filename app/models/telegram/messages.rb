@@ -73,7 +73,7 @@ module Telegram::Messages
   def welcome(user)
     in_language_of(user) do
       text = t("welcome.body", name: h(user.display_name), nudge_line: t(user.daily_nudges? ? "welcome.nudges_on" : "welcome.nudges_off"), channel: NEWS_CHANNEL)
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ], [ channel_button ]) }
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app"), from: "welcome") ], [ channel_button ]) }
     end
   end
 
@@ -89,10 +89,21 @@ module Telegram::Messages
       # No stamp yet, whether an invite brought them or not: point to the
       # first one. The app's first-stamp guide picks the café.
       if user.stamps_count.zero?
-        { text: t("first_stamp_nudge"), reply_markup: keyboard([ app_button(t("buttons.find_first_cafe")) ], [ callback_button(t("buttons.stop_nudges"), NUDGES_OFF) ]) }
+        { text: t("first_stamp_nudge"), reply_markup: keyboard([ app_button(t("buttons.find_first_cafe"), from: "first-stamp-nudge") ], [ callback_button(t("buttons.stop_nudges"), NUDGES_OFF) ]) }
       else
-        { text: t("nudge"), reply_markup: keyboard([ app_button(t("buttons.check_in")) ], [ callback_button(t("buttons.stop_nudges"), NUDGES_OFF) ]) }
+        { text: t("nudge"), reply_markup: keyboard([ app_button(t("buttons.check_in"), from: "nudge") ], [ callback_button(t("buttons.stop_nudges"), NUDGES_OFF) ]) }
       end
+    end
+  end
+
+  # The morning reminder for the café someone picked for their first cup.
+  def first_cup(user)
+    in_language_of(user) do
+      shop = user.first_cup_shop
+      name = user.bot_locale == :am ? shop.name_am.presence || shop.name : shop.name
+      opens = user.first_cup_opens_at
+      text = opens ? t("first_cup.opens", shop: h(name), time: opens) : t("first_cup.today", shop: h(name))
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_first_cup", shop: name), from: "first-cup", shop: shop.id) ], [ callback_button(t("buttons.stop_nudges"), NUDGES_OFF) ]) }
     end
   end
 
@@ -106,7 +117,7 @@ module Telegram::Messages
       headline = cups == 1 ? t("stamp.new", shop: shop, mark: mark) : t("stamp.level_up", shop: shop, level: level_name(level), mark: mark)
       detail = cups == 1 ? t("stamp.count", count: stamp.user.stamps_count) : t("stamp.cups_so_far", count: cups)
 
-      { text: "#{headline}\n\n#{detail} #{next_level_line(cups)}", reply_markup: keyboard([ app_button(t("buttons.open_passport")) ]) }
+      { text: "#{headline}\n\n#{detail} #{next_level_line(cups)}", reply_markup: keyboard([ app_button(t("buttons.open_passport"), from: "stamp") ]) }
     end
   end
 
@@ -116,7 +127,7 @@ module Telegram::Messages
       name = t("badges.#{badge.slug}.name", default: badge.name)
       description = t("badges.#{badge.slug}.description", default: badge.description)
       text = "#{t('badge.earned', name: h(name))}\n\n#{t('badge.tally', description: h(description), count: award.user.awards.count, total: Badge.count)}"
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.see_badges")) ]) }
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.see_badges"), from: "badge") ]) }
     end
   end
 
@@ -138,7 +149,7 @@ module Telegram::Messages
         text += "\n\n#{t('contribution.approved.thanks')}"
       end
 
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app"), from: "contribution") ]) }
     end
   end
 
@@ -176,7 +187,7 @@ module Telegram::Messages
         lines << t("trust.appeal") unless cause.to_s == "visits"
       end
 
-      { text: lines.join("\n\n"), reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+      { text: lines.join("\n\n"), reply_markup: keyboard([ app_button(t("buttons.open_app"), from: "trust") ]) }
     end
   end
 
@@ -185,14 +196,14 @@ module Telegram::Messages
     in_language_of(inviter) do
       text = t("referral.rewarded", name: h(friend.display_name))
       text += "\n\n#{t('referral.count', count: inviter.rewarded_referrals.count)}"
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app"), from: "referral") ]) }
     end
   end
 
   # A moderator's answer to someone's claim on a café.
   def shop_claim_decision(account)
     in_language_of(account.user) do
-      { text: t("shop_claim.#{account.status}", shop: h(account.shop.name)), reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+      { text: t("shop_claim.#{account.status}", shop: h(account.shop.name)), reply_markup: keyboard([ app_button(t("buttons.open_app"), from: "shop-claim") ]) }
     end
   end
 
@@ -209,7 +220,7 @@ module Telegram::Messages
   def review_prompt(check_in)
     in_language_of(check_in.user) do
       cups = (1..5).map { |n| callback_button("#{n} ☕", "#{RATING_PREFIX}#{check_in.id}:#{n}") }
-      { text: t("review.prompt", shop: h(check_in.shop.name)), reply_markup: keyboard(cups, [ app_button(t("buttons.add_note")) ]) }
+      { text: t("review.prompt", shop: h(check_in.shop.name)), reply_markup: keyboard(cups, [ app_button(t("buttons.add_note"), from: "review") ]) }
     end
   end
 
@@ -217,7 +228,7 @@ module Telegram::Messages
   def review_thanks(check_in)
     in_language_of(check_in.user) do
       text = t("review.thanks", shop: h(check_in.shop.name), cups: "☕" * check_in.rating.to_i, rating: check_in.rating)
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app")) ]) }
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.open_app"), from: "review-thanks") ]) }
     end
   end
 
@@ -242,7 +253,7 @@ module Telegram::Messages
       end
 
       text = "#{t('friend_digest.title')}\n\n#{sections.join("\n\n")}"
-      { text: text, reply_markup: keyboard([ app_button(t("buttons.see_feed")) ], [ callback_button(t("buttons.stop_friend_updates"), FRIENDS_OFF) ]) }
+      { text: text, reply_markup: keyboard([ app_button(t("buttons.see_feed"), from: "friends") ], [ callback_button(t("buttons.stop_friend_updates"), FRIENDS_OFF) ]) }
     end
   end
 
@@ -351,6 +362,24 @@ module Telegram::Messages
     ENV["TELEGRAM_MINI_APP_URL"].presence || ENV["PUBLIC_BASE_URL"].presence
   end
 
+  # The Mini App's address with a src tag saying which bot message (or the
+  # menu button) opened it, so PostHog's launch_source can tell bot opens
+  # from people opening the app themselves. `shop` opens that café's page.
+  # The app reads ?src and ?shop and takes them out of the address bar.
+  def tagged_app_url(from, shop: nil)
+    url = mini_app_url
+    return url if url.blank?
+
+    uri = URI.parse(url)
+    query = URI.decode_www_form(uri.query.to_s).reject { |key, _| %w[src shop].include?(key) }
+    query << [ "shop", shop.to_s ] if shop
+    query << [ "src", LaunchLink.clean_source("bot-#{from}") ]
+    uri.query = URI.encode_www_form(query)
+    uri.to_s
+  rescue URI::InvalidURIError
+    url
+  end
+
   private
     def t(key, **options)
       I18n.t("bot.#{key}", **options)
@@ -386,9 +415,9 @@ module Telegram::Messages
       { text: t("buttons.news_channel"), url: NEWS_CHANNEL_URL }
     end
 
-    def app_button(text)
-      url = mini_app_url
-      url && url.start_with?("https://") ? { text: text, web_app: { url: url } } : nil
+    def app_button(text, from:, shop: nil)
+      url = tagged_app_url(from, shop: shop)
+      url&.start_with?("https://") ? { text: text, web_app: { url: url } } : nil
     end
 
     def console_button(text, path)

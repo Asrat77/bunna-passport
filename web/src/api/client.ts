@@ -295,6 +295,8 @@ export const api = {
     daily_nudges?: boolean;
     friend_updates?: boolean;
     language?: Language;
+    first_cup_shop_id?: OpaqueId | null;
+    bot_chat?: true;
   }) {
     return request<User>("/profile", { method: "PATCH", body: { profile } });
   },
